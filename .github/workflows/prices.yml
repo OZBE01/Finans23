@@ -1,0 +1,37 @@
+name: Piyasa verilerini güncelle
+
+on:
+  schedule:
+    - cron: "0 16 * * 1-5"   # Pzt–Cuma 19:00 (Türkiye saati)
+    - cron: "30 6 * * 2-6"   # Sal–Cmt 09:30 (Türkiye saati)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prices
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verileri çek
+        run: python3 fetch_prices.py
+
+      - name: prices.json'u kaydet
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prices.json
+          if git diff --staged --quiet; then
+            echo "Değişiklik yok"
+          else
+            git commit -m "Piyasa verileri: $(TZ=Europe/Istanbul date +'%d.%m.%Y %H:%M')"
+            git push
+          fi
