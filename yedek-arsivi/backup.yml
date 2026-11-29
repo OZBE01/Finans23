@@ -1,0 +1,42 @@
+# Finans23 — zamanlanmış yedek arşivi
+# Bu dosya ÖZEL (private) yedek deposunda .github/workflows/backup.yml olarak durmalı.
+# Herkese açık Finans23 deposuna KOYMA: yedek içeriği orada herkese açık olurdu.
+name: Finans23 yedek arşivi
+
+on:
+  schedule:
+    - cron: "30 21 * * *"   # her gün ~00:30 (Türkiye saati). GitHub gecikebilir veya atlayabilir.
+  workflow_dispatch: {}      # Actions sekmesinden elle çalıştırma
+
+permissions:
+  contents: write
+
+concurrency:
+  group: finans23-archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gist'teki son yedeği arşivle
+        env:
+          GIST_TOKEN: ${{ secrets.GIST_TOKEN }}
+          GIST_ID: ${{ secrets.GIST_ID }}
+          MAX_BACKUPS: "90"     # tutulacak en fazla dosya; 0 = sınırsız
+        run: python3 archive_backup.py
+
+      - name: Arşivi kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A archive
+          if git diff --staged --quiet; then
+            echo "Değişiklik yok"
+          else
+            git commit -m "Yedek arşivi: $(TZ=Europe/Istanbul date +'%d.%m.%Y %H:%M')"
+            git push
+          fi

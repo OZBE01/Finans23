@@ -20,7 +20,7 @@
 <style>
 :root{
   --bg:#0b1220;--bg2:#0f172a;--card:#131d33;--card2:#19253f;--line:#24324f;
-  --tx:#e8edf7;--tx2:#97a6c2;--tx3:#6b7a96;
+  --tx:#e8edf7;--tx2:#a3b1cb;--tx3:#8593ae;
   --ac:#3b82f6;--ac-s:rgba(59,130,246,.15);--ok:#22c55e;--ok-s:rgba(34,197,94,.14);
   --warn:#f59e0b;--warn-s:rgba(245,158,11,.14);--bad:#ef4444;--bad-s:rgba(239,68,68,.14);
   --gold:#eab308;--r:16px;--nav-h:64px;
@@ -30,7 +30,7 @@
 }
 [data-theme=light]{
   --bg:#f3f5fa;--bg2:#ffffff;--card:#ffffff;--card2:#f1f4f9;--line:#dfe5ef;
-  --tx:#0f172a;--tx2:#4b5873;--tx3:#7a879f;
+  --tx:#0f172a;--tx2:#46526b;--tx3:#5d6981;
   --ac:#2563eb;--ac-s:rgba(37,99,235,.10);--ok:#16a34a;--ok-s:rgba(22,163,74,.10);
   --warn:#d97706;--warn-s:rgba(217,119,6,.10);--bad:#dc2626;--bad-s:rgba(220,38,38,.09);
   color-scheme:light;
@@ -95,7 +95,9 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;padding:0;margin:0;-web
 .btn.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
 .btn.ghost{background:transparent}
 .btn.sm{min-height:36px;padding:6px 12px;font-size:13.5px;border-radius:10px}
-.btn.xs{min-height:32px;padding:4px 10px;font-size:12.5px;border-radius:9px}
+.btn.xs{min-height:36px;padding:6px 11px;font-size:13px;border-radius:9px}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+details summary{padding:6px 0}
 .btn.block{width:100%}
 .btn:disabled{opacity:.45;pointer-events:none}
 /* Tags */
@@ -210,12 +212,14 @@ nav.bottom button.active{color:var(--ac)}
       <h2>Ayın 23'ü Marj Tamponu</h2>
       <p class="hint">TEFAS fon emirlerinde fiyat marjı blokesi yüzünden emir iptal olmasın diye alım sabahı vadesizde toplam yatırımın %5–%10 fazlası bulunmalı.</p>
       <div class="f2">
-        <label>Vadesiz TL bakiye <span class="tag user">Kullanıcı Girişi</span><input id="in-cash" inputmode="decimal" autocomplete="off"></label>
-        <label>YLB bakiyesi (TL) <span class="tag user">Kullanıcı Girişi</span><input id="in-ylb" inputmode="decimal" autocomplete="off"></label>
+        <label>Vadesiz TL bakiye <span class="tag user">Kullanıcı girişi</span><input id="in-cash" inputmode="decimal" autocomplete="off"></label>
+        <label>YLB bakiyesi (TL) <span class="tag user">Kullanıcı girişi</span><input id="in-ylb" inputmode="decimal" autocomplete="off"></label>
       </div>
       <div id="buffer-out"></div>
     </div>
   </div>
+
+  <div class="card" id="checklist"></div>
 
   <div class="card">
     <div class="card-h">
@@ -227,9 +231,9 @@ nav.bottom button.active{color:var(--ac)}
   </div>
 
   <div class="card">
-    <div class="card-h"><h2>BIST 50 Aday Kıyaslama</h2><div class="chips"><span class="tag auto">Fiyat: Otomatik (gecikmeli)</span><span class="tag warn">F/K · PD/DD: elle</span></div></div>
-    <p class="hint">Fiyat boşsa günlük otomatik kapanış fiyatı kullanılır (gri yazı). F/K ve PD/DD için ücretsiz güvenilir kaynak yok: alım günü Yapı Kredi Mobil / TradingView'den okuyup gir. Boş bırakılan oran "Veri yok" sayılır.</p>
-    <div class="tbl-wrap" id="stocks"></div>
+    <div class="card-h"><h2>BIST 50 Aday Kıyaslama</h2><div class="chips"><span class="tag auto">Fiyat: son kapanış (gecikmeli)</span><span class="tag warn">F/K · PD/DD: elle</span></div></div>
+    <p class="hint">Fiyat boşsa son kapanış fiyatı kullanılır (kaynağı ve tarihi yazılır). F/K ve PD/DD için ücretsiz güvenilir kaynak yok: değeri, verinin tarihini ve kaynağını birlikte gir. Tarih veya kaynak eksikse oran "Veri yok" sayılır ve kıyasa girmez. Bu bölüm al/sat sinyali üretmez.</p>
+    <div id="stocks"></div>
     <div id="stocks-verdict"></div>
   </div>
 </section>
@@ -241,7 +245,7 @@ nav.bottom button.active{color:var(--ac)}
 
   <div class="card">
     <div class="card-h"><h2>⚡ 10 Saniyelik Hızlı Güncelleme</h2></div>
-    <p class="hint">Varlığı seç, uygulamadan okuduğun güncel birim fiyatı (ya da bakiyeyi) yaz, kaydet. Girilen değer "Kullanıcı Girişi" olarak tarihle işaretlenir.</p>
+    <p class="hint">Varlığı seç, uygulamadan okuduğun güncel birim fiyatı (ya da bakiyeyi) yaz, kaydet. Girilen değer "Kullanıcı girişi" olarak giriş tarihiyle işaretlenir; daha yeni tarihli son kapanış verisi gelirse hesapta o kullanılır.</p>
     <div class="f3">
       <label>Varlık<select id="qu-asset"></select></label>
       <label id="qu-val-l">Birim fiyat (TL)<input id="qu-val" inputmode="decimal" placeholder="Örn. 0,8125" autocomplete="off"></label>
@@ -253,6 +257,15 @@ nav.bottom button.active{color:var(--ac)}
   <div class="card">
     <div class="card-h"><h2>Kayıtlı Varlıklar</h2><button class="btn sm" id="btn-add-asset">+ Varlık</button></div>
     <div id="pf-list" class="list"></div>
+  </div>
+
+  <div class="card" id="alloc-card"></div>
+
+  <div class="card">
+    <div class="card-h"><h2>İşlem Geçmişi</h2>
+      <div class="row"><button class="btn sm" id="tx-buy">+ Alış</button><button class="btn sm" id="tx-sell">+ Satış</button><button class="btn sm" id="tx-cash">+ Nakit</button><button class="btn sm" id="tx-adj">Düzeltme</button></div></div>
+    <p class="hint">Alım/satım, nakit hareketi ve düzeltmeler tarihleriyle burada tutulur. Portföy adedi yalnızca kaydettiğin gerçekleşmelerle değişir. "Başlangıç kaydı", öncesine ait geçmişi bilinmeyen mevcut pozisyondur; uydurma hareket eklenmez. Bir kaydı silmek pozisyonu geri almaz — gerekiyorsa Düzeltme kullan.</p>
+    <div id="tx-list" class="list"></div>
   </div>
 
   <div class="grid g2">
@@ -350,7 +363,7 @@ nav.bottom button.active{color:var(--ac)}
   <div class="tab-title"><h2>Günlük Rapor &amp; Ayarlar</h2></div>
   <div class="card">
     <div class="card-h"><h2>Günlük Araştırma &amp; Okuryazarlık Raporu</h2>
-      <div class="row"><button class="btn sm" id="rp-new">Yeni</button><button class="btn sm" id="rp-auto">Otomatik Doldur</button></div></div>
+      <div class="row"><button class="btn sm" id="rp-new">Yeni</button><button class="btn sm" id="rp-auto">Kayıtlı veriden doldur</button></div></div>
     <label style="max-width:220px">Rapor tarihi<input type="date" id="rp-date"></label>
     <div class="sep"></div>
     <h3>(a) Bugünün Verileri <span class="tag nodata">Boş = Veri yok</span></h3>
@@ -372,53 +385,81 @@ nav.bottom button.active{color:var(--ac)}
   </div>
 
   <div class="card" id="sync-card">
-    <div class="card-h"><h2>☁️ GitHub Gist Senkronizasyonu</h2><span id="sync-badge"></span></div>
-    <p class="hint">Token yalnızca bu cihazın tarayıcısında saklanır ve Gist'e <b>yazılmaz</b>. Her cihaza (PC + iPhone) aynı token ve Gist ID'yi bir kez girmen yeterli.</p>
-    <div class="fgap">
-      <label>GitHub Personal Access Token (gist yetkili)<input id="cfg-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_… veya github_pat_…"></label>
+    <div class="card-h"><h2>☁️ GitHub Gist Eşitlemesi</h2><span id="sync-badge"></span></div>
+    <div id="sync-state" role="status" aria-live="polite"></div>
+    <div class="fgap" style="margin-top:12px">
+      <label>GitHub erişim token'ı<input id="cfg-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_… (önerilen) veya ghp_…"></label>
       <label>Gist ID<input id="cfg-gist" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Boşsa 'Yeni Gist Oluştur' ile üret"></label>
-      <label class="check"><input type="checkbox" id="cfg-auto"> Otomatik senkronizasyon (değişiklikte kaydet, açılışta ve uygulamaya dönünce çek)</label>
+      <label class="check"><input type="checkbox" id="cfg-auto"> Otomatik eşitleme (değişiklikte gönder; açılışta ve uygulamaya dönünce kontrol et)</label>
     </div>
     <div class="row">
       <button class="btn" id="cfg-save">Ayarları Kaydet</button>
       <button class="btn" id="cfg-create">Yeni Gist Oluştur</button>
+      <button class="btn bad" id="cfg-forget">Token'ı bu cihazdan kaldır</button>
     </div>
     <div class="row" style="margin-top:10px">
       <button class="btn pri" id="sync-push">⬆️ Buluta Kaydet</button>
       <button class="btn pri" id="sync-pull">⬇️ Buluttan Çek</button>
     </div>
     <div class="out" id="sync-info"></div>
+    <details style="margin-top:12px">
+      <summary style="cursor:pointer;font-weight:650;min-height:32px">🔐 Güvenlik ve gizlilik sınırları</summary>
+      <ul class="hint" style="padding-left:18px;margin-top:8px">
+        <li><b>Token:</b> Fine-grained token kullan; "Account permissions → Gists: Read and write" dışında izin verme, süre sınırı koy. (Classic token kullanıyorsan yalnızca <code>gist</code> kapsamı.)</li>
+        <li>Token yalnızca bu tarayıcının LocalStorage'ında durur; rapora, JSON yedeğine, Gist içeriğine, hata mesajına veya konsola yazılmaz. Ancak bu cihazda/tarayıcıda çalışan kod (ör. kötü amaçlı bir eklenti) ona erişebilir. Paylaşılan cihazda kullanma; gerekirse "Token'ı bu cihazdan kaldır".</li>
+        <li><b>Secret Gist özel değildir:</b> Arama motorlarında listelenmez ama bağlantıyı bilen herkes içeriği görebilir. Şifrelenmiş bir kasa değildir.</li>
+        <li>Gist her güncellemenin eski sürümünü (Revisions) saklar. Şifrelemeyi sonradan açarsan eski şifresiz sürümler geçmişte kalır; tamamen temizlemek için yeni bir Gist oluşturup eskisini GitHub'dan sil.</li>
+      </ul>
+    </details>
+  </div>
+
+  <div class="card" id="enc-card">
+    <div class="card-h"><h2>🔒 Bulut Verisini Şifreleme (isteğe bağlı)</h2><span id="enc-badge"></span></div>
+    <p class="hint">Açıksa veri Gist'e gönderilmeden önce bu cihazda AES-GCM 256 ile şifrelenir (anahtar, parolandan PBKDF2-SHA256 · 310.000 tur ile türetilir). Parola <b>hiçbir yere kaydedilmez</b>: uygulama her açıldığında bir kez girmen gerekir. Parolayı unutursan buluttaki şifreli veri <b>kurtarılamaz</b> (cihazlardaki yerel veri etkilenmez). Diğer cihaz şifreli veriyi görünce aynı parolayı ister. Şifrelemeyi kapatmak istersen <b>tüm cihazlarda</b> kapat; şifrelemesi açık bir cihaz bir sonraki gönderimde veriyi yeniden şifreler. Şifrelemeyi açmadan önce tüm cihazlarda uygulamanın bu sürümünün açık olduğundan emin ol.</p>
+    <label class="check"><input type="checkbox" id="cfg-encrypt"> Buluta göndermeden önce şifrele</label>
+    <div class="row" style="margin-top:8px"><button class="btn" id="enc-pass">Parolayı gir</button><button class="btn ghost" id="enc-lock">Parolayı bellekten sil</button></div>
+  </div>
+
+  <div class="card" id="daily-card">
+    <div class="card-h"><h2>🗓️ Günlük Otomatik Yedek (uygulama açıkken)</h2><span id="daily-badge"></span></div>
+    <p class="hint">Açıksa uygulama açıldığında ve tekrar öne geldiğinde bugünün yedeği alınmış mı diye bakar; alınmamışsa Gist'teki <code>finans23-gunluk-yedek.json</code> dosyasına zaman damgalı bir yedek yazar (şifreleme açıksa şifreli). Aynı gün ikinci kez yazmaz. Önceki günler Gist'in "Revisions" geçmişinde kalır. <b>Uygulama kapalıyken çalışmaz.</b> Kapalıyken de yedek istiyorsan depodaki <code>YEDEK-KURULUM.md</code> rehberindeki GitHub Actions arşivini kur (o da her gün garanti çalışmaz; gecikebilir veya atlanabilir).</p>
+    <label class="check"><input type="checkbox" id="cfg-daily"> Uygulama açıkken günde bir yedek al</label>
+    <div class="out" id="daily-info"></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="daily-now">Şimdi yedekle / Tekrar dene</button></div>
   </div>
 
   <div class="grid g2">
     <div class="card">
       <h2>💾 Yedekleme (JSON)</h2>
-      <p class="hint">Veriler her değişiklikte bu cihazın LocalStorage'ına kaydedilir; internet olmadan da çalışır.</p>
+      <p class="hint">Veriler her değişiklikte bu cihazın <b>LocalStorage</b>'ına kaydedilir ve internetsiz çalışır. LocalStorage yalnızca bu cihaz ve bu tarayıcıya aittir; Safari verileri temizlenirse veya uygulama ana ekrandan silinirse kaybolabilir. Düzenli JSON yedeği al.</p>
       <div class="row">
         <button class="btn pri" id="bk-export">Yedek Al (JSON)</button>
         <button class="btn" id="bk-import-btn">Yedek Yükle</button>
-        <input type="file" id="bk-file" accept="application/json,.json" hidden>
+        <input type="file" id="bk-file" accept="application/json,.json" hidden aria-label="Yedek dosyası seç">
       </div>
+      <h3 style="margin-top:14px">Güvenlik kopyaları (bu cihaz)</h3>
+      <p class="hint">Buluttan çekme, çakışma çözümü veya yedek yükleme öncesinde mevcut veri otomatik olarak burada saklanır (son 3).</p>
+      <div id="safety-list" class="list"></div>
     </div>
     <div class="card">
       <h2>Görünüm &amp; Veri</h2>
       <label>Tema<select id="cfg-theme"><option value="auto">Sistem</option><option value="dark">Koyu</option><option value="light">Açık</option></select></label>
       <div class="row" style="margin-top:12px"><button class="btn bad" id="reset-all">Kayıtlı verilere sıfırla</button></div>
-      <p class="hint" style="margin-top:10px">Finans23 · sürüm 1.0 · Yatırım tavsiyesi değildir; kişisel takip ve öğrenme aracıdır.</p>
+      <p class="hint" style="margin-top:10px">Finans23 · sürüm 2.0 · veri şeması 2 · Yatırım tavsiyesi değildir; kişisel takip ve öğrenme aracıdır. Uygulama arka planda bildirim veya zamanlayıcı çalıştırmaz; hatırlatıcılar için Takip sekmesindeki takvim (.ics) dosyalarını kullan.</p>
     </div>
   </div>
 </section>
 </main>
 
-<nav class="bottom" id="nav">
-  <button data-tab="t-genel" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M8 15h3"/></svg>Emirler</button>
-  <button data-tab="t-portfoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Portföy</button>
-  <button data-tab="t-butce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M16 13h2M2 10h20M6 3h12"/></svg>Bütçe</button>
-  <button data-tab="t-takip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Takip</button>
-  <button data-tab="t-rapor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>Rapor</button>
+<nav class="bottom" id="nav" aria-label="Ana sekmeler">
+  <button data-tab="t-genel" class="active"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M8 15h3"/></svg>Emirler</button>
+  <button data-tab="t-portfoy"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Portföy</button>
+  <button data-tab="t-butce"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M16 13h2M2 10h20M6 3h12"/></svg>Bütçe</button>
+  <button data-tab="t-takip"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Takip</button>
+  <button data-tab="t-rapor"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>Rapor</button>
 </nav>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
@@ -470,6 +511,7 @@ const fD = s => { const d = typeof s === 'string' ? pd(s) : s; return d ? pad(d.
 const fDL = s => { const d = typeof s === 'string' ? pd(s) : s; return d ? `${d.getDate()} ${AY[d.getMonth()]} ${d.getFullYear()} ${GUN[d.getDay()]}` : '—'; };
 const fDT = s => { if (!s) return '—'; const d = new Date(s); return fD(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 const isWeekend = d => d.getDay() === 0 || d.getDay() === 6;
+const round2 = n => Math.round(n * 100) / 100;
 
 function toast(msg, ms = 2200) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
@@ -498,10 +540,11 @@ async function downloadFile(name, text, mime) {
 
 /* ---------- Kayıtlı başlangıç verisi (29 Kasım 2026) ---------- */
 const STATUS = {
-  planli: 'Planlandı / Alınacak',
+  planli: 'Planlandı',
   verildi: 'Emir verildi',
+  kismi: 'Kısmen gerçekleşti',
   gerceklesti: 'Gerçekleşti',
-  iptal: 'İptal'
+  iptal: 'İptal edildi'
 };
 const SEED_REPORT_B =
 `• Bugün 29 Kasım 2026 Pazar: BIST ve TEFAS'ta işlem yok. Hafta sonu verilen fon emirleri ilk iş günü işleme alınır.
@@ -600,7 +643,11 @@ function noteOfDay(d = today0()) {
   return `Konu: ${n.t}\n\n${n.b}`;
 }
 
-/* ---------- Durum (state) ---------- */
+/* ---------- Durum (state), şema sürümü ve kayıpsız geçiş ----------
+   Şema 1: ilk sürüm. Şema 2: işlem geçmişi (transactions), emir gerçekleşmeleri (fills[]),
+   hisse oranlarında tarih/kaynak, alım günü kontrol listeleri, rapor anlık görüntüleri.
+   Geçiş hiçbir kaydı silmez; v1 verinin ham kopyası LS_DATA + '.pre-v2' anahtarında saklanır. */
+const SCHEMA = 2;
 function merge(base, src) {
   const out = { ...base };
   for (const k in src) if (src[k] !== undefined) out[k] = src[k];
@@ -608,13 +655,75 @@ function merge(base, src) {
   out.budget.split = { ...base.budget.split, ...((src.budget || {}).split || {}) };
   return out;
 }
+function validateData(d) {
+  const e = [];
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return ['Veri bir nesne değil'];
+  if (d.schema != null && !(+d.schema >= 1)) e.push('Şema sürümü geçersiz');
+  if (+d.schema > SCHEMA) e.push(`Şema sürümü ${d.schema}, bu uygulamanın desteklediğinden (${SCHEMA}) yeni — önce uygulamayı güncelle`);
+  for (const k of ['assets', 'orders']) if (!Array.isArray(d[k])) e.push(`"${k}" listesi yok`);
+  for (const k of ['reminders', 'rules', 'tasks', 'reports', 'incomes', 'stocks', 'transactions']) if (d[k] != null && !Array.isArray(d[k])) e.push(`"${k}" bir liste değil`);
+  (Array.isArray(d.assets) ? d.assets : []).forEach((a, i) => {
+    if (!a || !a.id || !a.code) e.push(`Varlık #${i + 1}: kimlik veya kod eksik`);
+    else if (a.qty != null && !isFinite(+a.qty)) e.push(`Varlık ${a.code}: adet sayı değil`);
+  });
+  (Array.isArray(d.orders) ? d.orders : []).forEach((o, i) => { if (!o || !o.id || !o.date) e.push(`Emir #${i + 1}: kimlik veya tarih eksik`); });
+  if (d.cash != null && !isFinite(+d.cash)) e.push('Vadesiz bakiye sayı değil');
+  return e;
+}
+function migrate(src, opt = {}) {
+  const d = JSON.parse(JSON.stringify(src));
+  if ((d.schema || 1) < 2) {
+    const now = new Date().toISOString();
+    const odate = opt.openingDate || null;
+    d.transactions = Array.isArray(d.transactions) ? d.transactions : [];
+    // Başlangıç kayıtları: mevcut pozisyon olduğu gibi alınır. Geçmiş alım/satım UYDURULMAZ.
+    (d.assets || []).forEach(a => {
+      if (d.transactions.some(t => t.type === 'acilis' && t.assetId === a.id)) return;
+      const q = num(a.qty) || 0, c = num(a.unitCost);
+      d.transactions.push({ id: 'tx-open-' + a.id, type: 'acilis', date: odate, createdAt: now, assetId: a.id, code: a.code, qty: q, price: c, amount: ok(c) ? round2(q * c) : null, fee: 0,
+        note: odate ? `Başlangıç kaydı — ${fD(odate)} itibarıyla kayıtlı pozisyon; öncesine ait işlem geçmişi yok.` : 'Başlangıç kaydı — şema 2 geçişinde mevcut pozisyon olduğu gibi alındı; öncesine ait işlem geçmişi yok.' });
+    });
+    if (!d.transactions.some(t => t.type === 'acilis-nakit'))
+      d.transactions.push({ id: 'tx-open-cash', type: 'acilis-nakit', date: odate || d.cashDate || null, createdAt: now, amount: num(d.cash), note: 'Başlangıç kaydı — vadesiz TL bakiye.' });
+    (d.orders || []).forEach(o => {
+      if (o.fill && !o.fills) {
+        // v1'de kaydedilmiş gerçekleşme: varlığa zaten işlenmişti; burada yalnızca emir üzerinde taşınır (yeniden işlenmez).
+        const f = o.fill;
+        o.fills = [{ id: 'f-' + o.id, date: f.date, qty: num(f.qty), price: num(f.price), amount: round2((num(f.qty) || 0) * (num(f.price) || 0)), fee: 0, assetId: f.assetId, migrated: true }];
+        delete o.fill;
+      }
+      if (!Array.isArray(o.fills)) o.fills = [];
+    });
+    (d.stocks || []).forEach(s => {
+      if (s.ratioDate === undefined) s.ratioDate = (s.fk != null || s.pddd != null) && s.date ? s.date : null;
+      if (s.priceDate === undefined) s.priceDate = s.price != null && s.date ? s.date : null;
+      if (s.source === undefined) s.source = '';
+    });
+    d.checklists = d.checklists && typeof d.checklists === 'object' ? d.checklists : {};
+    d.schema = 2;
+  }
+  return d;
+}
+const freshData = () => migrate(seed(), { openingDate: '2026-11-29' });
+const fromAny = raw => merge(freshData(), migrate(raw));
 function loadData() {
-  try { const raw = localStorage.getItem(LS_DATA); if (raw) return merge(seed(), JSON.parse(raw)); } catch (e) { console.warn(e); }
-  return seed();
+  try {
+    const raw = localStorage.getItem(LS_DATA);
+    if (raw) {
+      const d = JSON.parse(raw);
+      if ((d.schema || 1) < SCHEMA && !localStorage.getItem(LS_DATA + '.pre-v2')) localStorage.setItem(LS_DATA + '.pre-v2', raw);
+      const errs = validateData(d); if (errs.length) console.warn('Yerel veri uyarıları:', errs);
+      const m = fromAny(d);
+      if ((d.schema || 1) < SCHEMA) localStorage.setItem(LS_DATA, JSON.stringify(m)); // updatedAt değişmez
+      return m;
+    }
+  } catch (e) { console.warn('Yerel veri okunamadı', e.message); }
+  return freshData();
 }
 function loadCfg() {
-  const def = { token: '', gistId: '', autoSync: true, theme: 'auto', lastSync: null, lastSyncDir: '', lastRemoteAt: null, dirty: false, lastError: '' };
-  try { return { ...def, ...JSON.parse(localStorage.getItem(LS_CFG) || '{}') }; } catch { return def; }
+  const def = { token: '', gistId: '', autoSync: true, theme: 'auto', lastSync: null, lastSyncDir: '', lastRemoteAt: null, dirty: false, lastError: '',
+    encrypt: false, dailyBackup: false, daily: { lastOkDate: null, lastOkAt: null, lastTryAt: null, lastResult: '', lastError: '' }, conflict: null };
+  try { const c = { ...def, ...JSON.parse(localStorage.getItem(LS_CFG) || '{}') }; c.daily = { ...def.daily, ...(c.daily || {}) }; return c; } catch { return def; }
 }
 let S = loadData();
 let CFG = loadCfg();
@@ -635,10 +744,12 @@ function next23(from = today0()) {
   if (from.getDate() > 23) t = new Date(from.getFullYear(), from.getMonth() + 1, 23);
   return { date: t, iso: iso(t), days: dayDiff(from, t) };
 }
-const activeOrder = o => o.status === 'planli' || o.status === 'verildi';
+const activeOrder = o => o.status === 'planli' || o.status === 'verildi' || o.status === 'kismi';
+const filledAmt = o => (o.fills || []).reduce((t, f) => t + (num(f.amount) || 0), 0);
+const remainingAmt = o => o.status === 'gerceklesti' || o.status === 'iptal' ? 0 : Math.max(0, round2((num(o.amount) || 0) - filledAmt(o)));
 function targetFor(isoDate) {
   const list = S.orders.filter(o => o.date === isoDate && activeOrder(o));
-  const sum = list.reduce((a, o) => a + (num(o.amount) || 0), 0);
+  const sum = list.reduce((a, o) => a + remainingAmt(o), 0);
   return sum > 0 ? { amount: sum, src: `${fD(isoDate)} tarihli ${list.length} aktif emir`, list } : { amount: S.budget.base, src: 'Aylık baz bütçe (o tarihe emir yok)', list: [] };
 }
 function bufferCalc() {
@@ -697,10 +808,26 @@ function mkt(key, asOf = today0()) {
 }
 const mktAny = key => (key && MKT.items ? MKT.items[key] : null) || null;
 const anyFresh = () => Object.keys(MKT.items || {}).some(k => mkt(k));
-function shortSrc(s = '') { return s.startsWith('TEFAS') ? 'TEFAS' : s.startsWith('TCMB') ? 'TCMB' : s.startsWith('Yahoo') ? 'Yahoo · gecikmeli' : s.startsWith('Hesap') ? 'Hesaplanmış' : s; }
+function shortSrc(s = '') { return s.startsWith('TEFAS') ? 'TEFAS' : s.startsWith('TCMB') ? 'TCMB' : s.startsWith('Yahoo') ? 'Yahoo, gecikmeli' : s.startsWith('Hesap') ? 'ons × USD/TRY' : s; }
+/* ---- Tek tip veri etiketleri (tüm ekranlar ve raporlar bunları kullanır) ----
+   Canlı veri            : uygulama canlı veri çekmez → hiçbir yerde kullanılmaz.
+   Son doğrulanmış kapanış: resmî kaynak (TEFAS/TCMB) günlük kapanışı + tarih.
+   Son kapanış (resmî değil): Yahoo gecikmeli kapanış + tarih.
+   Hesaplanmış           : son kapanışlardan türetilmiş değer (gram altın).
+   Kayıtlı veri          : uygulamada saklanan maliyet/adet vb.
+   Kullanıcı girişi      : kullanıcının elle girdiği değer + giriş tarihi.
+   Veri yok              : değer yok veya tarihi/kaynağı doğrulanamıyor. */
+const LBL = { live: 'Canlı veri', close: 'Son doğrulanmış kapanış', closeU: 'Son kapanış (resmî olmayan kaynak)', calc: 'Hesaplanmış (son kapanışlardan)', saved: 'Kayıtlı veri', user: 'Kullanıcı girişi', none: 'Veri yok' };
+const closeKind = it => { const s = it.source || ''; return s.startsWith('Yahoo') ? 'closeU' : s.startsWith('Hesap') ? 'calc' : 'close'; };
+const txtClose = it => `${LBL[closeKind(it)]} — ${shortSrc(it.source)}, ${fD(it.date)}`;
+const tagClose = it => `<span class="tag auto">${esc(txtClose(it))}</span>`;
+const txtUser = d => `${LBL.user}${d ? ' — ' + fD(d) : ' — tarih yok'}`;
+const tagUser = d => `<span class="tag user">${esc(txtUser(d))}</span>`;
+const tagSaved = () => `<span class="tag saved">${LBL.saved}</span>`;
+const tagNone = (t = LBL.none) => `<span class="tag nodata">${esc(t)}</span>`;
 function mktDec(key) { return key.startsWith('TEFAS') ? 6 : key.startsWith('TCMB') ? 4 : 2; }
 function fmtMkt(key, it) { return nf(2, mktDec(key)).format(it.value) + ' ' + (it.currency === 'USD' || key === 'GLOBAL:GOLD_OZ' ? 'USD' : key.startsWith('BIST:XU') ? 'puan' : 'TL'); }
-const mktTag = it => `<span class="tag auto">Otomatik · ${esc(shortSrc(it.source))} · ${fD(it.date)}</span>`;
+const mktTag = tagClose;
 function priceKeyOf(a) {
   if (a.priceKey !== undefined) return a.priceKey || null;
   const c = String(a.code || '').toUpperCase();
@@ -719,8 +846,17 @@ function effPrice(a) {
   if (auto) return { value: auto.value, date: auto.date, src: 'auto', it: auto };
   return null;
 }
-const effLabel = p => p ? (p.src === 'auto' ? `Otomatik (${shortSrc(p.it.source)}, ${fD(p.date)})` : `Kullanıcı Girişi (${fD(p.date)})`) : ND;
+const effLabel = p => p ? (p.src === 'auto' ? txtClose(p.it) : txtUser(p.date)) : ND;
 const assetValue = a => { const p = effPrice(a); return p ? (num(a.qty) || 0) * p.value : null; };
+// Değerlemenin dayanağı: tüm ekranlarda ve raporda aynı cümle kullanılır.
+function valuationBasis() {
+  const ps = S.assets.filter(a => num(a.qty) > 0).map(effPrice).filter(Boolean);
+  if (!ps.length) return '';
+  const au = ps.some(p => p.src === 'auto'), us = ps.some(p => p.src === 'user');
+  const oldest = ps.map(p => p.date).filter(Boolean).sort()[0];
+  const base = au && us ? 'son kapanış ve kullanıcı girişi fiyatlarına göre' : au ? 'son kapanışa göre' : 'kullanıcı girişi fiyatlarına göre';
+  return `${base}${oldest ? ', en eski fiyat ' + fD(oldest) : ''}; canlı değildir`;
+}
 function assetPL(a) {
   const c = assetCost(a), v = assetValue(a);
   if (!ok(c) || !ok(v)) return null;
@@ -781,7 +917,7 @@ function fieldHTML(f) {
 }
 function modal({ title, fields = [], submit = 'Kaydet', intro = '', onSubmit, onRender }) {
   const ov = document.createElement('div'); ov.className = 'modal-ov';
-  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><h3>${esc(title)}</h3>${intro}<form novalidate>${fields.map(fieldHTML).join('')}<div class="row end"><button type="button" class="btn ghost" data-x>Vazgeç</button><button type="submit" class="btn pri">${esc(submit)}</button></div></form></div>`;
+  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mdl-t"><h3 id="mdl-t">${esc(title)}</h3>${intro}<form novalidate>${fields.map(fieldHTML).join('')}<div class="row end"><button type="button" class="btn ghost" data-x>Vazgeç</button><button type="submit" class="btn pri">${esc(submit)}</button></div></form></div>`;
   document.body.appendChild(ov);
   const close = () => ov.remove();
   ov.addEventListener('click', e => { if (e.target === ov || e.target.hasAttribute('data-x')) close(); });
@@ -833,27 +969,30 @@ function renderGenel() {
           ${b.ylb > 0 ? `🔄 Alım sabahı YLB'den <b>${fTL(b.fromYlbLow)}</b> (ideal: <b>${fTL(b.fromYlbHigh)}</b>) satıp vadesize geçir.` : 'YLB bakiyesi 0 TL — satılacak park parası yok.'}
           ${b.extraLow > 0 ? `<br>💸 YLB yetmiyor: dışarıdan en az <b>${fTL(b.extraLow)}</b> (ideal: <b>${fTL(b.extraHigh)}</b>) ek nakit gerekli.` : ''}
           <br><small>YLB işlemi 16:30–18:00 arasında yapılmaz.</small></div>`}
-    <p class="hint" style="margin-top:8px">Vadesiz bakiye son güncelleme: ${S.cashDate ? fD(S.cashDate) : '—'} <span class="tag user">Kullanıcı Girişi</span></p>`;
+    <p class="hint" style="margin-top:8px">Vadesiz bakiye son güncelleme: ${tagUser(S.cashDate)}</p>`;
 
-  renderOrders(); renderStocks();
+  renderOrders(); renderStocks(); renderChecklist();
 }
 function renderOrders() {
   const list = [...S.orders].sort((a, b) => (a.date || '').localeCompare(b.date || '') || (b.amount - a.amount));
   if (!list.length) { $('#orders').innerHTML = '<div class="empty">Henüz emir yok.</div>'; return; }
   let html = '', lastM = '';
+  const stTag = { gerceklesti: 'user', kismi: 'user', iptal: 'nodata', verildi: 'saved', planli: 'warn' };
   for (const o of list) {
     const d = pd(o.date); const m = d ? AY[d.getMonth()] + ' ' + d.getFullYear() : 'Tarihsiz';
-    if (m !== lastM) { html += `<div class="mgroup">${m}</div>`; lastM = m; }
-    const fill = o.fill ? `<div class="meta">✔ ${fQ(o.fill.qty)} adet × ${fN(o.fill.price, 6)} TL · ${fD(o.fill.date)}</div>` : '';
+    if (m !== lastM) { html += `<div class="mgroup" role="heading" aria-level="3">${m}</div>`; lastM = m; }
+    const fills = (o.fills || []).map(f => `<div class="meta">✔ ${fD(f.date)} · ${fQ(num(f.qty))} adet × ${fN(num(f.price), 6)} TL = ${fTL(num(f.amount))}${num(f.fee) ? ' + masraf ' + fTL(num(f.fee)) : ''}${f.migrated ? ' <span class="tag gray">eski kayıt</span>' : ''}</div>`).join('');
+    const rem = remainingAmt(o), fa = filledAmt(o);
     html += `<div class="item order st-${o.status}">
       <div class="item-h"><div>
-        <div class="meta">📅 ${fD(o.date)}${o.dateEnd ? ' → ' + fD(o.dateEnd) : ''} · ${GUN[d ? d.getDay() : 0]}</div>
+        <div class="meta">📅 ${fD(o.date)}${o.dateEnd ? ' → ' + fD(o.dateEnd) : ''} · ${d ? GUN[d.getDay()] : ''}</div>
         <div style="font-weight:750;margin-top:2px">${esc(o.code)}</div>
         <div class="meta">${esc(o.name)}</div>
-      </div><div style="text-align:right"><div class="amt">${fTL(num(o.amount))}</div><span class="tag ${o.status === 'gerceklesti' ? 'user' : o.status === 'iptal' ? 'nodata' : o.status === 'verildi' ? 'saved' : 'warn'}">${STATUS[o.status] || o.status}</span></div></div>
-      ${o.note ? `<p class="meta" style="margin-top:6px">${esc(o.note)}</p>` : ''}${fill}
+      </div><div style="text-align:right"><div class="amt">${fTL(num(o.amount))}</div><span class="tag ${stTag[o.status] || 'gray'}">${STATUS[o.status] || esc(o.status)}</span></div></div>
+      ${o.note ? `<p class="meta" style="margin-top:6px">${esc(o.note)}</p>` : ''}${fills}
+      ${fa > 0 ? `<div class="meta">Gerçekleşen: ${fTL(fa)}${o.status === 'kismi' ? ' · <b>Kalan emir tutarı: ' + fTL(rem) + '</b>' : ''}</div>` : ''}
       <div class="acts">
-        ${activeOrder(o) ? `<button class="btn xs ok" data-ofill="${o.id}">Gerçekleşti</button>` : ''}
+        ${activeOrder(o) ? `<button class="btn xs ok" data-ofill="${o.id}">${fa > 0 ? 'Yeni gerçekleşme ekle' : 'Gerçekleşti / Kısmen'}</button>` : ''}
         <button class="btn xs" data-oedit="${o.id}">Düzenle</button>
         <button class="btn xs bad" data-odel="${o.id}">Sil</button>
       </div></div>`;
@@ -861,56 +1000,208 @@ function renderOrders() {
   $('#orders').innerHTML = html;
 }
 function orderModal(o) {
-  const isNew = !o; o = o || { date: next23().iso, dateEnd: '', code: '', name: '', amount: '', status: 'planli', note: '' };
+  const isNew = !o; o = o || { date: next23().iso, dateEnd: '', code: '', name: '', amount: '', status: 'planli', note: '', fills: [] };
+  const hasFills = (o.fills || []).length > 0;
+  // "Kısmen gerçekleşti" ve "Gerçekleşti" yalnızca gerçekleşme kaydıyla oluşur; elle seçilemez.
+  const opts = hasFills
+    ? [{ v: o.status, l: STATUS[o.status] + ' (gerçekleşme kayıtlarından)' }, { v: 'iptal', l: 'İptal edildi (kalan tutar kapanır)' }]
+    : ['planli', 'verildi', 'iptal'].map(v => ({ v, l: STATUS[v] }));
   modal({
     title: isNew ? 'Yeni Emir' : 'Emri Düzenle',
+    intro: hasFills ? '<p class="hint">Bu emrin gerçekleşme kayıtları var. Durum bu kayıtlardan hesaplanır; gerçekleşmeleri silmek için İşlem Geçmişi\'ni kullan.</p>' : '',
     fields: [
       { name: 'date', label: 'İşlem tarihi', type: 'date', value: o.date },
       { name: 'dateEnd', label: 'Valör / bitiş tarihi (ops.)', type: 'date', value: o.dateEnd },
       { name: 'code', label: 'Kod', value: o.code, ph: 'Örn. YFBA1 / YKT' },
       { name: 'name', label: 'Ad', value: o.name, ph: 'Örn. Yapı Kredi Portföy Altın Fonu' },
-      { name: 'amount', label: 'Tutar (TL)', type: 'num', value: toIn(num(o.amount)) },
-      { name: 'status', label: 'Durum', type: 'select', value: o.status, options: Object.entries(STATUS).map(([v, l]) => ({ v, l })) },
+      { name: 'amount', label: 'Emir tutarı (TL)', type: 'num', value: toIn(num(o.amount)) },
+      { name: 'status', label: 'Durum', type: 'select', value: o.status, options: opts },
       { name: 'note', label: 'Not', type: 'textarea', value: o.note }
     ],
     onSubmit: v => {
       if (!v.date || !v.code) { toast('Tarih ve kod gerekli'); return false; }
-      const rec = { ...o, ...v, amount: num(v.amount) || 0 };
+      const rec = { ...o, ...v, amount: num(v.amount) || 0, fills: o.fills || [] };
       if (isNew) { rec.id = uid(); S.orders.push(rec); } else S.orders = S.orders.map(x => x.id === o.id ? rec : x);
       save(); toast('Emir kaydedildi');
     }
   });
 }
+
+/* ---------- İşlem geçmişi (transactions) ----------
+   Portföy miktarı yalnızca kullanıcının kaydettiği gerçekleşmelerle değişir.
+   Tür: acilis (başlangıç), alis, satis, nakit, duzeltme, acilis-nakit. */
+const TX_LBL = { acilis: 'Başlangıç kaydı', 'acilis-nakit': 'Başlangıç kaydı (nakit)', alis: 'Alış', satis: 'Satış', nakit: 'Nakit hareketi', duzeltme: 'Düzeltme', bakiye: 'Bakiye güncellemesi' };
+function addTx(t) { S.transactions = S.transactions || []; S.transactions.push({ id: uid(), createdAt: new Date().toISOString(), ...t }); }
+function setCashBalance(v, note) {
+  const before = num(S.cash) || 0; if (round2(v) === round2(before)) return;
+  S.cash = round2(v); S.cashDate = iso(today0());
+  addTx({ type: 'bakiye', date: S.cashDate, before, after: S.cash, note: (note || '') + ' — bakiye bankadaki tutarla eşitlendi' });
+}
+function moveCash(delta, date) { S.cash = round2((num(S.cash) || 0) + delta); S.cashDate = date || iso(today0()); }
+function applyBuy({ asset, qty, price, amount, fee, date, orderId, note, deduct }) {
+  const oq = num(asset.qty) || 0, oc = num(asset.unitCost) || 0;
+  const cost = amount + (fee || 0);                 // masraf maliyete eklenir
+  asset.qty = oq + qty;
+  asset.unitCost = (oq * oc + cost) / asset.qty;
+  if (deduct) moveCash(-cost, date);
+  addTx({ type: 'alis', date, assetId: asset.id, code: asset.code, qty, price, amount, fee: fee || 0, orderId: orderId || null, cashDelta: deduct ? -cost : 0, note: note || '' });
+}
 function fillModal(o) {
   const opts = S.assets.map(a => ({ v: a.id, l: a.code + ' — ' + a.name }));
-  const guess = S.assets.find(a => o.code.toUpperCase().split(/[\s/()]+/).some(p => p && a.code.toUpperCase().includes(p)));
+  const guess = S.assets.find(a => priceKeyOf(a) && o.code.toUpperCase().includes(priceKeyOf(a).split(':')[1]))
+    || S.assets.find(a => o.code.toUpperCase().split(/[\s/()]+/).some(p => p && p.length > 2 && a.code.toUpperCase().includes(p)));
   opts.push({ v: '__new', l: '+ Yeni varlık oluştur' });
+  const rem = remainingAmt(o);
   modal({
-    title: 'Emir Gerçekleşti',
-    intro: `<p class="hint">${esc(o.code)} · ${fTL(num(o.amount))}. Uygulamada gördüğün gerçekleşen adet ve birim fiyatı yaz; ortalama maliyet otomatik güncellenir.</p>`,
+    title: 'Emir Gerçekleşmesi',
+    intro: `<p class="hint">${esc(o.code)} · emir ${fTL(num(o.amount))}${filledAmt(o) > 0 ? ' · kalan ' + fTL(rem) : ''}. Yapı Kredi Mobil'deki işlem detayından gerçekleşen değerleri yaz. Yalnızca buraya kaydettiğin gerçekleşme portföyü değiştirir.</p>`,
     fields: [
+      { name: 'date', label: 'Gerçekleşme tarihi', type: 'date', value: iso(today0()) },
       { name: 'asset', label: 'Hangi varlığa eklensin?', type: 'select', value: guess ? guess.id : '__new', options: opts },
       { name: 'newCode', label: 'Yeni varlık kodu (yalnızca yeni ise)', value: o.code.split(' ')[0] },
-      { name: 'qty', label: 'Gerçekleşen adet / lot / pay', type: 'num' },
+      { name: 'qty', label: 'Gerçekleşen pay / adet / lot', type: 'num' },
       { name: 'price', label: 'Gerçekleşen birim fiyat (TL)', type: 'num' },
-      { name: 'deduct', label: 'Tutarı vadesiz bakiyeden düş', type: 'checkbox', value: true }
+      { name: 'amount', label: 'Gerçekleşen tutar (TL) — boşsa adet × fiyat', type: 'num', ph: 'Bankadaki tutar' },
+      { name: 'fee', label: 'Masraf / komisyon (TL, yoksa 0)', type: 'num', value: '0' },
+      { name: 'mode', label: 'Emrin durumu', type: 'select', value: 'tam', options: [{ v: 'tam', l: 'Tamamen gerçekleşti (kalan tutar kapanır)' }, { v: 'kismi', l: 'Kısmen gerçekleşti (kalan emir açık kalır)' }] },
+      { name: 'deduct', label: 'Tutar + masrafı vadesiz bakiyeden düş', type: 'checkbox', value: true }
     ],
     onSubmit: v => {
-      const q = num(v.qty), p = num(v.price);
+      const q = num(v.qty), p = num(v.price), fee = num(v.fee) || 0;
       if (!(q > 0) || !(p > 0)) { toast('Adet ve fiyat gerekli'); return false; }
+      if (!v.date) { toast('Tarih gerekli'); return false; }
+      if (fee < 0) { toast('Masraf negatif olamaz'); return false; }
+      const amount = num(v.amount) ?? round2(q * p);
       let a = S.assets.find(x => x.id === v.asset);
       if (!a) {
         const isFon = /fon|portföy/i.test(o.name);
         a = { id: uid(), code: v.newCode || o.code, name: o.name, group: isFon ? 'Fon' : 'BIST 50', type: isFon ? 'fon' : 'hisse', qty: 0, unitCost: null, taxRate: isFon ? 17.5 : 0, price: null, priceDate: null };
         S.assets.push(a);
       }
-      const oq = num(a.qty) || 0, oc = num(a.unitCost) || 0;
-      a.qty = oq + q; a.unitCost = (oq * oc + q * p) / a.qty;
-      if (v.deduct) { S.cash = Math.round(((num(S.cash) || 0) - q * p) * 100) / 100; S.cashDate = iso(today0()); }
-      o.status = 'gerceklesti'; o.fill = { qty: q, price: p, date: iso(today0()), assetId: a.id };
-      save(); fillInputs(); toast('Portföy güncellendi');
+      applyBuy({ asset: a, qty: q, price: p, amount, fee, date: v.date, orderId: o.id, deduct: v.deduct, note: 'Emir: ' + o.code });
+      o.fills = o.fills || [];
+      o.fills.push({ id: uid(), date: v.date, qty: q, price: p, amount, fee, assetId: a.id });
+      o.status = v.mode === 'kismi' && filledAmt(o) < (num(o.amount) || 0) ? 'kismi' : 'gerceklesti';
+      save(); fillInputs(); toast(o.status === 'kismi' ? 'Kısmi gerçekleşme kaydedildi · kalan ' + fTL(remainingAmt(o)) : 'Gerçekleşme kaydedildi');
     }
   });
+}
+function assetOpts() { return S.assets.map(a => ({ v: a.id, l: a.code + ' — ' + fQ(num(a.qty)) + ' adet' })); }
+function buyModal() {
+  if (!S.assets.length) { toast('Önce varlık ekle'); return; }
+  modal({
+    title: 'Alış Kaydı (emirsiz)',
+    intro: '<p class="hint">Emir listesinde olmayan bir alımı kaydetmek için.</p>',
+    fields: [
+      { name: 'date', label: 'Tarih', type: 'date', value: iso(today0()) },
+      { name: 'asset', label: 'Varlık', type: 'select', options: assetOpts() },
+      { name: 'qty', label: 'Adet / pay', type: 'num' }, { name: 'price', label: 'Birim fiyat (TL)', type: 'num' },
+      { name: 'amount', label: 'Tutar (TL) — boşsa adet × fiyat', type: 'num' },
+      { name: 'fee', label: 'Masraf (TL)', type: 'num', value: '0' },
+      { name: 'deduct', label: 'Vadesiz bakiyeden düş', type: 'checkbox', value: true },
+      { name: 'note', label: 'Not', value: '' }
+    ],
+    onSubmit: v => {
+      const q = num(v.qty), p = num(v.price), fee = num(v.fee) || 0;
+      if (!(q > 0) || !(p > 0) || !v.date) { toast('Tarih, adet ve fiyat gerekli'); return false; }
+      applyBuy({ asset: findBy(S.assets, v.asset), qty: q, price: p, amount: num(v.amount) ?? round2(q * p), fee, date: v.date, deduct: v.deduct, note: v.note });
+      save(); fillInputs(); toast('Alış kaydedildi');
+    }
+  });
+}
+function sellModal() {
+  const held = S.assets.filter(a => num(a.qty) > 0);
+  if (!held.length) { toast('Satılabilecek pozisyon yok'); return; }
+  modal({
+    title: 'Satış Kaydı',
+    intro: '<p class="hint">Ortalama birim maliyet değişmez, adet azalır. Gerçekleşen kâr burada <b>ortalama maliyetle</b> tahmin edilir; bankanın stopaj hesabı (genelde ilk giren ilk çıkar) farklı olabilir. Hesaba geçen tutarı bankadan yaz.</p>',
+    fields: [
+      { name: 'date', label: 'Tarih', type: 'date', value: iso(today0()) },
+      { name: 'asset', label: 'Varlık', type: 'select', options: held.map(a => ({ v: a.id, l: a.code + ' — ' + fQ(num(a.qty)) + ' adet' })) },
+      { name: 'qty', label: 'Satılan adet / pay', type: 'num' }, { name: 'price', label: 'Satış birim fiyatı (TL)', type: 'num' },
+      { name: 'fee', label: 'Masraf (TL)', type: 'num', value: '0' },
+      { name: 'net', label: 'Hesaba geçen net tutar (TL, stopaj sonrası) — boşsa tahmin edilir', type: 'num' },
+      { name: 'addCash', label: 'Net tutarı vadesiz bakiyeye ekle', type: 'checkbox', value: true },
+      { name: 'note', label: 'Not', value: '' }
+    ],
+    onSubmit: v => {
+      const a = findBy(S.assets, v.asset), q = num(v.qty), p = num(v.price), fee = num(v.fee) || 0;
+      if (!(q > 0) || !(p > 0) || !v.date) { toast('Tarih, adet ve fiyat gerekli'); return false; }
+      if (q > (num(a.qty) || 0) + 1e-9) { toast('Elindekinden fazla satılamaz (' + fQ(num(a.qty)) + ')'); return false; }
+      const gross = round2(q * p), basis = ok(num(a.unitCost)) ? q * num(a.unitCost) : null;
+      const pl = basis != null ? gross - fee - basis : null;
+      const estTax = pl > 0 ? pl * (num(a.taxRate) || 0) / 100 : 0;
+      const net = num(v.net) ?? round2(gross - fee - estTax);
+      a.qty = Math.round(((num(a.qty) || 0) - q) * 1e6) / 1e6;
+      if (v.addCash) moveCash(net, v.date);
+      addTx({ type: 'satis', date: v.date, assetId: a.id, code: a.code, qty: q, price: p, amount: gross, fee, net, realizedPL: pl != null ? round2(pl) : null, estTax: round2(estTax), netEntered: num(v.net) != null, cashDelta: v.addCash ? net : 0, note: v.note });
+      save(); fillInputs(); toast('Satış kaydedildi');
+    }
+  });
+}
+function cashModal() {
+  modal({
+    title: 'Nakit Hareketi (vadesiz)',
+    intro: `<p class="hint">Mevcut kayıtlı bakiye: ${fTL(num(S.cash))}. Gelen para için pozitif, çıkan para için negatif tutar yaz.</p>`,
+    fields: [
+      { name: 'date', label: 'Tarih', type: 'date', value: iso(today0()) },
+      { name: 'amount', label: 'Tutar (TL, örn. 1000 veya -250)', type: 'num' },
+      { name: 'note', label: 'Açıklama', value: '', ph: 'Örn. Diğer bankadan gelen artan para' }
+    ],
+    onSubmit: v => {
+      const amt = num(v.amount); if (!ok(amt) || amt === 0 || !v.date) { toast('Tarih ve tutar gerekli'); return false; }
+      moveCash(amt, v.date); addTx({ type: 'nakit', date: v.date, amount: amt, cashDelta: amt, note: v.note });
+      save(); fillInputs(); toast('Nakit hareketi kaydedildi');
+    }
+  });
+}
+function adjustModal() {
+  if (!S.assets.length) return;
+  modal({
+    title: 'Pozisyon Düzeltmesi',
+    intro: '<p class="hint">Bankadaki adet veya ortalama maliyet farklıysa kullan. Önceki ve yeni değer geçmişe yazılır.</p>',
+    fields: [
+      { name: 'date', label: 'Tarih', type: 'date', value: iso(today0()) },
+      { name: 'asset', label: 'Varlık', type: 'select', options: assetOpts() },
+      { name: 'qty', label: 'Doğru adet (boş = değişmez)', type: 'num' },
+      { name: 'unitCost', label: 'Doğru birim maliyet (boş = değişmez)', type: 'num' },
+      { name: 'note', label: 'Neden', value: '', ph: 'Örn. Yapı Kredi Mobil ortalama maliyetiyle eşitlendi' }
+    ],
+    onSubmit: v => {
+      const a = findBy(S.assets, v.asset), q = num(v.qty), c = num(v.unitCost);
+      if (q == null && c == null) { toast('En az bir değer gir'); return false; }
+      recordAdjust(a, q ?? num(a.qty), c ?? num(a.unitCost), v.date, v.note);
+      save(); fillInputs(); toast('Düzeltme kaydedildi');
+    }
+  });
+}
+function recordAdjust(a, newQty, newCost, date, note) {
+  const bq = num(a.qty), bc = num(a.unitCost);
+  if (bq === newQty && bc === newCost) return false;
+  a.qty = newQty; a.unitCost = newCost;
+  addTx({ type: 'duzeltme', date: date || iso(today0()), assetId: a.id, code: a.code, before: { qty: bq, unitCost: bc }, after: { qty: newQty, unitCost: newCost }, note: note || '' });
+  return true;
+}
+function txLine(t) {
+  const a = t.assetId ? S.assets.find(x => x.id === t.assetId) : null, dec = a && a.type === "hisse" ? 2 : 6;
+  switch (t.type) {
+    case 'acilis': return `${fQ(num(t.qty))} adet · birim maliyet ${ok(num(t.price)) ? fN(num(t.price), dec) + ' TL' : ND} · toplam ${fTL(num(t.amount))}`;
+    case 'acilis-nakit': return `Vadesiz bakiye ${fTL(num(t.amount))}`;
+    case 'alis': return `${fQ(num(t.qty))} adet × ${fN(num(t.price), dec)} TL = ${fTL(num(t.amount))}${num(t.fee) ? ' + masraf ' + fTL(num(t.fee)) : ''}${t.cashDelta ? ' · vadesiz ' + fTL(t.cashDelta) : ''}`;
+    case 'satis': return `${fQ(num(t.qty))} adet × ${fN(num(t.price), dec)} TL = ${fTL(num(t.amount))}${num(t.fee) ? ' − masraf ' + fTL(num(t.fee)) : ''} · net ${fTL(num(t.net))}${t.netEntered ? '' : ' (tahmini)'}${t.realizedPL != null ? ' · ort. maliyete göre K/Z ' + fTL(t.realizedPL) : ''}`;
+    case 'nakit': return `${t.amount > 0 ? '+' : ''}${fTL(num(t.amount))}`;
+    case 'bakiye': return `Vadesiz ${fTL(num(t.before))} → ${fTL(num(t.after))}`;
+    case 'duzeltme': return `Adet ${fQ(t.before?.qty)} → ${fQ(t.after?.qty)} · birim maliyet ${fN(t.before?.unitCost, dec)} → ${fN(t.after?.unitCost, dec)}`;
+    default: return '';
+  }
+}
+function renderTx() {
+  const list = [...(S.transactions || [])].sort((a, b) => ((b.date || '') + b.createdAt).localeCompare((a.date || '') + a.createdAt));
+  $('#tx-list').innerHTML = list.map(t => `<div class="item"><div class="item-h"><div>
+      <div style="font-weight:700">${TX_LBL[t.type] || esc(t.type)}${t.code ? ' · ' + esc(t.code) : ''}</div>
+      <div class="meta">${t.date ? fD(t.date) : 'Tarih yok'} · ${txLine(t)}</div>
+      ${t.note ? `<div class="meta">${esc(t.note)}</div>` : ''}
+    </div>${t.type.startsWith('acilis') ? tagSaved() : `<button class="btn xs ghost" data-txdel="${t.id}" aria-label="Kaydı sil">✕</button>`}</div></div>`).join('') || '<div class="empty">İşlem kaydı yok.</div>';
 }
 function planModal() {
   const lastDate = S.orders.reduce((m, o) => o.date > m ? o.date : m, '');
@@ -940,37 +1231,111 @@ function planModal() {
     }
   });
 }
-const round2 = n => Math.round(n * 100) / 100;
 
+/* ---------- Alım günü kontrol listesi ----------
+   Emir vermez, tavsiye üretmez. İşaretler o alım gününe (S.checklists[tarih]) kaydedilir.
+   Tarih geçince sıradaki 23'ü için boş liste açılır; eski listeler kayıtlı kalır. */
+const CHECK_ITEMS = [
+  { k: 'bakiye', t: 'Vadesiz bakiye hedef aralıkta mı?', info: b => `${LBL.user}: vadesiz ${fTL(b.cash)} (${S.cashDate ? fD(S.cashDate) : 'tarih yok'}) · hedef ${fTL(b.low)}–${fTL(b.high)} → ${b.needLow <= 0 ? 'kayıtlı veriye göre aralıkta veya üstünde' : 'kayıtlı veriye göre eksik ' + fTL(b.needLow)}` },
+  { k: 'ylb', t: 'Gerekli YLB satışı planlandı mı?', info: b => b.needLow <= 0 ? 'Kayıtlı veriye göre YLB satışı gerekmiyor.' : b.ylb <= 0 ? `Kayıtlı YLB 0 TL — satılacak park parası yok; kayıtlı veriye göre ek nakit ${fTL(b.extraLow)}–${fTL(b.extraHigh)} gerekiyor` : `Kayıtlı YLB ${fTL(b.ylb)} · gereken satış ${fTL(b.fromYlbLow)}–${fTL(b.fromYlbHigh)}${b.extraLow > 0 ? ' · YLB yetmiyor, ek nakit ' + fTL(b.extraLow) : ''} · 16:30–18:00 hariç` },
+  { k: 'emirler', t: 'İleri tarihli emirlerin durumu kontrol edildi mi?', info: b => { const l = S.orders.filter(o => o.date === b.n.iso); return l.length ? l.map(o => `${o.code}: ${STATUS[o.status]}`).join(' · ') : 'Bu tarihe kayıtlı emir yok.'; } },
+  { k: 'hisse', t: 'Hisse kıyaslama verilerinin kaynak/tarih bilgisi var mı?', info: () => S.stocks.map(s => `${s.code}: ${ratioValid(s) ? 'oranlar ' + fD(s.ratioDate) + ' · ' + s.source : 'eksik'}`).join(' · ') },
+  { k: 'portfoy', t: 'Gerçekleşen işlemler portföye işlendi mi?', info: b => { const l = S.orders.filter(o => o.date <= b.n.iso && activeOrder(o)); return l.length ? `${l.length} emir hâlâ açık görünüyor (${l.map(o => o.code.split(' ')[0]).join(', ')}). Gerçekleştiyse "Gerçekleşti / Kısmen" ile kaydet.` : 'Bu tarihe kadar açık emir görünmüyor.'; } }
+];
+function renderChecklist() {
+  const b = bufferCalc(), key = b.n.iso;
+  const cl = (S.checklists || {})[key] || { done: {} };
+  const n = CHECK_ITEMS.filter(i => cl.done[i.k]).length;
+  const past = Object.keys(S.checklists || {}).filter(k => k < key).sort().reverse().slice(0, 3)
+    .map(k => `${fD(k)}: ${Object.values(S.checklists[k].done || {}).filter(Boolean).length}/${CHECK_ITEMS.length}`).join(' · ');
+  $('#checklist').innerHTML = `
+    <div class="card-h"><h2>Alım Günü Kontrol Listesi</h2><span class="tag ${n === CHECK_ITEMS.length ? 'user' : 'warn'}">${n}/${CHECK_ITEMS.length} · ${fD(key)}</span></div>
+    <div class="list">${CHECK_ITEMS.map(i => `<label class="item task" style="cursor:pointer">
+      <input type="checkbox" data-ck="${i.k}" ${cl.done[i.k] ? 'checked' : ''} aria-describedby="ck-${i.k}">
+      <div class="t-text" style="color:var(--tx)"><b style="font-weight:650">${i.t}</b><div class="meta" id="ck-${i.k}">${esc(i.info(b))}</div></div></label>`).join('')}</div>
+    <p class="hint" style="margin:10px 0 0">Bu liste emir vermez ve yatırım tavsiyesi üretmez; yalnızca senin işaretlediğin kontrolleri tutar. İşaretler ${fD(key)} alım gününe kaydedilir. Tarih geçince sıradaki ayın 23'ü için boş bir liste açılır, eski liste geçmişte kalır${past ? ' (önceki: ' + past + ')' : ''}.</p>`;
+}
+
+/* ---------- BIST 50 aday kıyaslama (kaynak/tarih zorunlu) ---------- */
+const STOCK_SOURCES = ['', 'Yapı Kredi Mobil', 'TradingView', 'KAP / finansal tablolar', 'Diğer'];
+// Oranlar ancak hem veri tarihi hem kaynak varsa geçerli sayılır; aksi halde "Veri yok".
+const ratioValid = s => !!(s.ratioDate && s.source && (num(s.fk) != null || num(s.pddd) != null));
+function stockPrice(s) {
+  const au = mkt('BIST:' + s.code), u = num(s.price);
+  if (u != null && (!au || (s.priceDate || '') >= au.date)) return { value: u, label: txtUser(s.priceDate) };
+  if (au) return { value: au.value, label: txtClose(au) };
+  return null;
+}
 function renderStocks() {
-  const rows = S.stocks.map((s, i) => `<tr data-i="${i}">
-    <td><b>${esc(s.code)}</b><div class="muted" style="font-size:11.5px">${esc(s.name)}</div></td>
-    <td>${(() => { const au = mkt('BIST:' + s.code); return `<input data-f="price" inputmode="decimal" value="${toIn(num(s.price))}" placeholder="${au ? fN(au.value) : ND}"><span class="sub">${au ? 'Oto · ' + fD(au.date) + ' kapanış' : 'Oto: ' + ND}</span>`; })()}</td>
-    <td data-c="fk"><input data-f="fk" inputmode="decimal" value="${toIn(num(s.fk))}" placeholder="Veri yok"></td>
-    <td data-c="pddd"><input data-f="pddd" inputmode="decimal" value="${toIn(num(s.pddd))}" placeholder="Veri yok"></td>
-    <td style="min-width:150px"><input data-f="note" value="${esc(s.note)}" placeholder="Sektör, borç, haber…"></td>
-  </tr>`).join('');
-  $('#stocks').innerHTML = `<table><thead><tr><th>Hisse</th><th>Fiyat (TL)</th><th>F/K</th><th>PD/DD</th><th>Not</th></tr></thead><tbody>${rows}</tbody></table>`;
+  $('#stocks').innerHTML = `<div class="grid g3" style="margin:0">${S.stocks.map((s, i) => {
+    const au = mkt('BIST:' + s.code);
+    return `<div class="item" data-i="${i}">
+      <div class="item-h"><div><b>${esc(s.code)}</b><div class="meta">${esc(s.name)}</div></div></div>
+      <div class="f2" style="margin-top:8px">
+        <label>Fiyat (TL)<input data-f="price" inputmode="decimal" value="${toIn(num(s.price))}" placeholder="${au ? fN(au.value) : ND}"><span class="sub">${au ? 'Boşsa: ' + esc(txtClose(au)) : 'Son kapanış: ' + ND}</span></label>
+        <label>Oranların veri tarihi<input data-f="ratioDate" type="date" value="${esc(s.ratioDate || '')}"></label>
+        <label>F/K<input data-f="fk" inputmode="decimal" value="${toIn(num(s.fk))}" placeholder="${ND}"></label>
+        <label>PD/DD<input data-f="pddd" inputmode="decimal" value="${toIn(num(s.pddd))}" placeholder="${ND}"></label>
+      </div>
+      <label style="margin-top:8px">Kaynak<select data-f="source">${STOCK_SOURCES.map(o => `<option value="${esc(o)}" ${o === (s.source || '') ? 'selected' : ''}>${o || '— Seç —'}</option>`).join('')}</select></label>
+      <label style="margin-top:8px">Not<input data-f="note" value="${esc(s.note || '')}" placeholder="Sektör, borç, haber…"></label>
+      <div class="meta" style="margin-top:6px" id="stk-st-${i}"></div>
+    </div>`; }).join('')}</div>`;
   renderStockVerdict();
 }
 function renderStockVerdict() {
-  $$('#stocks td.best').forEach(td => td.classList.remove('best'));
-  const v = S.stocks.map((s, i) => ({ ...s, i, fk: num(s.fk), pddd: num(s.pddd), price: num(s.price) ?? (mkt('BIST:' + s.code) || {}).value ?? null }));
-  const fkOk = v.filter(s => s.fk > 0), pdOk = v.filter(s => s.pddd > 0);
-  const lines = [];
-  if (!fkOk.length && !pdOk.length) {
-    $('#stocks-verdict').innerHTML = `<div class="callout info">F/K ve PD/DD: ${ND}. Alım günü değerleri girince en düşük oranlar burada işaretlenir.</div>`; return;
-  }
-  if (fkOk.length) { const m = fkOk.reduce((a, b) => b.fk < a.fk ? b : a); lines.push(`En düşük F/K: <b>${m.code}</b> (${fN(m.fk)})`); $(`#stocks tr[data-i="${m.i}"] td[data-c=fk]`)?.classList.add('best'); }
-  if (pdOk.length) { const m = pdOk.reduce((a, b) => b.pddd < a.pddd ? b : a); lines.push(`En düşük PD/DD: <b>${m.code}</b> (${fN(m.pddd)})`); $(`#stocks tr[data-i="${m.i}"] td[data-c=pddd]`)?.classList.add('best'); }
-  const neg = v.filter(s => s.fk != null && s.fk <= 0).map(s => s.code);
-  const missing = v.filter(s => s.fk == null || s.pddd == null).map(s => s.code);
-  const lots = v.filter(s => s.price > 0).map(s => `${s.code}: 500 TL ile ~${Math.floor(500 / s.price)} lot`);
-  $('#stocks-verdict').innerHTML = `<div class="callout info">${lines.join(' · ')}
-    ${neg.length ? `<br>⚠️ ${neg.join(', ')}: F/K ≤ 0 (şirket zarar ediyor olabilir) — F/K anlamlı değil.` : ''}
-    ${missing.length ? `<br>Eksik oran (${ND}): ${missing.join(', ')}` : ''}
-    ${lots.length ? `<br>🧮 ${lots.join(' · ')}` : ''}
-    <br><small>Düşük oran tek başına "ucuz" demek değildir: aynı sektörde (THYAO↔PGSUS) kıyasla, ASELS gibi savunma/teknoloji şirketlerinde yüksek PD/DD doğaldır. Seçim senin kararındır.</small></div>`;
+  S.stocks.forEach((s, i) => {
+    const el = $('#stk-st-' + i); if (!el) return;
+    const p = stockPrice(s);
+    const r = ratioValid(s) ? `Oranlar: ${fD(s.ratioDate)} · ${esc(s.source)}` : (num(s.fk) != null || num(s.pddd) != null) ? `<span class="nodata">Oranlar: ${ND}</span> — ${!s.ratioDate ? 'veri tarihi' : ''}${!s.ratioDate && !s.source ? ' ve ' : ''}${!s.source ? 'kaynak' : ''} eksik` : `<span class="nodata">Oranlar: ${ND}</span>`;
+    el.innerHTML = `Fiyat: ${p ? fN(p.value) + ' TL (' + esc(p.label) + ')' : `<span class="nodata">${ND}</span>`}<br>${r}`;
+  });
+  const v = S.stocks.filter(ratioValid).map(s => ({ code: s.code, fk: num(s.fk), pddd: num(s.pddd), d: s.ratioDate }));
+  if (!v.length) { $('#stocks-verdict').innerHTML = `<div class="callout info">Kıyaslanabilir oran: ${ND}. Bir oranın kıyasa girmesi için değer, veri tarihi ve kaynak birlikte gerekir.</div>`; return; }
+  const dates = [...new Set(v.map(x => x.d))];
+  const fmt = (x, k) => x[k] == null ? ND : x[k] <= 0 && k === 'fk' ? fN(x[k]) + ' (≤0: zarar; F/K anlamsız)' : fN(x[k]);
+  const rows = v.map(x => `${x.code}: F/K ${fmt(x, 'fk')} · PD/DD ${fmt(x, 'pddd')} (${fD(x.d)})`).join('<br>');
+  const lots = S.stocks.map(s => { const p = stockPrice(s); return p && p.value > 0 ? `${s.code} ~${Math.floor(500 / p.value)} lot` : null; }).filter(Boolean);
+  $('#stocks-verdict').innerHTML = `<div class="callout ${dates.length > 1 ? 'warn' : 'info'}">
+    ${dates.length > 1 ? `⚠️ Oranlar farklı tarihlere ait (${dates.map(fD).join(', ')}): bu bir aynı gün kıyaslaması <b>değildir</b>.<br>` : `Tüm geçerli oranlar ${fD(dates[0])} tarihli.<br>`}
+    ${rows}
+    ${S.stocks.length > v.length ? `<br>${S.stocks.filter(s => !ratioValid(s)).map(s => s.code).join(', ')}: oranlar ${ND}` : ''}
+    ${lots.length ? `<br>🧮 500 TL ile (fiyat etiketine göre): ${lots.join(' · ')}` : ''}
+    <br><small>Bu tablo bilgi amaçlıdır; al/sat sinyali üretmez. Düşük oran tek başına "ucuz" demek değildir; aynı sektörde kıyasla (THYAO↔PGSUS), savunma/teknolojide (ASELS) yüksek PD/DD doğaldır.</small></div>`;
+}
+
+/* ---------- Hedef dağılım ↔ mevcut portföy (karar desteği) ---------- */
+function bucketOf(a) {
+  const k = priceKeyOf(a) || '', t = `${a.code} ${a.name} ${a.group || ''}`;
+  if (k === 'TEFAS:YLB' || /para piyasas|nakit/i.test(t)) return 'cash';
+  if (a.type === 'hisse' || k.startsWith('BIST:')) return 'bist';
+  if (k === 'TEFAS:YKT' || /alt[ıi]n|maden/i.test(t)) return 'gold';
+  if (k === 'TEFAS:AFT' || k === 'TEFAS:YAY' || /teknoloj/i.test(t)) return 'tech';
+  return 'other';
+}
+function renderAlloc() {
+  const B = [['bist', 'BIST 50'], ['gold', 'Altın Fonu'], ['tech', 'Yabancı Teknoloji']];
+  const sp = S.budget.split;
+  const held = S.assets.filter(a => num(a.qty) > 0 && ['bist', 'gold', 'tech'].includes(bucketOf(a)));
+  const cost = {}, val = {}; let costTot = 0, valTot = 0, valOk = true;
+  B.forEach(([k]) => { cost[k] = 0; val[k] = 0; });
+  held.forEach(a => {
+    const k = bucketOf(a), c = assetCost(a), v = assetValue(a);
+    if (ok(c)) { cost[k] += c; costTot += c; }
+    if (ok(v)) { val[k] += v; valTot += v; } else valOk = false;
+  });
+  const excluded = S.assets.filter(a => num(a.qty) > 0 && !['bist', 'gold', 'tech'].includes(bucketOf(a))).map(a => a.code);
+  const row = ([k, l]) => {
+    const tp = num(sp[k]) || 0, cp = costTot ? cost[k] / costTot * 100 : null, vp = valOk && valTot ? val[k] / valTot * 100 : null;
+    return `<div class="item"><b>${l}</b> <span class="muted">· hedef %${fN(tp, 0)}</span><dl class="kv">
+      <dt>Maliyet bazında</dt><dd>${fTL(cost[k])} · ${cp == null ? ND : '%' + fN(cp, 1)}</dd>
+      <dt>Hedeften sapma (maliyet)</dt><dd>${cp == null ? ND : (cp - tp > 0 ? '+' : '') + fN(cp - tp, 1) + ' puan'}</dd>
+      <dt>Piyasa değeri bazında</dt><dd>${vp == null ? ndSpan() : '%' + fN(vp, 1) + ' <span class="muted" style="font-weight:500">(son kapanışa göre)</span>'}</dd></dl></div>`;
+  };
+  $('#alloc-card').innerHTML = `<div class="card-h"><h2>Hedef Dağılım ↔ Mevcut Portföy</h2><span class="tag gray">Karar desteği · tavsiye değildir</span></div>
+    <p class="hint">Hedef oran aylık alım dağılımındır (%${fN(sp.bist, 0)} / %${fN(sp.gold, 0)} / %${fN(sp.tech, 0)}). Mevcut dağılım geçmiş alımların ve fiyat hareketlerinin sonucudur; sapma bir emir ya da öneri değil, yalnızca bilgi.${excluded.length ? ' Hesaba katılmayan (nakit parkı/diğer): ' + esc(excluded.join(', ')) + '.' : ''}</p>
+    <div class="grid g3" style="margin:0">${B.map(row).join('')}</div>
+    ${!valOk ? `<p class="hint" style="margin:10px 0 0">Piyasa değeri bazlı dağılım: ${ND} (en az bir varlığın fiyatı yok).</p>` : ''}`;
 }
 
 /* ---------- 2. Portföy ---------- */
@@ -978,15 +1343,15 @@ function renderPortfoy() {
   const T = portfolioTotals();
   const plTot = ok(T.value) ? T.value - T.cost : null;
   $('#pf-sum').innerHTML = `
-    <div class="card-h"><h2>Portföy Özeti</h2><div class="chips"><span class="tag saved">Kayıtlı Veri</span>${anyFresh() ? '<span class="tag auto">Otomatik Veri: günlük</span>' : `<span class="tag nodata">Otomatik Veri: ${ND}</span>`}</div></div>
+    <div class="card-h"><h2>Portföy Özeti</h2><div class="chips">${tagSaved()}${anyFresh() ? '<span class="tag auto">Son kapanış verisi var</span>' : tagNone('Son kapanış: Veri yok')}<span class="tag gray">Canlı veri yok</span></div></div>
     <div class="kpis">
-      <div class="kpi"><div class="l">Toplam yatırım maliyeti</div><div class="v">${fTL(T.cost)}</div><div class="s">Kayıtlı Veri</div></div>
-      <div class="kpi"><div class="l">Güncel piyasa değeri</div><div class="v ${ok(T.value) ? '' : 'nodata'}">${fTL(T.value)}</div><div class="s">${T.missing.length ? 'Fiyat yok: ' + esc(T.missing.join(', ')) : 'Günlük kapanış fiyatlarıyla'}</div></div>
-      <div class="kpi"><div class="l">Kâr / Zarar (brüt)</div><div class="v ${cls(plTot)}">${ok(plTot) ? fTL(plTot) : ND}</div><div class="s">${ok(plTot) && T.cost ? fPct(plTot / T.cost * 100) : 'Tüm fiyatlar girilince hesaplanır'}</div></div>
-      <div class="kpi"><div class="l">Nakit (Vadesiz TL)</div><div class="v">${fTL(num(S.cash))}</div><div class="s">${S.cashDate ? fD(S.cashDate) : ''} · Kullanıcı Girişi</div></div>
+      <div class="kpi"><div class="l">Toplam yatırım maliyeti</div><div class="v">${fTL(T.cost)}</div><div class="s">${LBL.saved}</div></div>
+      <div class="kpi"><div class="l">Piyasa değeri — son kapanışa göre</div><div class="v ${ok(T.value) ? '' : 'nodata'}">${fTL(T.value)}</div><div class="s">${T.missing.length ? 'Fiyatı olmayan: ' + esc(T.missing.join(', ')) : esc(valuationBasis())}</div></div>
+      <div class="kpi"><div class="l">Kâr / Zarar — son kapanışa göre (brüt)</div><div class="v ${cls(plTot)}">${ok(plTot) ? fTL(plTot) : ND}</div><div class="s">${ok(plTot) && T.cost ? fPct(plTot / T.cost * 100) + ' · stopaj öncesi' : 'Tüm fiyatlar olunca hesaplanır'}</div></div>
+      <div class="kpi"><div class="l">Nakit (Vadesiz TL)</div><div class="v">${fTL(num(S.cash))}</div><div class="s">${esc(txtUser(S.cashDate))}</div></div>
     </div>
     <div class="out" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-      <div style="flex:1;min-width:200px;font-size:13px">📡 <b>Otomatik piyasa verisi</b><br><span class="muted">Son çekim: ${MKT.generatedAt ? (esc(MKT.generatedAtTR) || fDT(MKT.generatedAt)) : ND}${MKT_ST.error && !MKT.generatedAt ? ' · ' + esc(MKT_ST.error) : ''} · Her iş günü 19:00 ve 09:30'da GitHub tarafından güncellenir. Fiyatlar canlı değil, günlük kapanıştır; 2 iş gününden eski veri "${ND}" sayılır.</span>${(() => { const e = Object.keys(MKT.errors || {}).filter(k => !k.startsWith('CALC')); return e.length ? `<span class="sub" style="color:var(--warn)">⚠️ Son çekimde alınamadı: ${esc(e.map(k => k.split(':')[1]).join(', '))} — önceki tarihli değer gösteriliyor (tarihine bak).</span>` : ''; })()}</div>
+      <div style="flex:1;min-width:200px;font-size:13px">📡 <b>Son kapanış verisi (otomatik çekim)</b><br><span class="muted">Son çekim: ${MKT.generatedAt ? (esc(MKT.generatedAtTR) || fDT(MKT.generatedAt)) : ND}${MKT_ST.error && !MKT.generatedAt ? ' · ' + esc(MKT_ST.error) : ''} · Her iş günü 19:00 ve 09:30'da GitHub tarafından güncellenir. Fiyatlar canlı değil, günlük kapanıştır; 2 iş gününden eski veri "${ND}" sayılır.</span>${(() => { const e = Object.keys(MKT.errors || {}).filter(k => !k.startsWith('CALC')); return e.length ? `<span class="sub" style="color:var(--warn)">⚠️ Son çekimde alınamadı: ${esc(e.map(k => k.split(':')[1]).join(', '))} — önceki tarihli değer gösteriliyor (tarihine bak).</span>` : ''; })()}</div>
       <button class="btn sm" id="mkt-refresh">${MKT_ST.loading ? 'Yükleniyor…' : '↻ Yenile'}</button>
     </div>`;
 
@@ -1001,9 +1366,9 @@ function renderPortfoy() {
       <div style="text-align:right"><div class="amt">${fTL(c)}</div><div class="meta">maliyet</div></div></div>
       <dl class="kv">
         <dt>Adet / Pay</dt><dd>${fQ(num(a.qty))}</dd>
-        <dt>Birim maliyet <span class="tag saved">Kayıtlı</span></dt><dd>${ok(num(a.unitCost)) ? fN(num(a.unitCost), a.type === 'fon' ? 6 : 2) + ' TL' : ndSpan()}</dd>
-        <dt>Otomatik fiyat</dt><dd>${autoCell}</dd>
-        <dt>Son girilen fiyat <span class="tag user">Kullanıcı Girişi</span></dt><dd>${ok(num(a.price)) ? fN(num(a.price), dec) + ' TL <small class="muted">(' + fD(a.priceDate) + ')</small>' : '<span class="muted">—</span>'}</dd>
+        <dt>Birim maliyet ${tagSaved()}</dt><dd>${ok(num(a.unitCost)) ? fN(num(a.unitCost), a.type === 'fon' ? 6 : 2) + ' TL' : ndSpan()}</dd>
+        <dt>Son kapanış fiyatı</dt><dd>${autoCell}</dd>
+        <dt>Kullanıcı girişi fiyatı</dt><dd>${ok(num(a.price)) ? fN(num(a.price), dec) + ' TL<span class="sub">' + tagUser(a.priceDate) + '</span>' : '<span class="muted">—</span>'}</dd>
         <dt>Hesapta kullanılan</dt><dd style="font-weight:500">${ep ? effLabel(ep) : ndSpan()}</dd>
         <dt>Güncel değer</dt><dd>${valOrND(v)}</dd>
         <dt>Kâr / Zarar</dt><dd class="${p ? cls(p.pl) : 'nodata'}">${p ? fTL(p.pl) + ' (' + fPct(p.pct) + ')' : ND}</dd>
@@ -1021,7 +1386,7 @@ function renderPortfoy() {
   const sa = $('#st-asset'), sprev = sa.value;
   sa.innerHTML = '<option value="">— Manuel giriş —</option>' + S.assets.map(a => `<option value="${a.id}">${esc(a.code)}</option>`).join('');
   sa.value = sprev;
-  calcStopaj(); calcDCA();
+  calcStopaj(); calcDCA(); renderAlloc(); renderTx();
 }
 function updateQuLabel() {
   const v = $('#qu-asset').value;
@@ -1040,7 +1405,7 @@ function assetModal(a) {
       { name: 'qty', label: 'Adet / Pay', type: 'num', value: toIn(num(a.qty)) },
       { name: 'unitCost', label: 'Birim maliyet (TL) — bilmiyorsan boş bırak', type: 'num', value: toIn(num(a.unitCost)) },
       { name: 'taxRate', label: 'Stopaj oranı (%)', type: 'num', value: toIn(num(a.taxRate)) },
-      { name: 'priceKey', label: 'Otomatik fiyat kodu (TEFAS:YKT, BIST:BIMAS… boş = yok)', value: isNew ? '' : (priceKeyOf(a) || ''), ph: 'Fonlar: TEFAS:KOD · Hisseler: BIST:KOD' },
+      { name: 'priceKey', label: 'Kapanış fiyatı kaynak kodu (TEFAS:YKT, BIST:BIMAS… boş = yok)', value: isNew ? '' : (priceKeyOf(a) || ''), ph: 'Fonlar: TEFAS:KOD · Hisseler: BIST:KOD' },
       { name: 'note', label: 'Not', value: a.note || '' }
     ],
     onSubmit: v => {
@@ -1048,7 +1413,14 @@ function assetModal(a) {
       const pk = v.priceKey.trim().toUpperCase().replace(/\s+/g, '');
       const rec = { ...a, ...v, qty: num(v.qty) || 0, unitCost: num(v.unitCost), taxRate: num(v.taxRate) ?? (v.type === 'hisse' ? 0 : 17.5), priceKey: pk || (isNew ? undefined : '') };
       if (pk && !Object.keys(MKT.items || {}).includes(pk)) toast(pk + ' şu an prices.json\'da yok — script\'e eklenmesi gerekir', 4000);
-      if (isNew) { rec.id = uid(); rec.price = null; rec.priceDate = null; S.assets.push(rec); } else S.assets = S.assets.map(x => x.id === a.id ? rec : x);
+      if (isNew) {
+        rec.id = uid(); rec.price = null; rec.priceDate = null; S.assets.push(rec);
+        if (rec.qty > 0) addTx({ type: 'acilis', date: iso(today0()), assetId: rec.id, code: rec.code, qty: rec.qty, price: rec.unitCost, amount: ok(rec.unitCost) ? round2(rec.qty * rec.unitCost) : null, fee: 0, note: 'Elle eklenen pozisyon — öncesine ait işlem geçmişi yok.' });
+      } else {
+        const nq = rec.qty, nc = rec.unitCost; rec.qty = a.qty; rec.unitCost = a.unitCost;
+        S.assets = S.assets.map(x => x.id === a.id ? rec : x);
+        recordAdjust(rec, nq, nc, iso(today0()), 'Varlık düzenleme ekranından');
+      }
       save(); toast('Varlık kaydedildi');
     }
   });
@@ -1069,8 +1441,8 @@ function calcDCA() {
   const auto = mkt('TEFAS:YKT'), typed = num($('#dca-price').value);
   $('#dca-price').placeholder = auto ? fN(auto.value, 6) + ' (oto)' : ND;
   const p = typed ?? (auto ? auto.value : null);
-  const srcTxt = typed != null ? '<span class="tag user">Kullanıcı Girişi</span>' : auto ? mktTag(auto) : '';
-  if (!(p > 0) || !(amt > 0)) { $('#dca-out').innerHTML = `<div class="out"><dl class="kv"><dt>Alım günü fiyatı</dt><dd class="nodata">${ND}</dd><dt>Mevcut toplam maliyet</dt><dd>${fTL(q * c)}</dd></dl><p class="hint" style="margin:6px 0 0">Otomatik YKT fiyatı yok. TEFAS'tan veya Yapı Kredi Mobil'den gördüğün fiyatı girince simülasyon çalışır.</p></div>`; return; }
+  const srcTxt = typed != null ? '<span class="tag user">Kullanıcı girişi (simülasyon)</span>' : auto ? tagClose(auto) : '';
+  if (!(p > 0) || !(amt > 0)) { $('#dca-out').innerHTML = `<div class="out"><dl class="kv"><dt>Alım günü fiyatı</dt><dd class="nodata">${ND}</dd><dt>Mevcut toplam maliyet</dt><dd>${fTL(q * c)}</dd></dl><p class="hint" style="margin:6px 0 0">YKT için son kapanış verisi yok (Veri yok). TEFAS'tan veya Yapı Kredi Mobil'den gördüğün fiyatı girince simülasyon çalışır.</p></div>`; return; }
   const nq = Math.floor(amt / p), spent = nq * p, left = amt - spent;
   const tq = q + nq, avg = tq ? (q * c + spent) / tq : 0, ch = c ? (avg - c) / c * 100 : null;
   $('#dca-out').innerHTML = `<div class="out"><dl class="kv">
@@ -1100,7 +1472,7 @@ function calcBudget() {
   const fromIncome = ok(v.inc) && v.inc > 0;
   const set = fromIncome ? v.inc * v.rate / 100 : S.budget.base;
   $('#bg-out').innerHTML = `<div class="out"><dl class="kv">
-    <dt>${fromIncome ? `Kenara atılacak (%${fN(v.rate, 1)})` : 'Mevcut baz bütçe <span class="tag saved">Kayıtlı</span>'}</dt><dd style="font-size:17px">${fTL(set)}</dd>
+    <dt>${fromIncome ? `Kenara atılacak (%${fN(v.rate, 1)})` : 'Mevcut baz bütçe ' + tagSaved()}</dt><dd style="font-size:17px">${fTL(set)}</dd>
     <dt>BIST 50 (%${fN(v.sb, 0)})</dt><dd>${fTL(set * v.sb / 100)}</dd>
     <dt>Altın Fonu (%${fN(v.sg, 0)})</dt><dd>${fTL(set * v.sg / 100)}</dd>
     <dt>Teknoloji Fonu — ${S.budget.techFund} (%${fN(v.st, 0)})</dt><dd>${fTL(set * v.st / 100)}</dd>
@@ -1114,11 +1486,11 @@ function calcYAY() {
   $('#yay-price').placeholder = auto ? fN(auto.value, 2) + ' (oto)' : ND;
   const p = typed ?? (auto ? auto.value : null);
   let h;
-  if (!(p > 0)) h = `<div class="out"><dl class="kv"><dt>Güncel YAY fiyatı</dt><dd class="nodata">${ND}</dd><dt>Uygunluk</dt><dd class="nodata">${ND}</dd></dl><p class="hint" style="margin:6px 0 0">Otomatik YAY fiyatı yok. TEFAS'tan YAY'ın güncel birim fiyatını gir.</p></div>`;
+  if (!(p > 0)) h = `<div class="out"><dl class="kv"><dt>Güncel YAY fiyatı</dt><dd class="nodata">${ND}</dd><dt>Uygunluk</dt><dd class="nodata">${ND}</dd></dl><p class="hint" style="margin:6px 0 0">YAY için son kapanış verisi yok (Veri yok). TEFAS'tan YAY'ın güncel birim fiyatını gir.</p></div>`;
   else {
     const n = Math.floor((b || 0) / p), okk = n >= 1;
     h = `<div class="out"><dl class="kv">
-      <dt>YAY birim fiyat ${typed != null ? '<span class="tag user">Kullanıcı Girişi</span>' : mktTag(auto)}</dt><dd>${fN(p, 6)} TL</dd>
+      <dt>YAY birim fiyat ${typed != null ? '<span class="tag user">Kullanıcı girişi</span>' : tagClose(auto)}</dt><dd>${fN(p, 6)} TL</dd>
       ${!okk && b > 0 ? `<dt>Bütçenin 1 paya oranı</dt><dd>%${fN(b / p * 100, 1)}</dd>` : ''}
       <dt>Bütçeyle alınabilecek tam pay</dt><dd>${fQ(n)}</dd>
       <dt>${okk ? 'Artan' : 'Eksik'}</dt><dd>${okk ? fTL(b - n * p) : fTL(p - (b || 0))}</dd></dl></div>
@@ -1208,11 +1580,11 @@ function autoText(label, dateStr) {
   if (!parts.some(p => p.it)) return null;
   const val = parts.map(p => (keys.length > 1 ? p.k.split(':')[1] + ' ' : '') + (p.it ? fmtMkt(p.k, p.it) : ND)).join(' · ');
   const f = parts.find(p => p.it).it;
-  return `${val} (Otomatik: ${shortSrc(f.source)}, ${fD(f.date)}${f.source.startsWith('Hesap') ? ', banka fiyatından farklıdır' : ''})`;
+  return `${val} (${txtClose(f)}${f.source.startsWith('Hesap') ? '; banka/kuyumcu fiyatından farklıdır' : ''})`;
 }
 function computeAuto(dateStr) { const o = {}; REPORT_ITEMS.forEach(k => { const t = autoText(k, dateStr); if (t) o[k] = t; }); return o; }
 function renderReportItems(items = {}) {
-  $('#rp-items').innerHTML = REPORT_ITEMS.map((k, i) => `<div class="rp-item"><label>${esc(k)} <span class="tag" data-rtag="${i}"></span></label><input data-ri="${i}" value="${esc(items[k] || '')}" placeholder="${ND}" autocomplete="off"></div>`).join('');
+  $('#rp-items').innerHTML = REPORT_ITEMS.map((k, i) => `<div class="rp-item"><label for="rpi-${i}">${esc(k)} <span class="tag" data-rtag="${i}"></span></label><input id="rpi-${i}" data-ri="${i}" value="${esc(items[k] || '')}" placeholder="${ND}" autocomplete="off"></div>`).join('');
 }
 function readReportForm() {
   const items = {};
@@ -1227,24 +1599,34 @@ function loadReport(r) {
   $('#rp-b').value = r.b; $('#rp-c').value = r.c; $('#rp-d').value = r.d;
   updatePreview();
 }
-function buildReport(r) {
+// Kaydedilmiş raporun anlık görüntüsü varsa AYNEN döner; sonraki fiyat güncellemeleri eski raporu değiştirmez.
+function reportText(r) { return r.snapshot && r.snapshot.text ? r.snapshot.text : buildReport(r, { legacy: true }); }
+function reportCounts(r) {
+  const user = Object.keys(r.items || {}).length, auto = Object.keys(r.auto || {}).filter(k => !(r.items || {})[k]).length;
+  return { user, auto, none: REPORT_ITEMS.length - user - auto, total: REPORT_ITEMS.length };
+}
+function buildReport(r, opt = {}) {
   const T = portfolioTotals();
   const L = [];
   L.push('FİNANS23 · GÜNLÜK ARAŞTIRMA & OKURYAZARLIK RAPORU');
   L.push('Tarih: ' + fDL(r.date));
   L.push('─────────────────────────────');
   L.push('(a) BUGÜNÜN VERİLERİ');
-  const auto = r.auto || {};
+  const auto = opt.legacy ? {} : (r.auto || {});
   L.push('Piyasa verileri (günlük kapanış; canlı değil):');
-  REPORT_ITEMS.forEach(k => L.push(`  • ${k}: ${r.items[k] ? r.items[k] + ' (Kullanıcı Girişi)' : auto[k] || ND}`));
-  L.push('Kayıtlı veriler:');
+  REPORT_ITEMS.forEach(k => L.push(`  • ${k}: ${r.items[k] ? r.items[k] + ' (' + txtUser(r.date) + ')' : auto[k] || ND}`));
+  if (opt.legacy) {
+    L.push('Kayıtlı veriler: ' + ND + ' — bu rapor anlık görüntü özelliğinden önce kaydedildi; o andaki portföy ve kapanış verileri saklanmadı.');
+  } else {
+  L.push(`Kayıtlı veriler (${opt.at ? 'rapor kaydedildiği an: ' + fDT(opt.at) : 'şu anki durum — kaydedince sabitlenir'}):`);
   S.assets.forEach(a => {
     const c = assetCost(a), ep = effPrice(a), dec = a.type === 'fon' ? 6 : 2;
     L.push(`  • ${a.code}: ${fQ(num(a.qty))} adet · birim maliyet ${ok(num(a.unitCost)) ? fN(num(a.unitCost), dec) + ' TL' : ND} · toplam ${fTL(c)} · fiyat ${ep ? fN(ep.value, dec) + ' TL [' + effLabel(ep) + ']' : ND}`);
   });
   L.push(`  • Nakit (Vadesiz TL): ${fTL(num(S.cash))}`);
   L.push(`  • Toplam kayıtlı yatırım maliyeti: ${fTL(T.cost)}`);
-  L.push(`  • Güncel piyasa değeri / K/Z: ${ok(T.value) ? fTL(T.value) + ' / ' + fTL(T.value - T.cost) + ' (' + fPct(T.cost ? (T.value - T.cost) / T.cost * 100 : null) + ')' : ND}`);
+  L.push(`  • Piyasa değeri / K/Z: ${ok(T.value) ? fTL(T.value) + ' / ' + fTL(T.value - T.cost) + ' (' + fPct(T.cost ? (T.value - T.cost) / T.cost * 100 : null) + '; ' + valuationBasis() + ')' : ND}`);
+  }
   L.push('');
   L.push('(b) BENİ NASIL ETKİLER?'); L.push(r.b || '—'); L.push('');
   L.push('(c) NE YAPMALIYIM?'); L.push(r.c || '—'); L.push('');
@@ -1258,8 +1640,8 @@ function updatePreview() {
   $$('#rp-items input').forEach(el => {
     const k = REPORT_ITEMS[+el.dataset.ri], tg = $(`[data-rtag="${el.dataset.ri}"]`), has = !!el.value.trim(), au = r.auto[k];
     tg.className = 'tag ' + (has ? 'user' : au ? 'auto' : 'nodata');
-    tg.textContent = has ? 'Kullanıcı Girişi' : au ? 'Otomatik' : ND;
-    el.placeholder = au ? au.replace(/ \(Otomatik.*$/, '') : ND;
+    tg.textContent = has ? LBL.user : au ? 'Son kapanış' : ND;
+    el.placeholder = au ? au.replace(/ \((Son|Hesap).*$/, '') : ND;
   });
 }
 function autoReport() {
@@ -1291,98 +1673,381 @@ function autoReport() {
   if (missing.length && S.orders.some(o => o.date === b.n.iso && activeOrder(o) && /BIST/i.test(o.code))) C.push(`${i++}. BIST 50 seçimi için ${missing.join(', ')} F/K ve PD/DD değerlerini alım günü gir (şu an ${ND}).`);
   S.reminders.forEach(r => { const n = nextOcc(r, t); if (n && +n === +t) C.push(`${i++}. ${r.time} — ${r.title}.`); });
   const pend = S.tasks.filter(x => !x.done).slice(0, 3); pend.forEach(x => C.push(`${i++}. Görev: ${x.text}${x.due ? ' (' + fD(x.due) + ')' : ''}`));
-  if (!ok(T.value)) C.push(`${i++}. Otomatik fiyatı olmayan varlıklar (${T.missing.join(', ')}) için Portföy → Hızlı Güncelleme ile fiyat gir (girmediğin sürece değer "${ND}").`);
+  if (!ok(T.value)) C.push(`${i++}. Son kapanış fiyatı olmayan varlıklar (${T.missing.join(', ')}) için Portföy → Hızlı Güncelleme ile fiyat gir (girmediğin sürece değer "${ND}").`);
   $('#rp-b').value = B.join('\n'); $('#rp-c').value = C.join('\n') || 'Bugün için zorunlu işlem yok. Plan disiplinini koru.';
   $('#rp-d').value = noteOfDay(t);
   updatePreview(); toast('Rapor kayıtlı verilerden dolduruldu');
 }
 function renderRaporList() {
   const list = [...S.reports].sort((a, b) => b.date.localeCompare(a.date));
-  $('#rp-list').innerHTML = list.map(r => `<div class="item"><div class="item-h"><div><b>${fDL(r.date)}</b><div class="meta">${Object.keys(r.items || {}).length} girilmiş veri · kaydedildi ${fDT(r.savedAt)}</div></div></div>
-    <div class="acts"><button class="btn xs" data-rpopen="${r.id}">Aç</button><button class="btn xs" data-rpcopy="${r.id}">Kopyala</button><button class="btn xs bad" data-rpdel="${r.id}">Sil</button></div></div>`).join('') || '<div class="empty">Kayıtlı rapor yok.</div>';
+  $('#rp-list').innerHTML = list.map(r => {
+    const c = r.snapshot ? r.snapshot.counts : null, u = Object.keys(r.items || {}).length;
+    const meta = c ? `${REPORT_ITEMS.length} veri kaleminden: ${c.user} kullanıcı girişi · ${c.auto} son kapanış verisi · ${c.none} veri yok` : `${u} kullanıcı girişi · son kapanış verisi: kaydedilmemiş (eski kayıt, anlık görüntü yok)`;
+    return `<div class="item"><div class="item-h"><div><b>${fDL(r.date)}</b><div class="meta">${meta}</div><div class="meta">Kaydedildi ${fDT(r.savedAt)}${r.snapshot ? ' · anlık görüntü sabit' : ''}</div></div></div>
+    <div class="acts"><button class="btn xs" data-rpview="${r.id}">Görüntüle</button><button class="btn xs" data-rpopen="${r.id}">Düzenleyicide aç</button><button class="btn xs" data-rpcopy="${r.id}">Kopyala</button><button class="btn xs bad" data-rpdel="${r.id}">Sil</button></div></div>`; }).join('') || '<div class="empty">Kayıtlı rapor yok.</div>';
 }
 
 /* =========================================================
-   GITHUB GIST SENKRONİZASYONU
+   GITHUB GIST EŞİTLEMESİ · ŞİFRELEME · GÜNLÜK YEDEK
+   Gist dosya biçimi (v2 zarf):
+     { …veri alanları…, format:'finans23-sync', v:2, enc:false }   ← şifresiz: veri EN ÜST seviyede (eski sürüm de okuyabilir)
+     { format:'finans23-sync', v:2, schema, updatedAt, enc:true,  payload:{alg,kdf,iter,salt,iv,ct} }
+   v1 (eski) biçim: doğrudan veri nesnesi — okunabilir, ilk gönderimde v2'ye yükseltilir.
+   Token hiçbir zaman Gist'e, JSON yedeğine, rapora, hata mesajına veya konsola yazılmaz.
    ========================================================= */
+const GIST_DAILY = 'finans23-gunluk-yedek.json';
 let syncBusy = false, syncTimer = null;
+let PASS = null;            // şifreleme parolası — YALNIZCA bellekte; kaydedilmez
+let PENDING_REMOTE = null;  // çakışma çözümünü bekleyen bulut verisi (bellekte)
 const syncReady = () => !!(CFG.token && CFG.gistId);
+const redact = m => String(m || '').replace(/gh[pousr]_[A-Za-z0-9]{10,}|github_pat_[A-Za-z0-9_]{10,}/g, '[gizlendi]');
+const cryptoOK = () => !!(window.crypto && crypto.subtle && window.isSecureContext);
+const needPass = () => CFG.encrypt && !PASS;
+
 async function gh(path, opts = {}) {
   const headers = { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + CFG.token, 'X-GitHub-Api-Version': '2022-11-28' };
   if (opts.body) headers['Content-Type'] = 'application/json';
-  const r = await fetch('https://api.github.com' + path, { ...opts, headers, cache: 'no-store' });
+  let r;
+  try { r = await fetch('https://api.github.com' + path, { ...opts, headers, cache: 'no-store' }); }
+  catch { throw new Error('GitHub\'a ulaşılamadı (bağlantı yok veya engellendi)'); }
   if (!r.ok) {
     let m = ''; try { m = (await r.json()).message; } catch {}
-    const hint = r.status === 401 ? 'Token geçersiz veya süresi dolmuş' : r.status === 404 ? 'Gist bulunamadı (ID yanlış ya da token bu gist\'e erişemiyor)' : r.status === 403 ? 'Yetki yok / istek limiti' : '';
-    throw new Error(`${r.status}${hint ? ' · ' + hint : ''}${m ? ' (' + m + ')' : ''}`);
+    const hint = r.status === 401 ? 'Token geçersiz veya süresi dolmuş' : r.status === 404 ? 'Gist bulunamadı (ID yanlış ya da token bu gist\'e erişemiyor)' : r.status === 403 ? 'Yetki yok veya istek sınırı' : r.status === 422 ? 'GitHub isteği reddetti' : '';
+    throw new Error(redact(`${r.status}${hint ? ' · ' + hint : ''}${m ? ' (' + m + ')' : ''}`));
   }
   return r.status === 204 ? null : r.json();
 }
-async function pullRemote() {
-  const g = await gh('/gists/' + encodeURIComponent(CFG.gistId));
-  const f = g.files && g.files[GIST_FILE];
-  if (!f) return null;
+
+/* ---- Web Crypto: AES-GCM 256 + PBKDF2-SHA256 ---- */
+function b64e(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+function b64d(str) { const s = atob(str), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+async function deriveKey(pass, salt, iter) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function encryptJSON(obj, pass) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 310000;
+  const key = await deriveKey(pass, salt, iter);
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
+  return { alg: 'AES-GCM-256', kdf: 'PBKDF2-SHA256', iter, salt: b64e(salt), iv: b64e(iv), ct: b64e(new Uint8Array(ct)) };
+}
+async function decryptJSON(p, pass) {
+  if (!p || p.alg !== 'AES-GCM-256' || p.kdf !== 'PBKDF2-SHA256') throw new Error('Desteklenmeyen şifreleme biçimi');
+  const key = await deriveKey(pass, b64d(p.salt), p.iter);
+  try { return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(p.iv) }, key, b64d(p.ct)))); }
+  catch { const e = new Error('Şifre çözülemedi: parola yanlış veya veri bozuk'); e.code = 'BADPASS'; throw e; }
+}
+async function wrap(data, kind = 'finans23-sync') {
+  const env = { format: kind, v: 2, app: 'Finans23', schema: data.schema || SCHEMA, updatedAt: data.updatedAt };
+  if (CFG.encrypt) {
+    if (!cryptoOK()) throw new Error('Bu tarayıcıda Web Crypto yok; şifreli gönderim yapılamadı');
+    if (!PASS) { const e = new Error('Parola gerekli'); e.code = 'PAROLA'; throw e; }
+    env.enc = true; env.payload = await encryptJSON(data, PASS);
+  } else { return { ...data, format: kind, v: 2, app: 'Finans23', enc: false }; }   // geriye uyumlu: veri üst seviyede
+  return env;
+}
+// Şifresiz zarftan veri nesnesini çıkarır (üst seviye biçim veya eski 'data' alanlı biçim).
+function envData(obj) {
+  if (obj && obj.data && typeof obj.data === 'object' && !Array.isArray(obj.data)) return obj.data;
+  const { format, v, app, enc, backupAt, backupDate, ...rest } = obj || {};
+  return rest;
+}
+async function unwrap(obj) {
+  if (obj && obj.format && +obj.v >= 2) {
+    if (obj.enc) {
+      // Başka bir cihaz şifrelemeyi açtıysa bu cihazda da aç (şifreli veriyi sessizce şifresize düşürmemek için).
+      // Bu cihaz şifrelemeyi bilerek kapattıysa ve bulut o andan beri değişmediyse otomatik açma (saat farkından etkilenmez).
+      if (!CFG.encrypt && (CFG.encOffRemoteAt == null || (obj.updatedAt || '') !== CFG.encOffRemoteAt)) { CFG.encrypt = true; saveCfg(); }
+      if (!PASS) { const e = new Error('Parola gerekli'); e.code = 'PAROLA'; throw e; }
+      return { data: await decryptJSON(obj.payload, PASS), updatedAt: obj.updatedAt, enc: true };
+    }
+    const d = envData(obj);
+    return { data: d, updatedAt: obj.updatedAt || d.updatedAt, enc: false };
+  }
+  if (obj && Array.isArray(obj.assets)) return { data: obj, updatedAt: obj.updatedAt, enc: false };   // v1
+  throw new Error('Gist içeriği tanınmadı');
+}
+
+/* ---- Gist okuma/yazma ---- */
+async function readGistFile(g, name) {
+  const f = g.files && g.files[name]; if (!f) return null;
   let txt = f.content;
   if (f.truncated && f.raw_url) txt = await (await fetch(f.raw_url, { cache: 'no-store' })).text();
-  try { return JSON.parse(txt); } catch { throw new Error('Gist içeriği okunamadı (bozuk JSON)'); }
+  try { return JSON.parse(txt); } catch { throw new Error(name + ' okunamadı (bozuk JSON)'); }
 }
-async function pushRemote() {
-  await gh('/gists/' + encodeURIComponent(CFG.gistId), { method: 'PATCH', body: JSON.stringify({ files: { [GIST_FILE]: { content: JSON.stringify(S, null, 1) } } }) });
-  Object.assign(CFG, { lastSync: new Date().toISOString(), lastSyncDir: 'Buluta kaydedildi', lastRemoteAt: S.updatedAt, dirty: false, lastError: '' }); saveCfg();
+async function pullRemote() {
+  const g = await gh('/gists/' + encodeURIComponent(CFG.gistId));
+  const raw = await readGistFile(g, GIST_FILE);
+  if (!raw) return null;
+  const u = await unwrap(raw);
+  const errs = validateData(u.data);
+  if (errs.length) throw new Error('Buluttaki veri doğrulanamadı: ' + errs.slice(0, 3).join('; '));
+  return { data: fromAny(u.data), updatedAt: u.updatedAt || u.data.updatedAt, enc: u.enc, legacy: !raw.format };
 }
-function applyRemote(remote) {
-  S = merge(seed(), remote); persist();
-  Object.assign(CFG, { lastSync: new Date().toISOString(), lastSyncDir: 'Buluttan çekildi', lastRemoteAt: S.updatedAt, dirty: false, lastError: '' }); saveCfg();
-  fillInputs(); renderAll();
+async function pushRemote(dir = 'Buluta kaydedildi') {
+  const env = await wrap(S);
+  await gh('/gists/' + encodeURIComponent(CFG.gistId), { method: 'PATCH', body: JSON.stringify({ files: { [GIST_FILE]: { content: JSON.stringify(env) } } }) });
+  markSynced(dir, S.updatedAt);
 }
-async function runSync(mode = 'smart', quiet = false) {
-  if (!syncReady()) { if (!quiet) toast('Önce token ve Gist ID gir'); return; }
-  if (!navigator.onLine) { CFG.lastError = 'Çevrimdışı'; saveCfg(); renderSyncUI(); if (!quiet) toast('Çevrimdışısın — veriler yerelde güvende'); return; }
-  if (syncBusy) return;
+function markSynced(dir, remoteAt) {
+  Object.assign(CFG, { lastSync: new Date().toISOString(), lastSyncDir: dir, lastRemoteAt: remoteAt, dirty: false, lastError: '', conflict: null });
+  PENDING_REMOTE = null; saveCfg();
+}
+
+/* ---- Güvenlik kopyaları (bu cihaz, son 3) ---- */
+const LS_SAFE = 'finans23.safety.v1';
+const getSafety = () => { try { return JSON.parse(localStorage.getItem(LS_SAFE) || '[]'); } catch { return []; } };
+function safetyCopy(reason, data = S) {
+  const arr = [{ id: uid(), at: new Date().toISOString(), reason, data: JSON.parse(JSON.stringify(data)) }, ...getSafety()].slice(0, 3);
+  try { localStorage.setItem(LS_SAFE, JSON.stringify(arr)); } catch { toast('Güvenlik kopyası için yer yok — önce JSON yedeği al', 4000); return false; }
+  return true;
+}
+function applyData(data, dir, remoteAt) {
+  S = data; persist();
+  if (remoteAt !== undefined) markSynced(dir, remoteAt);
+  fillInputs(); renderAll(); loadReport(currentReportId ? findBy(S.reports, currentReportId) : null);
+}
+
+/* ---- Birleştirme: hiçbir kayıt silinmez ----
+   Basit alanlar (bakiye, bütçe, hisse tablosu…) daha yeni taraftan alınır.
+   Listelerde (emirler, varlıklar, işlemler, görevler, raporlar…) her iki taraftaki kayıtlar kimliğe göre birleşir;
+   aynı kayıt iki tarafta farklıysa daha yeni taraftaki sürüm alınır. Bir tarafta silinmiş kayıt geri gelebilir. */
+const LIST_KEYS = ['assets', 'orders', 'transactions', 'reminders', 'rules', 'tasks', 'reports', 'incomes'];
+function mergeData(local, remote) {
+  const remoteNewer = (remote.updatedAt || '') > (local.updatedAt || '');
+  const primary = remoteNewer ? remote : local, other = remoteNewer ? local : remote;
+  const out = JSON.parse(JSON.stringify(primary)), added = {};
+  for (const k of LIST_KEYS) {
+    out[k] = out[k] || [];
+    const ids = new Set(out[k].map(x => x && x.id));
+    (other[k] || []).forEach(x => { if (x && x.id && !ids.has(x.id)) { out[k].push(JSON.parse(JSON.stringify(x))); added[k] = (added[k] || 0) + 1; } });
+  }
+  out.checklists = { ...(other.checklists || {}), ...(primary.checklists || {}) };
+  out.updatedAt = new Date().toISOString();
+  return { data: out, added, primary: remoteNewer ? 'bulut' : 'bu cihaz' };
+}
+function dataSummary(d) {
+  return `<dl class="kv">
+    <dt>Son değişiklik</dt><dd>${(d.updatedAt || '') > '1971' ? fDT(d.updatedAt) : '—'}</dd>
+    <dt>Vadesiz bakiye</dt><dd>${fTL(num(d.cash))}</dd>
+    <dt>Varlık / emir</dt><dd>${(d.assets || []).length} / ${(d.orders || []).length}</dd>
+    <dt>İşlem kaydı</dt><dd>${(d.transactions || []).length}</dd>
+    <dt>Görev / rapor</dt><dd>${(d.tasks || []).length} / ${(d.reports || []).length}</dd></dl>`;
+}
+function openConflict() {
+  const r = PENDING_REMOTE; if (!r) { toast('Çakışma bilgisi bulunamadı; yeniden eşitle'); CFG.conflict = null; saveCfg(); renderSyncUI(); return; }
+  if ($('.modal-ov')) return;
+  const m = mergeData(S, r.data);
+  modal({
+    title: 'Eşitleme çakışması',
+    intro: `<p class="hint">Bu cihazda gönderilmemiş değişiklikler var ve buluttaki veri de son eşitlemeden sonra başka bir cihazdan değişmiş. Hiçbir şey sen seçmeden silinmez veya üzerine yazılmaz.</p>
+      <div class="grid g2" style="margin:0 0 10px"><div class="out" style="margin:0"><b>Bu cihaz</b>${dataSummary(S)}</div><div class="out" style="margin:0"><b>Bulut (Gist)</b>${dataSummary(r.data)}</div></div>
+      <p class="hint"><b>Birleştir:</b> iki taraftaki tüm kayıtlar tutulur; aynı kayıt iki tarafta değiştiyse daha yeni taraftaki (${m.primary}) alınır; bakiye ve bütçe gibi tekil alanlar da daha yeni taraftan gelir. Bir cihazda silinen kayıt geri gelebilir. Hangi seçimi yaparsan yap, üzerine yazılan taraf bu cihazda "güvenlik kopyası" olarak saklanır.</p>`,
+    fields: [{ name: 'choice', label: 'Ne yapılsın?', type: 'select', value: 'merge', options: [
+      { v: 'merge', l: 'Birleştir (iki taraftaki kayıtlar korunur)' },
+      { v: 'local', l: 'Bu cihazdakini kullan (bulut üzerine yazılır)' },
+      { v: 'remote', l: 'Buluttakini kullan (bu cihaz üzerine yazılır)' },
+      { v: 'later', l: 'Şimdilik karar verme' }] }],
+    submit: 'Uygula',
+    onSubmit: v => { resolveConflict(v.choice); }
+  });
+}
+async function resolveConflict(choice) {
+  const r = PENDING_REMOTE; if (!r || choice === 'later') { renderSyncUI(); return; }
   syncBusy = true; renderSyncUI();
   try {
-    if (mode === 'push') { await pushRemote(); if (!quiet) toast('Buluta kaydedildi ✓'); }
-    else if (mode === 'pull') {
-      const remote = await pullRemote();
+    if (choice === 'remote') { safetyCopy('Çakışma: buluttakini kullanmadan önce (bu cihazın verisi)'); applyData(r.data, 'Çakışma çözüldü: bulut alındı', r.updatedAt); }
+    else if (choice === 'local') { safetyCopy('Çakışma: bu cihazınkini kullanmadan önce (bulutun verisi)', r.data); S.updatedAt = new Date().toISOString(); persist(); await pushRemote('Çakışma çözüldü: bu cihaz gönderildi'); }
+    else { safetyCopy('Çakışma: birleştirmeden önce (bu cihazın verisi)'); const m = mergeData(S, r.data); applyData(m.data); await pushRemote('Çakışma çözüldü: birleştirildi'); }
+    toast('Çakışma çözüldü ✓');
+  } catch (e) { CFG.lastError = redact(e.message); saveCfg(); toast('Çözülemedi: ' + CFG.lastError, 4000); }
+  finally { syncBusy = false; renderAll(); }
+}
+
+/* ---- Ana eşitleme ---- */
+async function runSync(mode = 'smart', quiet = false) {
+  if (!syncReady()) { if (!quiet) toast('Önce token ve Gist ID gir'); return; }
+  if (!navigator.onLine) { CFG.lastError = 'Çevrimdışı — değişiklikler bu cihazda saklanıyor'; saveCfg(); renderSyncUI(); if (!quiet) toast('Çevrimdışısın — veriler yerelde güvende'); return; }
+  if (syncBusy) return;
+  if (quiet && CFG.conflict && PENDING_REMOTE) return;   // karar bekleniyor; arka planda tekrar sorma
+  if (needPass()) { renderSyncUI(); if (!quiet) askPass(); return; }
+  syncBusy = true; renderSyncUI();
+  let conflict = false;
+  try {
+    const remote = await pullRemote();
+    const localFresh = !((S.updatedAt || '') > '1971');               // bu cihazda hiç düzenleme yok
+    const remoteChanged = !!remote && remote.updatedAt !== CFG.lastRemoteAt;
+    const differs = !!remote && remote.updatedAt !== S.updatedAt;
+    if (mode === 'push') {
+      if (remote && remoteChanged && differs && !localFresh) conflict = true;
+      else { await pushRemote(); if (!quiet) toast('Buluta kaydedildi ✓'); }
+    } else if (mode === 'pull') {
       if (!remote) { if (!quiet) toast('Gist\'te henüz Finans23 verisi yok'); }
-      else { applyRemote(remote); if (!quiet) toast('Buluttan çekildi ✓'); }
+      else if (CFG.dirty && differs && !localFresh) conflict = true;
+      else { safetyCopy('Buluttan çekmeden önce'); applyData(remote.data, 'Buluttan çekildi', remote.updatedAt); if (!quiet) toast('Buluttan çekildi ✓'); }
     } else {
-      const remote = await pullRemote();
       if (!remote) await pushRemote();
-      else if (remote.updatedAt === S.updatedAt) { Object.assign(CFG, { lastSync: new Date().toISOString(), lastSyncDir: 'Güncel', dirty: false, lastError: '' }); saveCfg(); }
-      else if (remote.updatedAt > S.updatedAt) {
-        if (CFG.dirty && S.updatedAt > '1971') {
-          syncBusy = false;
-          if (confirm('Buluttaki veri bu cihazdakinden daha yeni, ancak bu cihazda da kaydedilmemiş değişiklikler var.\n\nTamam → Buluttakini al (bu cihazdaki son değişiklikler silinir)\nİptal → Bu cihazdakini buluta yükle')) applyRemote(remote); else await pushRemote();
-        } else applyRemote(remote);
-      } else await pushRemote();
-      if (!quiet) toast('Senkronize ✓');
+      else if (!differs) { markSynced(remote.legacy ? 'Güncel (eski biçim)' : 'Güncel', remote.updatedAt); if (remote.legacy) await pushRemote('Biçim v2\'ye yükseltildi'); }
+      else if (localFresh) { applyData(remote.data, 'Buluttan çekildi', remote.updatedAt); }
+      else if (!remoteChanged) await pushRemote();                       // bulut son eşitlemeden beri değişmedi
+      else if (!CFG.dirty) { safetyCopy('Buluttan çekmeden önce'); applyData(remote.data, 'Buluttan çekildi', remote.updatedAt); }
+      else conflict = true;                                               // iki taraf da değişti
+      if (!quiet && !conflict) toast('Eşitlendi ✓');
+    }
+    if (conflict) {
+      PENDING_REMOTE = remote; CFG.conflict = { remoteAt: remote.updatedAt, at: new Date().toISOString() }; CFG.lastError = ''; saveCfg();
     }
   } catch (e) {
-    CFG.lastError = e.message; saveCfg(); if (!quiet) toast('Senkron hatası: ' + e.message, 4000); console.warn(e);
-  } finally { syncBusy = false; renderSyncUI(); }
+    if (e.code === 'PAROLA') { CFG.lastError = ''; if (!quiet) askPass(); }
+    else { CFG.lastError = redact(e.message); if (!quiet) toast('Eşitleme başarısız: ' + CFG.lastError, 4500); }
+    saveCfg();
+  } finally {
+    syncBusy = false; renderSyncUI();
+    if (conflict && (!quiet || document.visibilityState === 'visible')) openConflict();
+  }
 }
 function scheduleSync() {
-  if (!CFG.autoSync || !syncReady()) return;
+  if (!CFG.autoSync || !syncReady() || CFG.conflict) return;
   clearTimeout(syncTimer); syncTimer = setTimeout(() => runSync('smart', true), 2500);
 }
+
+/* ---- Parola ---- */
+function askPass(confirmNew = false) {
+  if (!cryptoOK()) { toast('Bu tarayıcıda Web Crypto yok (HTTPS gerekir)'); return; }
+  if ($('.modal-ov')) return;
+  modal({
+    title: confirmNew ? 'Şifreleme parolası belirle' : 'Şifreleme parolası',
+    intro: `<p class="hint">${confirmNew ? 'En az 10 karakter. Parola hiçbir yere kaydedilmez; unutursan buluttaki şifreli veri kurtarılamaz. Diğer cihazda da aynı parolayı gireceksin.' : 'Buluttaki veri şifreli. Parola yalnızca bu oturum boyunca bellekte tutulur.'}</p>`,
+    fields: [{ name: 'p1', label: 'Parola', type: 'password' }].concat(confirmNew ? [{ name: 'p2', label: 'Parola (tekrar)', type: 'password' }] : []),
+    submit: confirmNew ? 'Şifrelemeyi aç' : 'Kilidi aç',
+    onSubmit: v => {
+      if (confirmNew) {
+        if ((v.p1 || '').length < 10) { toast('Parola en az 10 karakter olmalı'); return false; }
+        if (v.p1 !== v.p2) { toast('Parolalar aynı değil'); return false; }
+        PASS = v.p1; CFG.encrypt = true; CFG.encOffRemoteAt = null; saveCfg(); renderSyncUI();
+        runSync('push').then(() => toast('Şifreleme açık · eski şifresiz sürümler Gist geçmişinde kalır', 4500));
+      } else {
+        if (!v.p1) return false;
+        PASS = v.p1; renderSyncUI(); runSync('smart').then(() => { if (CFG.lastError && /Şifre çözülemedi/.test(CFG.lastError)) PASS = null; renderSyncUI(); dailyBackup(); });
+      }
+    }
+  });
+  const ov = $('.modal-ov'); if (ov) $$('input[type=password]', ov).forEach(i => i.setAttribute('autocomplete', 'off'));
+}
+
+/* ---- Günlük otomatik yedek (yalnızca uygulama açıkken) ---- */
+async function dailyBackup(manual = false) {
+  const today = iso(today0()), D = CFG.daily;
+  if (!syncReady()) { if (manual) toast('Önce Gist eşitlemesini kur'); return; }
+  if (!manual) {
+    if (!CFG.dailyBackup || D.lastOkDate === today || CFG.conflict || syncBusy) return;
+    if (D.lastResult === 'fail' && D.lastTryAt && Date.now() - new Date(D.lastTryAt) < 15 * 60 * 1000) return; // 15 dk içinde otomatik tekrar yok
+  }
+  if (!navigator.onLine) { Object.assign(D, { lastTryAt: new Date().toISOString(), lastResult: 'fail', lastError: 'Çevrimdışı' }); saveCfg(); renderBackupUI(); return; }
+  if (needPass()) { Object.assign(D, { lastTryAt: new Date().toISOString(), lastResult: 'fail', lastError: 'Şifreleme parolası girilmedi' }); saveCfg(); renderBackupUI(); if (manual) askPass(); return; }
+  D.lastTryAt = new Date().toISOString(); D.lastResult = 'running'; renderBackupUI();
+  try {
+    if (!manual) {   // başka cihaz bugün zaten yedeklediyse tekrar yazma
+      const g = await gh('/gists/' + encodeURIComponent(CFG.gistId));
+      const cur = await readGistFile(g, GIST_DAILY).catch(() => null);
+      if (cur && cur.backupDate === today) { Object.assign(D, { lastOkDate: today, lastOkAt: cur.backupAt, lastResult: 'ok', lastError: '', note: 'Bugünün yedeği başka bir cihazdan alınmış' }); saveCfg(); renderBackupUI(); return; }
+    }
+    const env = await wrap(S, 'finans23-daily-backup');
+    env.backupAt = new Date().toISOString(); env.backupDate = today;
+    await gh('/gists/' + encodeURIComponent(CFG.gistId), { method: 'PATCH', body: JSON.stringify({ files: { [GIST_DAILY]: { content: JSON.stringify(env) } } }) });
+    Object.assign(D, { lastOkDate: today, lastOkAt: env.backupAt, lastResult: 'ok', lastError: '', note: '' });
+    if (manual) toast('Günlük yedek alındı ✓');
+  } catch (e) {
+    Object.assign(D, { lastResult: 'fail', lastError: redact(e.message) });
+    if (manual) toast('Yedek başarısız: ' + D.lastError, 4500);
+  }
+  saveCfg(); renderBackupUI();
+}
+function renderBackupUI() {
+  const D = CFG.daily, today = iso(today0());
+  const badge = !CFG.dailyBackup ? '<span class="tag gray">Kapalı</span>' : D.lastResult === 'running' ? '<span class="tag saved">Yedekleniyor…</span>' : D.lastOkDate === today ? '<span class="tag user">Bugün alındı</span>' : D.lastResult === 'fail' ? '<span class="tag nodata">Başarısız</span>' : '<span class="tag warn">Bugün alınmadı</span>';
+  $('#daily-badge').innerHTML = badge;
+  $('#daily-info').innerHTML = `<dl class="kv">
+    <dt>Son başarılı yedek</dt><dd>${D.lastOkAt ? fDT(D.lastOkAt) : '—'}</dd>
+    <dt>Son deneme</dt><dd>${D.lastTryAt ? fDT(D.lastTryAt) : '—'}</dd>
+    <dt>Sonuç</dt><dd class="${D.lastResult === 'fail' ? 'neg' : ''}">${D.lastResult === 'ok' ? 'Başarılı' : D.lastResult === 'fail' ? 'Başarısız' : D.lastResult === 'running' ? 'Sürüyor' : '—'}</dd>
+    ${D.lastError ? `<dt>Hata nedeni</dt><dd class="neg" style="font-weight:600">${esc(D.lastError)}</dd>` : ''}
+    ${D.note ? `<dt>Not</dt><dd style="font-weight:500">${esc(D.note)}</dd>` : ''}
+    <dt>Şifreli mi?</dt><dd>${CFG.encrypt ? 'Evet' : 'Hayır — secret Gist özel değildir'}</dd></dl>`;
+  const sl = $('#safety-list');
+  if (sl) sl.innerHTML = getSafety().map(c => `<div class="item"><div class="item-h"><div><b>${fDT(c.at)}</b><div class="meta">${esc(c.reason)}</div></div></div>
+    <div class="acts"><button class="btn xs" data-safe-restore="${c.id}">Geri yükle…</button><button class="btn xs" data-safe-dl="${c.id}">İndir (JSON)</button></div></div>`).join('') || '<div class="empty">Güvenlik kopyası yok.</div>';
+}
+
+/* ---- Durum göstergesi ---- */
+function syncState() {
+  if (!syncReady()) return { k: 'none', dot: '', pill: 'Yerel', title: 'Kurulmadı — yalnızca bu cihaz', cls: 'gray' };
+  if (syncBusy) return { k: 'busy', dot: 'busy', pill: 'Eşitleniyor…', title: 'Eşitleniyor…', cls: 'saved' };
+  if (CFG.conflict) return { k: 'conflict', dot: 'bad', pill: 'Çakışma', title: 'Çakışma — karar bekleniyor', cls: 'nodata' };
+  if (needPass()) return { k: 'locked', dot: 'warn', pill: 'Parola', title: 'Parola gerekli (şifreli eşitleme)', cls: 'warn' };
+  if (CFG.lastError) return { k: 'fail', dot: 'bad', pill: 'Başarısız', title: 'Başarısız', cls: 'nodata' };
+  if (CFG.dirty) return { k: 'dirty', dot: 'warn', pill: 'Bekliyor', title: 'Bekleyen değişiklik var', cls: 'warn' };
+  if (CFG.lastSync) { const d = new Date(CFG.lastSync); return { k: 'ok', dot: 'ok', pill: pad(d.getHours()) + ':' + pad(d.getMinutes()), title: 'Güncel', cls: 'user' }; }
+  return { k: 'idle', dot: '', pill: 'Bağlı', title: 'Henüz eşitlenmedi', cls: 'gray' };
+}
 function renderSyncUI() {
-  const dot = $('#sync-dot'), txt = $('#sync-txt');
-  let st = 'gray', label = 'Yerel';
-  if (syncBusy) { st = 'busy'; label = 'Eşitleniyor…'; }
-  else if (!syncReady()) { st = ''; label = 'Yerel'; }
-  else if (CFG.lastError) { st = 'bad'; label = 'Hata'; }
-  else if (CFG.dirty) { st = 'warn'; label = 'Bekliyor'; }
-  else if (CFG.lastSync) { st = 'ok'; const d = new Date(CFG.lastSync); label = pad(d.getHours()) + ':' + pad(d.getMinutes()); }
-  dot.className = 'dot ' + st; txt.textContent = label;
-  $('#sync-badge').innerHTML = syncReady() ? (CFG.lastError ? '<span class="tag nodata">Hata</span>' : '<span class="tag user">Bağlı</span>') : '<span class="tag gray">Kurulmadı</span>';
+  const st = syncState();
+  $('#sync-dot').className = 'dot ' + st.dot; $('#sync-txt').textContent = st.pill;
+  $('#sync-pill').setAttribute('aria-label', 'Eşitleme durumu: ' + st.title);
+  $('#sync-badge').innerHTML = `<span class="tag ${st.cls}">${esc(st.title.split(' — ')[0])}</span>`;
+  const act = st.k === 'fail' ? '<button class="btn sm" id="sync-retry">↻ Tekrar dene</button>' : st.k === 'conflict' ? '<button class="btn sm pri" id="sync-resolve">Çakışmayı çöz</button>' : st.k === 'locked' ? '<button class="btn sm pri" id="sync-unlock">Parolayı gir</button>' : '';
+  const msg = { none: 'Veriler yalnızca bu cihazda. Eşitleme için token ve Gist ID gir.', busy: 'GitHub ile iletişim kuruluyor…', conflict: 'İki cihazda da değişiklik var. Sen seçene kadar hiçbir taraf üzerine yazılmaz.', locked: 'Bulut verisi şifreli. Parolayı girene kadar eşitleme ve günlük yedek durur.', fail: CFG.lastError, dirty: 'Bu cihazdaki değişiklikler henüz buluta gönderilmedi.', ok: 'Bu cihaz ve bulut aynı.', idle: 'Ayarlar kayıtlı; ilk eşitleme bekleniyor.' }[st.k];
+  $('#sync-state').innerHTML = `<div class="callout ${st.k === 'ok' ? 'ok' : st.k === 'fail' || st.k === 'conflict' ? 'bad' : st.k === 'none' || st.k === 'idle' || st.k === 'busy' ? 'info' : 'warn'}" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:0"><div style="flex:1;min-width:180px"><b>${esc(st.title)}</b><br>${esc(msg || '')}</div>${act}</div>`;
   $('#sync-info').innerHTML = `<dl class="kv">
-    <dt>Son senkronizasyon</dt><dd>${CFG.lastSync ? fDT(CFG.lastSync) : '—'}</dd>
+    <dt>Son başarılı eşitleme</dt><dd>${CFG.lastSync ? fDT(CFG.lastSync) : '—'}</dd>
     <dt>Son işlem</dt><dd>${esc(CFG.lastSyncDir || '—')}</dd>
-    <dt>Yerel son değişiklik</dt><dd>${S.updatedAt > '1971' ? fDT(S.updatedAt) : '—'}</dd>
+    <dt>Bu cihazdaki son değişiklik</dt><dd>${(S.updatedAt || '') > '1971' ? fDT(S.updatedAt) : '—'}</dd>
+    <dt>Buluttaki sürüm (son görülen)</dt><dd>${CFG.lastRemoteAt && CFG.lastRemoteAt > '1971' ? fDT(CFG.lastRemoteAt) : '—'}</dd>
     <dt>Bekleyen değişiklik</dt><dd>${CFG.dirty ? 'Var' : 'Yok'}</dd>
-    <dt>Bağlantı</dt><dd>${navigator.onLine ? 'Çevrimiçi' : 'Çevrimdışı'}</dd>
-    ${CFG.lastError ? `<dt>Hata</dt><dd class="neg" style="font-weight:600">${esc(CFG.lastError)}</dd>` : ''}</dl>`;
+    <dt>Şifreleme</dt><dd>${CFG.encrypt ? (PASS ? 'Açık · kilit açık' : 'Açık · parola gerekli') : 'Kapalı'}</dd>
+    <dt>Token</dt><dd>${CFG.token ? 'Bu cihazda kayıtlı' : 'Yok'}</dd>
+    <dt>Bağlantı</dt><dd>${navigator.onLine ? 'Çevrimiçi' : 'Çevrimdışı'}</dd></dl>`;
+  const eb = $('#enc-badge'); if (eb) eb.innerHTML = !cryptoOK() ? '<span class="tag nodata">Bu tarayıcıda yok</span>' : CFG.encrypt ? `<span class="tag ${PASS ? 'user' : 'warn'}">${PASS ? 'Açık' : 'Parola gerekli'}</span>` : '<span class="tag gray">Kapalı</span>';
+  const ec = $('#cfg-encrypt'); if (ec) { ec.checked = !!CFG.encrypt; ec.disabled = !cryptoOK(); }
+  renderBackupUI();
+}
+
+/* ---- JSON yedek: dışa/içe aktarma (doğrulamalı) ---- */
+function exportBackup(data = S, name) {
+  const payload = { app: 'Finans23', format: 'finans23-backup', schema: data.schema || SCHEMA, exportedAt: new Date().toISOString(), dataUpdatedAt: data.updatedAt, data };
+  downloadFile(name || `finans23-yedek-${iso(today0())}.json`, JSON.stringify(payload, null, 2), 'application/json');
+}
+const SECTIONS = [['assets', 'Varlıklar'], ['orders', 'Emirler'], ['transactions', 'İşlem geçmişi'], ['reports', 'Raporlar'], ['tasks', 'Görevler'], ['reminders', 'Hatırlatıcılar'], ['rules', 'Strateji kartları'], ['incomes', 'Gelir geçmişi']];
+async function importBackupObject(j, label) {
+  let d = !j ? null : (j.format === 'finans23-sync' || j.format === 'finans23-daily-backup') && !j.enc ? envData(j) : (j.data || (j.format ? null : j));
+  if (j && j.format && j.enc) {
+    if (!cryptoOK()) { toast('Şifreli yedek bu tarayıcıda açılamaz'); return; }
+    if (!PASS) { toast('Şifreli yedek: önce "Parolayı gir" ile kilidi aç, sonra tekrar dene', 4500); askPass(); return; }
+    try { d = await decryptJSON(j.payload, PASS); } catch (e) { toast(e.message, 4000); return; }
+  }
+  const errs = validateData(d);
+  if (errs.length) {
+    modal({ title: 'Yedek yüklenemedi', intro: `<p class="hint">Dosya doğrulanamadı; mevcut kayıtların hiçbiri değiştirilmedi.</p><ul class="hint" style="padding-left:18px">${errs.slice(0, 8).map(e => `<li>${esc(e)}</li>`).join('')}</ul>`, fields: [], submit: 'Tamam', onSubmit: () => {} });
+    return;
+  }
+  const m = fromAny(d);
+  const rows = SECTIONS.map(([k, l]) => `<dt>${l}</dt><dd>${(S[k] || []).length} → ${(m[k] || []).length}</dd>`).join('');
+  modal({
+    title: 'Yedeği yükle?',
+    intro: `<p class="hint">${esc(label)}${j.exportedAt ? ' · yedek tarihi ' + fDT(j.exportedAt) : ''}${(d.schema || 1) < SCHEMA ? ' · eski şema (' + (d.schema || 1) + ') — yükleme sırasında kayıpsız dönüştürülür' : ''}</p>
+      <p class="hint"><b>Etkilenecek bölümler</b> (şu an → yedekte). Ayrıca bakiye (${fTL(num(S.cash))} → ${fTL(num(m.cash))}), bütçe, hisse tablosu ve kontrol listeleri yedektekiyle değişir. Token ve cihaz ayarları değişmez.</p>
+      <div class="out"><dl class="kv">${rows}</dl></div>
+      <p class="hint" style="margin-top:10px">Mevcut veri yüklemeden önce bu cihazda "güvenlik kopyası" olarak saklanır. İstersen önce dosya olarak da indir:</p>
+      <button type="button" class="btn sm" id="imp-pre-dl">Mevcut veriyi indir (JSON)</button>`,
+    fields: [{ name: 'ack', label: 'Mevcut verinin bu yedekle değiştirileceğini anladım', type: 'checkbox', value: false }],
+    submit: 'Yedeği yükle',
+    onRender: f => { const b = $('#imp-pre-dl'); if (b) b.onclick = () => exportBackup(S, `finans23-yuklemeden-once-${iso(today0())}.json`); },
+    onSubmit: v => {
+      if (!v.ack) { toast('Onay kutusunu işaretle'); return false; }
+      if (!safetyCopy('Yedek yüklemeden önce')) return false;
+      S = m; save(); fillInputs(); loadReport(null); toast('Yedek yüklendi ✓');
+    }
+  });
 }
 
 /* =========================================================
@@ -1400,7 +2065,7 @@ function fillInputs() {
   $('#yay-budget').value = toIn(S.budget.base * S.budget.split.tech / 100);
   const y = S.assets.find(a => /YFBA1/i.test(a.code));
   if (y) { $('#dca-qty').value = toIn(num(y.qty)); $('#dca-cost').value = toIn(num(y.unitCost)); $('#dca-price').value = ''; }
-  $('#cfg-token').value = CFG.token; $('#cfg-gist').value = CFG.gistId; $('#cfg-auto').checked = CFG.autoSync; $('#cfg-theme').value = CFG.theme;
+  $('#cfg-token').value = ''; $('#cfg-token').placeholder = CFG.token ? 'Kayıtlı (değiştirmek için yeni token yapıştır)' : 'github_pat_… (önerilen) veya ghp_…'; $('#cfg-daily').checked = !!CFG.dailyBackup; $('#cfg-gist').value = CFG.gistId; $('#cfg-auto').checked = CFG.autoSync; $('#cfg-theme').value = CFG.theme;
 }
 function applyTheme() {
   const t = CFG.theme === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : CFG.theme;
@@ -1409,7 +2074,7 @@ function applyTheme() {
 }
 function showTab(id) {
   $$('.tab').forEach(s => s.classList.toggle('active', s.id === id));
-  $$('#nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  $$('#nav button').forEach(b => { b.classList.toggle('active', b.dataset.tab === id); b.setAttribute('aria-current', b.dataset.tab === id ? 'page' : 'false'); });
   sessionStorage.setItem('f23.tab', id); window.scrollTo({ top: 0 });
 }
 const findBy = (arr, id) => arr.find(x => x.id === id);
@@ -1421,7 +2086,7 @@ function bind() {
   $('#sync-pill').onclick = () => syncReady() ? runSync('smart') : (showTab('t-rapor'), $('#sync-card').scrollIntoView({ behavior: 'smooth' }));
 
   // Genel
-  $('#in-cash').addEventListener('change', e => { S.cash = num(e.target.value) ?? 0; S.cashDate = iso(today0()); save(); });
+  $('#in-cash').addEventListener('change', e => { setCashBalance(num(e.target.value) ?? 0, 'Marj tamponu kartından'); save(); });
   $('#in-ylb').addEventListener('change', e => { S.ylbTL = num(e.target.value) ?? 0; save(); });
   $('#btn-add-order').onclick = () => orderModal();
   $('#btn-plan').onclick = planModal;
@@ -1432,10 +2097,25 @@ function bind() {
     if (b.dataset.odel && confirm('Bu emir silinsin mi?')) { S.orders = S.orders.filter(o => o.id !== b.dataset.odel); save(); }
   });
   $('#stocks').addEventListener('change', e => {
-    const el = e.target; const tr = el.closest('tr'); if (!tr) return;
-    const s = S.stocks[+tr.dataset.i]; const f = el.dataset.f;
-    s[f] = f === 'note' ? el.value : num(el.value); s.date = iso(today0());
-    save(false); renderStockVerdict();
+    const el = e.target, card = el.closest('[data-i]'); if (!card || !el.dataset.f) return;
+    const s = S.stocks[+card.dataset.i], f = el.dataset.f;
+    if (f === 'note' || f === 'source' || f === 'ratioDate') s[f] = el.value || (f === 'note' ? '' : f === 'source' ? '' : null);
+    else s[f] = num(el.value);
+    if (f === 'price') s.priceDate = s.price != null ? iso(today0()) : null;
+    save(false); renderStockVerdict(); renderChecklist();
+  });
+  $('#checklist').addEventListener('change', e => {
+    const k = e.target.dataset.ck; if (!k) return;
+    const key = bufferCalc().n.iso;
+    S.checklists = S.checklists || {};
+    const cl = S.checklists[key] = S.checklists[key] || { done: {}, at: {} };
+    cl.done[k] = e.target.checked; cl.at = cl.at || {}; cl.at[k] = new Date().toISOString();
+    save(false); renderChecklist();
+  });
+  $('#tx-buy').onclick = buyModal; $('#tx-sell').onclick = sellModal; $('#tx-cash').onclick = cashModal; $('#tx-adj').onclick = adjustModal;
+  $('#tx-list').addEventListener('click', e => {
+    const id = e.target.closest('button')?.dataset.txdel; if (!id) return;
+    if (confirm('Bu kayıt geçmişten silinsin mi?\n\nNot: Silmek portföy adedini veya bakiyeyi geri ALMAZ. Pozisyonu düzeltmek için "Düzeltme" kullan.')) { S.transactions = S.transactions.filter(t => t.id !== id); save(); }
   });
 
   // Portföy
@@ -1443,9 +2123,9 @@ function bind() {
   $('#qu-save').onclick = () => {
     const id = $('#qu-asset').value, v = num($('#qu-val').value), q = num($('#qu-qty').value);
     if (!ok(v)) { toast('Bir değer gir'); return; }
-    if (id === '__cash') { S.cash = v; S.cashDate = iso(today0()); }
+    if (id === '__cash') setCashBalance(v, 'Hızlı güncelleme');
     else if (id === '__ylb') S.ylbTL = v;
-    else { const a = findBy(S.assets, id); a.price = v; a.priceDate = iso(today0()); if (ok(q)) a.qty = q; }
+    else { const a = findBy(S.assets, id); a.price = v; a.priceDate = iso(today0()); if (ok(q)) recordAdjust(a, q, num(a.unitCost), iso(today0()), 'Hızlı güncelleme (adet)'); }
     $('#qu-val').value = ''; $('#qu-qty').value = '';
     save(); fillInputs(); toast('Güncellendi ✓');
   };
@@ -1530,7 +2210,11 @@ function bind() {
   $('#rp-copy').onclick = async () => toast(await copyText(buildReport(readReportForm())) ? 'Rapor panoya kopyalandı 📋' : 'Kopyalanamadı — metni elle seç');
   $('#rp-save').onclick = () => {
     const r = readReportForm();
+    const at = new Date().toISOString();
+    r.snapshot = { text: buildReport(r, { at }), at, marketAt: MKT.generatedAt || null, counts: reportCounts(r) };
     const existing = currentReportId ? findBy(S.reports, currentReportId) : S.reports.find(x => x.date === r.date);
+    if (existing && !confirm(`${fD(r.date)} tarihli rapor ${fDT(existing.savedAt)} anındaki haliyle kayıtlı${existing.snapshot ? "" : " (eski kayıt, anlık görüntüsü yok)"}. Bu kayıt yeni anlık görüntüyle değiştirilsin mi?`)) return;
+    delete r.legacy;
     if (existing) Object.assign(existing, r, { savedAt: new Date().toISOString() });
     else { const n = { id: uid(), ...r, savedAt: new Date().toISOString() }; S.reports.push(n); currentReportId = n.id; }
     if (existing) currentReportId = existing.id;
@@ -1539,62 +2223,95 @@ function bind() {
   $('#rp-list').addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.rpopen) { loadReport(findBy(S.reports, b.dataset.rpopen)); $('#rp-date').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-    if (b.dataset.rpcopy) toast(await copyText(buildReport(findBy(S.reports, b.dataset.rpcopy))) ? 'Kopyalandı 📋' : 'Kopyalanamadı');
+    if (b.dataset.rpcopy) toast(await copyText(reportText(findBy(S.reports, b.dataset.rpcopy))) ? 'Kopyalandı 📋' : 'Kopyalanamadı');
+    if (b.dataset.rpview) { const r = findBy(S.reports, b.dataset.rpview); modal({ title: 'Rapor — ' + fD(r.date), intro: `<pre class="report">${esc(reportText(r))}</pre>`, fields: [], submit: 'Kapat', onSubmit: () => {} }); }
     if (b.dataset.rpdel && confirm('Rapor silinsin mi?')) { S.reports = S.reports.filter(r => r.id !== b.dataset.rpdel); if (currentReportId === b.dataset.rpdel) currentReportId = null; save(); }
   });
 
-  // Senkron ayarları
+  // Eşitleme ayarları
   $('#cfg-save').onclick = () => {
-    CFG.token = $('#cfg-token').value.trim(); CFG.gistId = $('#cfg-gist').value.trim().replace(/^.*gist\.github\.com\/[^/]+\//, '').replace(/[/#?].*$/, '');
-    CFG.autoSync = $('#cfg-auto').checked; CFG.lastError = ''; saveCfg(); $('#cfg-gist').value = CFG.gistId; renderSyncUI();
-    toast('Ayarlar kaydedildi'); if (syncReady()) runSync('smart');
+    const t = $('#cfg-token').value.trim(); if (t) CFG.token = t;
+    CFG.gistId = $('#cfg-gist').value.trim().replace(/^.*gist\.github\.com\/[^/]+\//, '').replace(/[/#?].*$/, '');
+    CFG.autoSync = $('#cfg-auto').checked; CFG.lastError = ''; saveCfg();
+    $('#cfg-gist').value = CFG.gistId; $('#cfg-token').value = ''; $('#cfg-token').placeholder = CFG.token ? 'Kayıtlı (değiştirmek için yeni token yapıştır)' : 'github_pat_…';
+    renderSyncUI(); toast('Ayarlar kaydedildi'); if (syncReady()) runSync('smart');
   };
   $('#cfg-auto').onchange = e => { CFG.autoSync = e.target.checked; saveCfg(); };
+  $('#cfg-forget').onclick = () => {
+    if (!CFG.token) { toast('Bu cihazda kayıtlı token yok'); return; }
+    if (!confirm('Token bu cihazdan silinsin mi?\n\nVerilerin ve Gist ID kalır; eşitleme yeni token girene kadar durur. Token\'ı GitHub\'da da iptal etmek istersen: Settings → Developer settings → Personal access tokens.')) return;
+    CFG.token = ''; CFG.lastError = ''; saveCfg(); $('#cfg-token').value = ''; $('#cfg-token').placeholder = 'github_pat_…'; renderSyncUI(); toast('Token bu cihazdan kaldırıldı');
+  };
   $('#cfg-create').onclick = async () => {
-    CFG.token = $('#cfg-token').value.trim(); if (!CFG.token) { toast('Önce token gir'); return; }
-    if (CFG.gistId && !confirm('Zaten bir Gist ID var. Yine de yeni bir gizli Gist oluşturulsun mu?')) return;
+    const t = $('#cfg-token').value.trim(); if (t) CFG.token = t;
+    if (!CFG.token) { toast('Önce token gir'); return; }
+    if (CFG.gistId && !confirm('Zaten bir Gist ID var. Yine de yeni bir secret Gist oluşturulsun mu? (Eski Gist silinmez.)')) return;
+    if (needPass()) { askPass(); return; }
     try {
       syncBusy = true; renderSyncUI();
-      if (S.updatedAt < '1971') S.updatedAt = new Date().toISOString(), persist();
-      const g = await gh('/gists', { method: 'POST', body: JSON.stringify({ description: 'Finans23 senkronizasyon verisi (gizli)', public: false, files: { [GIST_FILE]: { content: JSON.stringify(S, null, 1) } } }) });
-      Object.assign(CFG, { gistId: g.id, lastSync: new Date().toISOString(), lastSyncDir: 'Gist oluşturuldu', lastRemoteAt: S.updatedAt, dirty: false, lastError: '' }); saveCfg();
-      $('#cfg-gist').value = g.id; toast('Gizli Gist oluşturuldu ✓ ID\'yi diğer cihaza da gir', 4000);
-    } catch (e) { CFG.lastError = e.message; saveCfg(); toast('Hata: ' + e.message, 4000); }
+      if (!((S.updatedAt || '') > '1971')) { S.updatedAt = new Date().toISOString(); persist(); }
+      const env = await wrap(S);
+      const g = await gh('/gists', { method: 'POST', body: JSON.stringify({ description: 'Finans23 eşitleme verisi (secret gist — özel değildir)', public: false, files: { [GIST_FILE]: { content: JSON.stringify(env) } } }) });
+      CFG.gistId = g.id; markSynced('Gist oluşturuldu', S.updatedAt);
+      $('#cfg-gist').value = g.id; $('#cfg-token').value = ''; toast('Secret Gist oluşturuldu ✓ ID\'yi diğer cihaza da gir', 4500);
+    } catch (e) { CFG.lastError = redact(e.message); saveCfg(); toast('Hata: ' + CFG.lastError, 4500); }
     finally { syncBusy = false; renderSyncUI(); }
   };
   $('#sync-push').onclick = () => runSync('push');
-  $('#sync-pull').onclick = () => { if (!CFG.dirty || confirm('Buluttaki veri bu cihazdakinin yerine geçecek. Devam?')) runSync('pull'); };
+  $('#sync-pull').onclick = () => runSync('pull');
+  $('#sync-state').addEventListener('click', e => {
+    const id = e.target.id;
+    if (id === 'sync-retry') { CFG.lastError = ''; saveCfg(); runSync('smart'); }
+    if (id === 'sync-resolve') { if (PENDING_REMOTE) openConflict(); else { CFG.conflict = null; saveCfg(); runSync('smart'); } }
+    if (id === 'sync-unlock') askPass();
+  });
+  // Şifreleme
+  $('#cfg-encrypt').onchange = e => {
+    if (e.target.checked) { e.target.checked = false; askPass(true); return; }
+    if (!confirm('Şifreleme kapatılsın mı?\n\nBir sonraki gönderimde veri Gist\'e ŞİFRESİZ yazılır ve bağlantıyı bilen herkes okuyabilir. Diğer cihazlar da şifresiz veriyi okur.')) { e.target.checked = true; return; }
+    if (needPass()) { e.target.checked = true; toast('Kapatmadan önce parolayı girip kilidi aç'); askPass(); return; }
+    CFG.encrypt = false; CFG.encOffRemoteAt = CFG.lastRemoteAt || ''; saveCfg(); renderSyncUI(); if (syncReady()) runSync('push');
+  };
+  $('#enc-pass').onclick = () => CFG.encrypt ? askPass() : askPass(true);
+  $('#enc-lock').onclick = () => { PASS = null; renderSyncUI(); toast('Parola bellekten silindi'); };
+  // Günlük yedek
+  $('#cfg-daily').onchange = e => { CFG.dailyBackup = e.target.checked; saveCfg(); renderBackupUI(); if (CFG.dailyBackup) dailyBackup(); };
+  $('#daily-now').onclick = () => dailyBackup(true);
 
-  // Yedek
-  $('#bk-export').onclick = () => downloadFile(`finans23-yedek-${iso(today0())}.json`, JSON.stringify({ app: 'Finans23', exportedAt: new Date().toISOString(), data: S }, null, 2), 'application/json');
+  // JSON yedek
+  $('#bk-export').onclick = () => exportBackup();
   $('#bk-import-btn').onclick = () => $('#bk-file').click();
   $('#bk-file').onchange = async e => {
-    const f = e.target.files[0]; if (!f) return;
-    try {
-      const j = JSON.parse(await f.text()); const d = j.data || j;
-      if (!Array.isArray(d.assets) || !Array.isArray(d.orders)) throw new Error('Finans23 yedeği değil');
-      if (!confirm(`Yedek yüklensin mi?\n${j.exportedAt ? 'Yedek tarihi: ' + fDT(j.exportedAt) + '\n' : ''}Mevcut veriler bu yedekle değiştirilecek.`)) return;
-      S = merge(seed(), d); save(); fillInputs(); loadReport(null); toast('Yedek yüklendi ✓');
-    } catch (err) { toast('Yüklenemedi: ' + err.message, 4000); }
-    e.target.value = '';
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    let j; try { j = JSON.parse(await f.text()); } catch { toast('Dosya geçerli JSON değil — hiçbir şey değiştirilmedi', 4000); return; }
+    importBackupObject(j, f.name);
   };
+  $('#safety-list').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const c = getSafety().find(x => x.id === (b.dataset.safeRestore || b.dataset.safeDl)); if (!c) return;
+    if (b.dataset.safeDl) exportBackup(c.data, `finans23-guvenlik-kopyasi-${c.at.slice(0, 10)}.json`);
+    else importBackupObject({ format: 'finans23-backup', exportedAt: c.at, data: c.data }, 'Güvenlik kopyası: ' + c.reason);
+  });
   $('#reset-all').onclick = () => {
-    if (!confirm('Tüm veriler 29 Kasım 2026 kayıtlı başlangıç verilerine sıfırlansın mı? (Önce yedek almanı öneririm.)')) return;
-    S = seed(); save(); fillInputs(); loadReport(S.reports[0]); toast('Sıfırlandı');
+    if (!confirm('Tüm veriler 29 Kasım 2026 kayıtlı başlangıç verilerine sıfırlansın mı?\n\nMevcut veri bu cihazda güvenlik kopyası olarak saklanır; yine de önce JSON yedeği almanı öneririm.')) return;
+    safetyCopy('Sıfırlamadan önce');
+    S = freshData(); save(); fillInputs(); loadReport(S.reports[0]); toast('Sıfırlandı');
   };
 
-  // Senkron tetikleyicileri
+  // Eşitleme / yedek tetikleyicileri (yalnızca uygulama açıkken çalışır)
+  const onFront = () => { if (CFG.autoSync && syncReady()) runSync('smart', true).then(() => dailyBackup()); else dailyBackup(); };
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
-    if (CFG.autoSync) runSync('smart', true);
+    onFront();
     if (Date.now() - MKT_ST.last > 10 * 60 * 1000) loadMarket();
   });
-  addEventListener('online', () => { renderSyncUI(); if (CFG.autoSync) runSync('smart', true); });
+  addEventListener('online', () => { renderSyncUI(); onFront(); });
   addEventListener('offline', renderSyncUI);
-  setInterval(() => { if (document.visibilityState === 'visible' && CFG.autoSync && syncReady()) runSync('smart', true); }, 45000);
-  setInterval(() => { if (iso(today0()) !== bind._day) { bind._day = iso(today0()); renderAll(); } }, 60000);
+  setInterval(() => { if (document.visibilityState === 'visible' && CFG.autoSync && syncReady() && !CFG.conflict) runSync('smart', true); }, 45000);
+  setInterval(() => { if (iso(today0()) !== bind._day) { bind._day = iso(today0()); renderAll(); dailyBackup(); } }, 60000);
   bind._day = iso(today0());
   matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', applyTheme);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { const ov = $('.modal-ov'); if (ov) ov.remove(); } });
 }
 
 /* ---------- Başlat ---------- */
@@ -1604,7 +2321,7 @@ fillInputs();
 renderAll();
 loadReport([...S.reports].sort((a, b) => b.date.localeCompare(a.date))[0] || null);
 showTab(sessionStorage.getItem('f23.tab') || 't-genel');
-if (CFG.autoSync && syncReady()) runSync('smart', true);
+if (CFG.autoSync && syncReady()) runSync('smart', true).then(() => dailyBackup()); else dailyBackup();
 loadMarket();
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
