@@ -105,6 +105,9 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;padding:0;margin:0;-web
 .tag.nodata{background:var(--bad-s);color:var(--bad)}
 .tag.warn{background:var(--warn-s);color:var(--warn)}
 .tag.gray{background:var(--card2);color:var(--tx2);border:1px solid var(--line)}
+.tag.auto{background:rgba(168,85,247,.15);color:#b47cf5}
+[data-theme=light] .tag.auto{color:#7e22ce;background:rgba(147,51,234,.10)}
+.sub{display:block;font-size:11px;color:var(--tx3);font-weight:500;margin-top:2px}
 .nodata{color:var(--bad);font-weight:650}
 /* KPIs */
 .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
@@ -130,7 +133,9 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;padding:0;margin:0;-web
 .order.st-verildi{border-left-color:var(--ac)}.order.st-planli{border-left-color:var(--warn)}
 .order.st-gerceklesti{border-left-color:var(--ok)}.order.st-iptal{border-left-color:var(--bad);opacity:.6}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px;margin-top:8px}
-.kv dt{color:var(--tx2)}.kv dd{margin:0;text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
+.kv dt{color:var(--tx2);min-width:0}.kv dd{margin:0;text-align:right;font-weight:650;font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere}
+.kv{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+.kv .tag{white-space:normal;text-align:left}
 .out{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}
 .out .kv{margin-top:0}
 .callout{border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:10px}
@@ -222,8 +227,8 @@ nav.bottom button.active{color:var(--ac)}
   </div>
 
   <div class="card">
-    <div class="card-h"><h2>BIST 50 Aday Kıyaslama</h2><span class="tag nodata">Canlı Veri: Veri yok</span></div>
-    <p class="hint">Alım günü Yapı Kredi Mobil / TradingView'den okuduğun fiyat, F/K ve PD/DD değerlerini gir. Boş bırakılan her değer "Veri yok" sayılır.</p>
+    <div class="card-h"><h2>BIST 50 Aday Kıyaslama</h2><div class="chips"><span class="tag auto">Fiyat: Otomatik (gecikmeli)</span><span class="tag warn">F/K · PD/DD: elle</span></div></div>
+    <p class="hint">Fiyat boşsa günlük otomatik kapanış fiyatı kullanılır (gri yazı). F/K ve PD/DD için ücretsiz güvenilir kaynak yok: alım günü Yapı Kredi Mobil / TradingView'den okuyup gir. Boş bırakılan oran "Veri yok" sayılır.</p>
     <div class="tbl-wrap" id="stocks"></div>
     <div id="stocks-verdict"></div>
   </div>
@@ -536,10 +541,10 @@ function seed() {
     profile: { name: 'Berk', city: 'Adana' },
     cash: 45.69, cashDate: '2026-11-29', ylbTL: 0,
     assets: [
-      { id: 'a-bimas', code: 'BIMAS', name: 'BİM Birleşik Mağazalar', group: 'BIST 50 - Defansif', type: 'hisse', qty: 1, unitCost: 372.03, taxRate: 0, price: null, priceDate: null },
-      { id: 'a-kchol', code: 'KCHOL', name: 'Koç Holding', group: 'BIST 50 - Defansif', type: 'hisse', qty: 1, unitCost: 189.90, taxRate: 0, price: null, priceDate: null },
-      { id: 'a-yfba1', code: 'YFBA1 / YKT', name: 'Yapı Kredi Portföy Altın Fonu', group: 'Kıymetli Maden', type: 'fon', qty: 629, unitCost: 0.794079, taxRate: 17.5, price: null, priceDate: null },
-      { id: 'a-ylb', code: 'YLB / YFBL1', name: 'Yapı Kredi Para Piyasası Fonu', group: 'Nakit Parkı', type: 'fon', qty: 0, unitCost: null, taxRate: 17.5, price: null, priceDate: null, note: 'Alınmadı' }
+      { id: 'a-bimas', priceKey: 'BIST:BIMAS', code: 'BIMAS', name: 'BİM Birleşik Mağazalar', group: 'BIST 50 - Defansif', type: 'hisse', qty: 1, unitCost: 372.03, taxRate: 0, price: null, priceDate: null },
+      { id: 'a-kchol', priceKey: 'BIST:KCHOL', code: 'KCHOL', name: 'Koç Holding', group: 'BIST 50 - Defansif', type: 'hisse', qty: 1, unitCost: 189.90, taxRate: 0, price: null, priceDate: null },
+      { id: 'a-yfba1', priceKey: 'TEFAS:YKT', code: 'YFBA1 / YKT', name: 'Yapı Kredi Portföy Altın Fonu', group: 'Kıymetli Maden', type: 'fon', qty: 629, unitCost: 0.794079, taxRate: 17.5, price: null, priceDate: null },
+      { id: 'a-ylb', priceKey: 'TEFAS:YLB', code: 'YLB / YFBL1', name: 'Yapı Kredi Para Piyasası Fonu', group: 'Nakit Parkı', type: 'fon', qty: 0, unitCost: null, taxRate: 17.5, price: null, priceDate: null, note: 'Alınmadı' }
     ],
     orders: [
       { id: 'o1', date: '2026-12-23', dateEnd: '2026-12-24', code: 'TFAFT / AFT', name: 'Ak Portföy Yeni Teknolojiler', amount: 250, status: 'verildi', note: 'İleri tarihli emir verildi (23 Aralık fiyatına göre pay adedi netleşecek).' },
@@ -645,7 +650,77 @@ function bufferCalc() {
   return { n, t, low, high, cash, ylb, needLow, needHigh, fromYlbLow: Math.min(ylb, needLow), fromYlbHigh: Math.min(ylb, needHigh), extraLow: Math.max(0, needLow - ylb), extraHigh: Math.max(0, needHigh - ylb) };
 }
 const assetCost = a => ok(num(a.unitCost)) ? num(a.qty) * num(a.unitCost) : (num(a.qty) ? null : 0);
-const assetValue = a => ok(num(a.price)) ? num(a.qty) * num(a.price) : null;
+/* ---------- Otomatik piyasa verisi (GitHub Actions → prices.json) ---------- */
+const LS_MKT = 'finans23.mkt.v1';
+let MKT = (() => { try { return JSON.parse(localStorage.getItem(LS_MKT) || 'null'); } catch { return null; } })() || { items: {}, generatedAt: null, errors: {} };
+const MKT_ST = { loading: false, error: '', last: 0 };
+function priceUrls() {
+  const u = [];
+  const h = location.hostname.match(/^([^.]+)\.github\.io$/i);
+  const repo = location.pathname.split('/').filter(Boolean)[0];
+  if (h && repo) u.push(`https://raw.githubusercontent.com/${h[1]}/${repo}/main/prices.json`);
+  u.push('prices.json');
+  return u;
+}
+async function loadMarket(manual = false) {
+  if (MKT_ST.loading) return;
+  MKT_ST.loading = true; MKT_ST.last = Date.now();
+  let best = null, err = '';
+  for (const url of priceUrls()) {
+    try {
+      const r = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      if (j && j.items && (!best || (j.generatedAt || '') > (best.generatedAt || ''))) best = j;
+    } catch (e) { err = e.message; }
+  }
+  MKT_ST.loading = false;
+  if (best) {
+    if (!MKT.generatedAt || best.generatedAt >= MKT.generatedAt) { MKT = best; localStorage.setItem(LS_MKT, JSON.stringify(MKT)); }
+    MKT_ST.error = '';
+  } else MKT_ST.error = err || 'prices.json bulunamadı';
+  renderAll(); updatePreview();
+  if (manual) toast(best ? 'Piyasa verisi yenilendi (' + (MKT.generatedAtTR || fDT(MKT.generatedAt)) + ')' : 'Piyasa verisi alınamadı: ' + MKT_ST.error);
+}
+// Tarihten bu yana geçen iş günü (hafta içi) sayısı; tatiller hesaba katılmaz.
+function bizLag(dateStr, ref = today0()) {
+  const d = pd(dateStr); if (!d) return 99;
+  let n = 0; for (let x = addDays(d, 1); x < ref; x = addDays(x, 1)) if (!isWeekend(x)) n++;
+  return n;
+}
+// Yalnızca taze (≤2 iş günü gecikmeli) ve referans tarihten sonra olmayan veri döner; aksi halde null → "Veri yok".
+function mkt(key, asOf = today0()) {
+  const it = key && MKT.items ? MKT.items[key] : null;
+  if (!it || !ok(it.value) || !it.date) return null;
+  if (pd(it.date) > asOf) return null;
+  return bizLag(it.date, asOf) <= 2 ? it : null;
+}
+const mktAny = key => (key && MKT.items ? MKT.items[key] : null) || null;
+const anyFresh = () => Object.keys(MKT.items || {}).some(k => mkt(k));
+function shortSrc(s = '') { return s.startsWith('TEFAS') ? 'TEFAS' : s.startsWith('TCMB') ? 'TCMB' : s.startsWith('Yahoo') ? 'Yahoo · gecikmeli' : s.startsWith('Hesap') ? 'Hesaplanmış' : s; }
+function mktDec(key) { return key.startsWith('TEFAS') ? 6 : key.startsWith('TCMB') ? 4 : 2; }
+function fmtMkt(key, it) { return nf(2, mktDec(key)).format(it.value) + ' ' + (it.currency === 'USD' || key === 'GLOBAL:GOLD_OZ' ? 'USD' : key.startsWith('BIST:XU') ? 'puan' : 'TL'); }
+const mktTag = it => `<span class="tag auto">Otomatik · ${esc(shortSrc(it.source))} · ${fD(it.date)}</span>`;
+function priceKeyOf(a) {
+  if (a.priceKey !== undefined) return a.priceKey || null;
+  const c = String(a.code || '').toUpperCase();
+  if (/\bYKT\b|YFBA1/.test(c)) return 'TEFAS:YKT';
+  if (/\bYLB\b|YFBL1/.test(c)) return 'TEFAS:YLB';
+  if (/\bAFT\b/.test(c)) return 'TEFAS:AFT';
+  if (/\bYAY\b/.test(c)) return 'TEFAS:YAY';
+  if (a.type === 'hisse') { const m = c.match(/^[A-Z0-9]{4,6}/); if (m) return 'BIST:' + m[0]; }
+  return null;
+}
+// Hesapta kullanılacak fiyat: daha yeni tarihli olan (kullanıcı girişi ya da taze otomatik veri).
+function effPrice(a) {
+  const auto = mkt(priceKeyOf(a));
+  const u = ok(num(a.price)) ? { value: num(a.price), date: a.priceDate || '', src: 'user' } : null;
+  if (u && (!auto || (u.date || '') >= auto.date)) return u;
+  if (auto) return { value: auto.value, date: auto.date, src: 'auto', it: auto };
+  return null;
+}
+const effLabel = p => p ? (p.src === 'auto' ? `Otomatik (${shortSrc(p.it.source)}, ${fD(p.date)})` : `Kullanıcı Girişi (${fD(p.date)})`) : ND;
+const assetValue = a => { const p = effPrice(a); return p ? (num(a.qty) || 0) * p.value : null; };
 function assetPL(a) {
   const c = assetCost(a), v = assetValue(a);
   if (!ok(c) || !ok(v)) return null;
@@ -870,7 +945,7 @@ const round2 = n => Math.round(n * 100) / 100;
 function renderStocks() {
   const rows = S.stocks.map((s, i) => `<tr data-i="${i}">
     <td><b>${esc(s.code)}</b><div class="muted" style="font-size:11.5px">${esc(s.name)}</div></td>
-    <td><input data-f="price" inputmode="decimal" value="${toIn(num(s.price))}" placeholder="Veri yok"></td>
+    <td>${(() => { const au = mkt('BIST:' + s.code); return `<input data-f="price" inputmode="decimal" value="${toIn(num(s.price))}" placeholder="${au ? fN(au.value) : ND}"><span class="sub">${au ? 'Oto · ' + fD(au.date) + ' kapanış' : 'Oto: ' + ND}</span>`; })()}</td>
     <td data-c="fk"><input data-f="fk" inputmode="decimal" value="${toIn(num(s.fk))}" placeholder="Veri yok"></td>
     <td data-c="pddd"><input data-f="pddd" inputmode="decimal" value="${toIn(num(s.pddd))}" placeholder="Veri yok"></td>
     <td style="min-width:150px"><input data-f="note" value="${esc(s.note)}" placeholder="Sektör, borç, haber…"></td>
@@ -880,7 +955,7 @@ function renderStocks() {
 }
 function renderStockVerdict() {
   $$('#stocks td.best').forEach(td => td.classList.remove('best'));
-  const v = S.stocks.map((s, i) => ({ ...s, i, fk: num(s.fk), pddd: num(s.pddd), price: num(s.price) }));
+  const v = S.stocks.map((s, i) => ({ ...s, i, fk: num(s.fk), pddd: num(s.pddd), price: num(s.price) ?? (mkt('BIST:' + s.code) || {}).value ?? null }));
   const fkOk = v.filter(s => s.fk > 0), pdOk = v.filter(s => s.pddd > 0);
   const lines = [];
   if (!fkOk.length && !pdOk.length) {
@@ -903,25 +978,33 @@ function renderPortfoy() {
   const T = portfolioTotals();
   const plTot = ok(T.value) ? T.value - T.cost : null;
   $('#pf-sum').innerHTML = `
-    <div class="card-h"><h2>Portföy Özeti</h2><div class="chips"><span class="tag saved">Kayıtlı Veri</span><span class="tag nodata">Canlı Veri: ${ND}</span></div></div>
+    <div class="card-h"><h2>Portföy Özeti</h2><div class="chips"><span class="tag saved">Kayıtlı Veri</span>${anyFresh() ? '<span class="tag auto">Otomatik Veri: günlük</span>' : `<span class="tag nodata">Otomatik Veri: ${ND}</span>`}</div></div>
     <div class="kpis">
       <div class="kpi"><div class="l">Toplam yatırım maliyeti</div><div class="v">${fTL(T.cost)}</div><div class="s">Kayıtlı Veri</div></div>
-      <div class="kpi"><div class="l">Güncel piyasa değeri</div><div class="v ${ok(T.value) ? '' : 'nodata'}">${fTL(T.value)}</div><div class="s">${T.missing.length ? 'Fiyat yok: ' + esc(T.missing.join(', ')) : 'Kullanıcı Girişi fiyatlarla'}</div></div>
+      <div class="kpi"><div class="l">Güncel piyasa değeri</div><div class="v ${ok(T.value) ? '' : 'nodata'}">${fTL(T.value)}</div><div class="s">${T.missing.length ? 'Fiyat yok: ' + esc(T.missing.join(', ')) : 'Günlük kapanış fiyatlarıyla'}</div></div>
       <div class="kpi"><div class="l">Kâr / Zarar (brüt)</div><div class="v ${cls(plTot)}">${ok(plTot) ? fTL(plTot) : ND}</div><div class="s">${ok(plTot) && T.cost ? fPct(plTot / T.cost * 100) : 'Tüm fiyatlar girilince hesaplanır'}</div></div>
       <div class="kpi"><div class="l">Nakit (Vadesiz TL)</div><div class="v">${fTL(num(S.cash))}</div><div class="s">${S.cashDate ? fD(S.cashDate) : ''} · Kullanıcı Girişi</div></div>
     </div>
-    <p class="hint" style="margin:10px 0 0">Bu uygulama canlı piyasa verisine bağlanmaz. Güncel değer yalnızca senin girdiğin fiyatlarla hesaplanır; girilmeyen her fiyat "${ND}" olarak kalır.</p>`;
+    <div class="out" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <div style="flex:1;min-width:200px;font-size:13px">📡 <b>Otomatik piyasa verisi</b><br><span class="muted">Son çekim: ${MKT.generatedAt ? (esc(MKT.generatedAtTR) || fDT(MKT.generatedAt)) : ND}${MKT_ST.error && !MKT.generatedAt ? ' · ' + esc(MKT_ST.error) : ''} · Her iş günü 19:00 ve 09:30'da GitHub tarafından güncellenir. Fiyatlar canlı değil, günlük kapanıştır; 2 iş gününden eski veri "${ND}" sayılır.</span></div>
+      <button class="btn sm" id="mkt-refresh">${MKT_ST.loading ? 'Yükleniyor…' : '↻ Yenile'}</button>
+    </div>`;
 
   $('#pf-list').innerHTML = S.assets.map(a => {
-    const c = assetCost(a), v = assetValue(a), p = assetPL(a);
+    const c = assetCost(a), v = assetValue(a), p = assetPL(a), ep = effPrice(a), dec = a.type === 'fon' ? 6 : 2;
+    const key = priceKeyOf(a), auto = mkt(key), stale = !auto && mktAny(key);
+    const autoCell = !key ? '<span class="muted">Kaynak tanımlı değil</span>'
+      : auto ? `${fN(auto.value, dec)} TL<span class="sub">${mktTag(auto)}</span>`
+      : `${ndSpan()}${stale ? `<span class="sub">Son veri ${fD(stale.date)} — eski</span>` : ''}`;
     return `<div class="item">
       <div class="item-h"><div><div style="font-weight:800">${esc(a.code)} <span class="tag gray">${esc(a.group || '')}</span></div><div class="meta">${esc(a.name)}${a.note ? ' · ' + esc(a.note) : ''}</div></div>
       <div style="text-align:right"><div class="amt">${fTL(c)}</div><div class="meta">maliyet</div></div></div>
       <dl class="kv">
         <dt>Adet / Pay</dt><dd>${fQ(num(a.qty))}</dd>
         <dt>Birim maliyet <span class="tag saved">Kayıtlı</span></dt><dd>${ok(num(a.unitCost)) ? fN(num(a.unitCost), a.type === 'fon' ? 6 : 2) + ' TL' : ndSpan()}</dd>
-        <dt>Canlı fiyat</dt><dd>${ndSpan()}</dd>
-        <dt>Son girilen fiyat <span class="tag user">Kullanıcı Girişi</span></dt><dd>${ok(num(a.price)) ? fN(num(a.price), a.type === 'fon' ? 6 : 2) + ' TL <small class="muted">(' + fD(a.priceDate) + ')</small>' : ndSpan()}</dd>
+        <dt>Otomatik fiyat</dt><dd>${autoCell}</dd>
+        <dt>Son girilen fiyat <span class="tag user">Kullanıcı Girişi</span></dt><dd>${ok(num(a.price)) ? fN(num(a.price), dec) + ' TL <small class="muted">(' + fD(a.priceDate) + ')</small>' : '<span class="muted">—</span>'}</dd>
+        <dt>Hesapta kullanılan</dt><dd style="font-weight:500">${ep ? effLabel(ep) : ndSpan()}</dd>
         <dt>Güncel değer</dt><dd>${valOrND(v)}</dd>
         <dt>Kâr / Zarar</dt><dd class="${p ? cls(p.pl) : 'nodata'}">${p ? fTL(p.pl) + ' (' + fPct(p.pct) + ')' : ND}</dd>
         <dt>Stopaj (%${fN(num(a.taxRate) || 0, 1)}) sonrası net</dt><dd class="${p ? cls(p.net) : 'nodata'}">${p ? fTL(p.net) : ND}</dd>
@@ -957,11 +1040,14 @@ function assetModal(a) {
       { name: 'qty', label: 'Adet / Pay', type: 'num', value: toIn(num(a.qty)) },
       { name: 'unitCost', label: 'Birim maliyet (TL) — bilmiyorsan boş bırak', type: 'num', value: toIn(num(a.unitCost)) },
       { name: 'taxRate', label: 'Stopaj oranı (%)', type: 'num', value: toIn(num(a.taxRate)) },
+      { name: 'priceKey', label: 'Otomatik fiyat kodu (TEFAS:YKT, BIST:BIMAS… boş = yok)', value: isNew ? '' : (priceKeyOf(a) || ''), ph: 'Fonlar: TEFAS:KOD · Hisseler: BIST:KOD' },
       { name: 'note', label: 'Not', value: a.note || '' }
     ],
     onSubmit: v => {
       if (!v.code) { toast('Kod gerekli'); return false; }
-      const rec = { ...a, ...v, qty: num(v.qty) || 0, unitCost: num(v.unitCost), taxRate: num(v.taxRate) ?? (v.type === 'hisse' ? 0 : 17.5) };
+      const pk = v.priceKey.trim().toUpperCase().replace(/\s+/g, '');
+      const rec = { ...a, ...v, qty: num(v.qty) || 0, unitCost: num(v.unitCost), taxRate: num(v.taxRate) ?? (v.type === 'hisse' ? 0 : 17.5), priceKey: pk || (isNew ? undefined : '') };
+      if (pk && !Object.keys(MKT.items || {}).includes(pk)) toast(pk + ' şu an prices.json\'da yok — script\'e eklenmesi gerekir', 4000);
       if (isNew) { rec.id = uid(); rec.price = null; rec.priceDate = null; S.assets.push(rec); } else S.assets = S.assets.map(x => x.id === a.id ? rec : x);
       save(); toast('Varlık kaydedildi');
     }
@@ -979,11 +1065,16 @@ function calcStopaj() {
     ${pl <= 0 ? '<p class="hint" style="margin:6px 0 0">Zararda satışta stopaj kesilmez; stopaj yalnızca kâr üzerindendir.</p>' : ''}</div>`;
 }
 function calcDCA() {
-  const q = num($('#dca-qty').value) || 0, c = num($('#dca-cost').value) || 0, amt = num($('#dca-amt').value), p = num($('#dca-price').value);
-  if (!(p > 0) || !(amt > 0)) { $('#dca-out').innerHTML = `<div class="out"><dl class="kv"><dt>Alım günü fiyatı</dt><dd class="nodata">${ND}</dd><dt>Mevcut toplam maliyet</dt><dd>${fTL(q * c)}</dd></dl><p class="hint" style="margin:6px 0 0">TEFAS'tan veya Yapı Kredi Mobil'den gördüğün fiyatı girince simülasyon çalışır.</p></div>`; return; }
+  const q = num($('#dca-qty').value) || 0, c = num($('#dca-cost').value) || 0, amt = num($('#dca-amt').value);
+  const auto = mkt('TEFAS:YKT'), typed = num($('#dca-price').value);
+  $('#dca-price').placeholder = auto ? fN(auto.value, 6) + ' (oto)' : ND;
+  const p = typed ?? (auto ? auto.value : null);
+  const srcTxt = typed != null ? '<span class="tag user">Kullanıcı Girişi</span>' : auto ? mktTag(auto) : '';
+  if (!(p > 0) || !(amt > 0)) { $('#dca-out').innerHTML = `<div class="out"><dl class="kv"><dt>Alım günü fiyatı</dt><dd class="nodata">${ND}</dd><dt>Mevcut toplam maliyet</dt><dd>${fTL(q * c)}</dd></dl><p class="hint" style="margin:6px 0 0">Otomatik YKT fiyatı yok. TEFAS'tan veya Yapı Kredi Mobil'den gördüğün fiyatı girince simülasyon çalışır.</p></div>`; return; }
   const nq = Math.floor(amt / p), spent = nq * p, left = amt - spent;
   const tq = q + nq, avg = tq ? (q * c + spent) / tq : 0, ch = c ? (avg - c) / c * 100 : null;
   $('#dca-out').innerHTML = `<div class="out"><dl class="kv">
+    <dt>Kullanılan fiyat ${srcTxt}</dt><dd>${fN(p, 6)} TL</dd>
     <dt>Alınacak pay (tam)</dt><dd>${fQ(nq)}</dd>
     <dt>Harcanan / artan</dt><dd>${fTL(spent)} / ${fTL(left)}</dd>
     <dt>Yeni toplam pay</dt><dd>${fQ(tq)}</dd>
@@ -1019,13 +1110,16 @@ function calcBudget() {
     ${!fromIncome ? '<p class="hint" style="margin:6px 0 0">Gelir girilmedi; hesap mevcut baz bütçe üzerinden gösteriliyor.</p>' : ''}</div>`;
 }
 function calcYAY() {
-  const p = num($('#yay-price').value), b = num($('#yay-budget').value);
+  const typed = num($('#yay-price').value), b = num($('#yay-budget').value), auto = mkt('TEFAS:YAY');
+  $('#yay-price').placeholder = auto ? fN(auto.value, 2) + ' (oto)' : ND;
+  const p = typed ?? (auto ? auto.value : null);
   let h;
-  if (!(p > 0)) h = `<div class="out"><dl class="kv"><dt>Güncel YAY fiyatı</dt><dd class="nodata">${ND}</dd><dt>Uygunluk</dt><dd class="nodata">${ND}</dd></dl><p class="hint" style="margin:6px 0 0">TEFAS'tan YAY'ın güncel birim fiyatını gir.</p></div>`;
+  if (!(p > 0)) h = `<div class="out"><dl class="kv"><dt>Güncel YAY fiyatı</dt><dd class="nodata">${ND}</dd><dt>Uygunluk</dt><dd class="nodata">${ND}</dd></dl><p class="hint" style="margin:6px 0 0">Otomatik YAY fiyatı yok. TEFAS'tan YAY'ın güncel birim fiyatını gir.</p></div>`;
   else {
     const n = Math.floor((b || 0) / p), okk = n >= 1;
     h = `<div class="out"><dl class="kv">
-      <dt>YAY birim fiyat <span class="tag user">Kullanıcı Girişi</span></dt><dd>${fN(p, 6)} TL</dd>
+      <dt>YAY birim fiyat ${typed != null ? '<span class="tag user">Kullanıcı Girişi</span>' : mktTag(auto)}</dt><dd>${fN(p, 6)} TL</dd>
+      ${!okk && b > 0 ? `<dt>Bütçenin 1 paya oranı</dt><dd>%${fN(b / p * 100, 1)}</dd>` : ''}
       <dt>Bütçeyle alınabilecek tam pay</dt><dd>${fQ(n)}</dd>
       <dt>${okk ? 'Artan' : 'Eksik'}</dt><dd>${okk ? fTL(b - n * p) : fTL(p - (b || 0))}</dd></dl></div>
       <div class="callout ${okk ? 'ok' : 'warn'}">${okk ? `✅ Geçişe uygun: aylık teknoloji bütçesi 1 tam pay YAY'a yetiyor. AFT paylarını <b>satma</b>; sadece yeni alımları YAY'a yönlendir.` : `⏳ Henüz uygun değil: 1 tam pay için ${fTL(p - (b || 0))} eksik. Yeni alımlar AFT ile devam eder.`}</div>
@@ -1099,13 +1193,32 @@ function ruleModal(k) {
 
 /* ---------- 5. Rapor ---------- */
 let currentReportId = null;
+// Rapor kalemi → otomatik veri anahtarları
+const REPORT_AUTO = {
+  'BIST 100 endeksi': ['BIST:XU100'], 'BIST 50 endeksi': ['BIST:XU050'], 'USD/TRY': ['TCMB:USD'], 'EUR/TRY': ['TCMB:EUR'],
+  'Gram altın (TL)': ['CALC:GRAM_GOLD'], 'Ons altın (USD)': ['GLOBAL:GOLD_OZ'], 'GLDTR': ['BIST:GLDTR'],
+  'BIMAS fiyatı': ['BIST:BIMAS'], 'KCHOL fiyatı': ['BIST:KCHOL'], 'THYAO / PGSUS / ASELS fiyatları': ['BIST:THYAO', 'BIST:PGSUS', 'BIST:ASELS'],
+  'YFBA1 fon fiyatı (TEFAS)': ['TEFAS:YKT'], 'AFT fon fiyatı (TEFAS)': ['TEFAS:AFT'], 'YAY fon fiyatı (TEFAS)': ['TEFAS:YAY'], 'YLB fon fiyatı (TEFAS)': ['TEFAS:YLB']
+};
+// Rapor tarihine göre otomatik metin; o tarih için taze veri yoksa null.
+function autoText(label, dateStr) {
+  const keys = REPORT_AUTO[label]; if (!keys) return null;
+  const asOf = pd(dateStr) || today0();
+  const parts = keys.map(k => { const it = mkt(k, asOf); return { k, it }; });
+  if (!parts.some(p => p.it)) return null;
+  const val = parts.map(p => (keys.length > 1 ? p.k.split(':')[1] + ' ' : '') + (p.it ? fmtMkt(p.k, p.it) : ND)).join(' · ');
+  const f = parts.find(p => p.it).it;
+  return `${val} (Otomatik: ${shortSrc(f.source)}, ${fD(f.date)}${f.source.startsWith('Hesap') ? ', banka fiyatından farklıdır' : ''})`;
+}
+function computeAuto(dateStr) { const o = {}; REPORT_ITEMS.forEach(k => { const t = autoText(k, dateStr); if (t) o[k] = t; }); return o; }
 function renderReportItems(items = {}) {
-  $('#rp-items').innerHTML = REPORT_ITEMS.map((k, i) => `<div class="rp-item"><label>${esc(k)} <span class="tag ${items[k] ? 'user' : 'nodata'}" data-rtag="${i}">${items[k] ? 'Kullanıcı Girişi' : ND}</span></label><input data-ri="${i}" value="${esc(items[k] || '')}" placeholder="${ND}" autocomplete="off"></div>`).join('');
+  $('#rp-items').innerHTML = REPORT_ITEMS.map((k, i) => `<div class="rp-item"><label>${esc(k)} <span class="tag" data-rtag="${i}"></span></label><input data-ri="${i}" value="${esc(items[k] || '')}" placeholder="${ND}" autocomplete="off"></div>`).join('');
 }
 function readReportForm() {
   const items = {};
   $$('#rp-items input').forEach(el => { const v = el.value.trim(); if (v) items[REPORT_ITEMS[+el.dataset.ri]] = v; });
-  return { date: $('#rp-date').value || iso(today0()), items, b: $('#rp-b').value.trim(), c: $('#rp-c').value.trim(), d: $('#rp-d').value.trim() };
+  const date = $('#rp-date').value || iso(today0());
+  return { date, items, auto: computeAuto(date), b: $('#rp-b').value.trim(), c: $('#rp-c').value.trim(), d: $('#rp-d').value.trim() };
 }
 function loadReport(r) {
   currentReportId = r ? r.id : null;
@@ -1121,33 +1234,49 @@ function buildReport(r) {
   L.push('Tarih: ' + fDL(r.date));
   L.push('─────────────────────────────');
   L.push('(a) BUGÜNÜN VERİLERİ');
-  L.push('Canlı piyasa verileri:');
-  REPORT_ITEMS.forEach(k => L.push(`  • ${k}: ${r.items[k] ? r.items[k] + ' (Kullanıcı Girişi)' : ND}`));
+  const auto = r.auto || {};
+  L.push('Piyasa verileri (günlük kapanış; canlı değil):');
+  REPORT_ITEMS.forEach(k => L.push(`  • ${k}: ${r.items[k] ? r.items[k] + ' (Kullanıcı Girişi)' : auto[k] || ND}`));
   L.push('Kayıtlı veriler:');
   S.assets.forEach(a => {
-    const c = assetCost(a);
-    L.push(`  • ${a.code}: ${fQ(num(a.qty))} adet · birim maliyet ${ok(num(a.unitCost)) ? fN(num(a.unitCost), a.type === 'fon' ? 6 : 2) + ' TL' : ND} · toplam ${fTL(c)}${ok(num(a.price)) ? ` · son girilen fiyat ${fN(num(a.price), a.type === 'fon' ? 6 : 2)} TL (${fD(a.priceDate)}, Kullanıcı Girişi)` : ''}`);
+    const c = assetCost(a), ep = effPrice(a), dec = a.type === 'fon' ? 6 : 2;
+    L.push(`  • ${a.code}: ${fQ(num(a.qty))} adet · birim maliyet ${ok(num(a.unitCost)) ? fN(num(a.unitCost), dec) + ' TL' : ND} · toplam ${fTL(c)} · fiyat ${ep ? fN(ep.value, dec) + ' TL [' + effLabel(ep) + ']' : ND}`);
   });
   L.push(`  • Nakit (Vadesiz TL): ${fTL(num(S.cash))}`);
   L.push(`  • Toplam kayıtlı yatırım maliyeti: ${fTL(T.cost)}`);
-  L.push(`  • Güncel piyasa değeri / anlık K/Z: ${ok(T.value) ? fTL(T.value) + ' / ' + fTL(T.value - T.cost) + ' (Kullanıcı Girişi fiyatlarla)' : ND}`);
+  L.push(`  • Güncel piyasa değeri / K/Z: ${ok(T.value) ? fTL(T.value) + ' / ' + fTL(T.value - T.cost) + ' (' + fPct(T.cost ? (T.value - T.cost) / T.cost * 100 : null) + ')' : ND}`);
   L.push('');
   L.push('(b) BENİ NASIL ETKİLER?'); L.push(r.b || '—'); L.push('');
   L.push('(c) NE YAPMALIYIM?'); L.push(r.c || '—'); L.push('');
   L.push('(d) FİNANSAL OKURYAZARLIK NOTU'); L.push(r.d || '—'); L.push('');
-  L.push('Not: "Veri yok" = doğrulanmış canlı veri okunamadı; tahmin yürütülmedi. Yatırım tavsiyesi değildir.');
+  L.push('Not: "Veri yok" = o tarih için doğrulanmış veri yok; tahmin yürütülmedi. Hisse/endeks verisi gecikmeli ve resmî olmayan kaynaktandır. Yatırım tavsiyesi değildir.');
   return L.join('\n');
 }
 function updatePreview() {
-  $('#rp-pre').textContent = buildReport(readReportForm());
-  $$('#rp-items input').forEach(el => { const tg = $(`[data-rtag="${el.dataset.ri}"]`); const has = !!el.value.trim(); tg.className = 'tag ' + (has ? 'user' : 'nodata'); tg.textContent = has ? 'Kullanıcı Girişi' : ND; });
+  const r = readReportForm();
+  $('#rp-pre').textContent = buildReport(r);
+  $$('#rp-items input').forEach(el => {
+    const k = REPORT_ITEMS[+el.dataset.ri], tg = $(`[data-rtag="${el.dataset.ri}"]`), has = !!el.value.trim(), au = r.auto[k];
+    tg.className = 'tag ' + (has ? 'user' : au ? 'auto' : 'nodata');
+    tg.textContent = has ? 'Kullanıcı Girişi' : au ? 'Otomatik' : ND;
+    el.placeholder = au ? au.replace(/ \(Otomatik.*$/, '') : ND;
+  });
 }
 function autoReport() {
   const t = pd($('#rp-date').value) || today0();
   const b = bufferCalc(); const T = portfolioTotals();
   const B = [], C = [];
   if (isWeekend(t)) B.push(`• Bugün ${GUN[t.getDay()]}: BIST ve TEFAS'ta işlem yok; verilen fon emirleri ilk iş günü işlenir.`);
-  B.push(`• Portföyün güncel değeri ve anlık kâr/zararı: ${ok(T.value) ? fTL(T.value) + ' (Kullanıcı Girişi fiyatlarla)' : ND + ' (canlı fiyat okunamadı)'}. Kayıtlı toplam maliyet: ${fTL(T.cost)}.`);
+  B.push(`• Portföyün güncel değeri: ${ok(T.value) ? fTL(T.value) + ', kâr/zarar ' + fTL(T.value - T.cost) + ' (' + fPct(T.cost ? (T.value - T.cost) / T.cost * 100 : null) + ', stopaj öncesi)' : ND + (T.missing.length ? ' (fiyatı olmayan: ' + T.missing.join(', ') + ')' : '')}. Kayıtlı toplam maliyet: ${fTL(T.cost)}. Fiyatlar günlük kapanıştır, canlı değildir.`);
+  S.assets.filter(a => num(a.qty) > 0).forEach(a => {
+    const p = assetPL(a), ep = effPrice(a);
+    if (p && ep) B.push(`  ${a.code}: ${fN(ep.value, a.type === 'fon' ? 6 : 2)} TL [${effLabel(ep)}] → ${fTL(p.pl)} (${fPct(p.pct)})${num(a.taxRate) > 0 && p.pl > 0 ? `, stopaj sonrası net ${fTL(p.net)}` : ''}`);
+  });
+  const yay = mkt('TEFAS:YAY', t);
+  if (yay && S.budget.techFund !== 'YAY') {
+    const tb = S.budget.base * S.budget.split.tech / 100;
+    B.push(`• AFT→YAY geçişi: 1 pay YAY ${fTL(yay.value)} (TEFAS, ${fD(yay.date)}); aylık teknoloji bütçen ${fTL(tb)} → ${tb >= yay.value ? 'geçişe uygun' : 'henüz uygun değil, ' + fTL(yay.value - tb) + ' eksik'}.`);
+  }
   B.push(`• Sıradaki alım günü ${fDL(b.n.date)} (${b.n.days === 0 ? 'bugün' : b.n.days + ' gün'}). Hedef tutar: ${fTL(b.t.amount)} — ${b.t.src}.`);
   if (b.t.list.length) B.push('  ' + b.t.list.map(o => `${o.code} ${fTL(num(o.amount))} [${STATUS[o.status]}]`).join(' · '));
   B.push(b.needLow > 0 ? `• Marj tamponu: ${fTL(b.low)}–${fTL(b.high)} gerekli; vadesiz ${fTL(b.cash)}, YLB ${fTL(b.ylb)} → eksik ${fTL(b.needLow)}–${fTL(b.needHigh)}. Kapanmazsa fon emirleri iptal olabilir.` : `• Marj tamponu karşılanıyor (vadesiz ${fTL(b.cash)} ≥ ${fTL(b.low)}).`);
@@ -1162,7 +1291,7 @@ function autoReport() {
   if (missing.length && S.orders.some(o => o.date === b.n.iso && activeOrder(o) && /BIST/i.test(o.code))) C.push(`${i++}. BIST 50 seçimi için ${missing.join(', ')} F/K ve PD/DD değerlerini alım günü gir (şu an ${ND}).`);
   S.reminders.forEach(r => { const n = nextOcc(r, t); if (n && +n === +t) C.push(`${i++}. ${r.time} — ${r.title}.`); });
   const pend = S.tasks.filter(x => !x.done).slice(0, 3); pend.forEach(x => C.push(`${i++}. Görev: ${x.text}${x.due ? ' (' + fD(x.due) + ')' : ''}`));
-  if (!ok(T.value)) C.push(`${i++}. Portföy → Hızlı Güncelleme ile bugünkü fiyatları gir (girmediğin sürece değer "${ND}").`);
+  if (!ok(T.value)) C.push(`${i++}. Otomatik fiyatı olmayan varlıklar (${T.missing.join(', ')}) için Portföy → Hızlı Güncelleme ile fiyat gir (girmediğin sürece değer "${ND}").`);
   $('#rp-b').value = B.join('\n'); $('#rp-c').value = C.join('\n') || 'Bugün için zorunlu işlem yok. Plan disiplinini koru.';
   $('#rp-d').value = noteOfDay(t);
   updatePreview(); toast('Rapor kayıtlı verilerden dolduruldu');
@@ -1270,7 +1399,7 @@ function fillInputs() {
   $('#yay-price').value = toIn(num(S.budget.yayPrice));
   $('#yay-budget').value = toIn(S.budget.base * S.budget.split.tech / 100);
   const y = S.assets.find(a => /YFBA1/i.test(a.code));
-  if (y) { $('#dca-qty').value = toIn(num(y.qty)); $('#dca-cost').value = toIn(num(y.unitCost)); $('#dca-price').value = toIn(num(y.price)); }
+  if (y) { $('#dca-qty').value = toIn(num(y.qty)); $('#dca-cost').value = toIn(num(y.unitCost)); $('#dca-price').value = ''; }
   $('#cfg-token').value = CFG.token; $('#cfg-gist').value = CFG.gistId; $('#cfg-auto').checked = CFG.autoSync; $('#cfg-theme').value = CFG.theme;
 }
 function applyTheme() {
@@ -1325,6 +1454,7 @@ function bind() {
     const a = findBy(S.assets, id); a.price = null; a.priceDate = null; save(); toast(a.code + ': fiyat "Veri yok"');
   };
   $('#btn-add-asset').onclick = () => assetModal();
+  $('#pf-sum').addEventListener('click', e => { if (e.target.id === 'mkt-refresh') loadMarket(true); });
   $('#pf-list').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.aedit) assetModal(findBy(S.assets, b.dataset.aedit));
@@ -1454,7 +1584,11 @@ function bind() {
   };
 
   // Senkron tetikleyicileri
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && CFG.autoSync) runSync('smart', true); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (CFG.autoSync) runSync('smart', true);
+    if (Date.now() - MKT_ST.last > 10 * 60 * 1000) loadMarket();
+  });
   addEventListener('online', () => { renderSyncUI(); if (CFG.autoSync) runSync('smart', true); });
   addEventListener('offline', renderSyncUI);
   setInterval(() => { if (document.visibilityState === 'visible' && CFG.autoSync && syncReady()) runSync('smart', true); }, 45000);
@@ -1471,6 +1605,7 @@ renderAll();
 loadReport([...S.reports].sort((a, b) => b.date.localeCompare(a.date))[0] || null);
 showTab(sessionStorage.getItem('f23.tab') || 't-genel');
 if (CFG.autoSync && syncReady()) runSync('smart', true);
+loadMarket();
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>

@@ -1,0 +1,169 @@
+"""
+Finans23 — günlük piyasa verisi toplayıcı (GitHub Actions'ta çalışır).
+
+Kaynaklar:
+  - TEFAS  : fon fiyatları (YKT, YLB, AFT, YAY)            → resmî fon fiyatı, günlük
+  - TCMB   : USD/TRY, EUR/TRY gösterge döviz satış kuru     → resmî, günlük
+  - Yahoo  : BIST hisse/endeks kapanışları, COMEX altın      → resmî DEĞİL, gecikmeli
+
+Kural: Bir kaynak hata verirse uydurma değer yazılmaz. O kalemin bir önceki
+başarılı değeri kendi (eski) tarihiyle korunur; uygulama tarih eskiyse
+"Veri yok" gösterir. Hata mesajı prices.json içindeki "errors" alanına yazılır.
+
+Yalnızca Python standart kütüphanesi kullanır.
+"""
+import json
+import os
+import re
+import sys
+import urllib.request
+from datetime import datetime, timedelta, timezone
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prices.json")
+TR = timezone(timedelta(hours=3))
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+
+TEFAS_FUNDS = ["YKT", "YLB", "AFT", "YAY"]
+YAHOO = {
+    "BIST:BIMAS": ("BIMAS.IS", "BİM Birleşik Mağazalar"),
+    "BIST:KCHOL": ("KCHOL.IS", "Koç Holding"),
+    "BIST:THYAO": ("THYAO.IS", "Türk Hava Yolları"),
+    "BIST:PGSUS": ("PGSUS.IS", "Pegasus"),
+    "BIST:ASELS": ("ASELS.IS", "Aselsan"),
+    "BIST:XU100": ("XU100.IS", "BIST 100 endeksi"),
+    "BIST:XU050": ("XU050.IS", "BIST 50 endeksi"),
+    "BIST:GLDTR": ("GLDTR.IS", "GLDTR"),
+    "GLOBAL:GOLD_OZ": ("GC=F", "Ons altın (COMEX vadeli, USD)"),
+}
+YAHOO_SRC = "Yahoo Finance (gecikmeli, resmî değil)"
+OZ_GRAM = 31.1034768
+
+
+def http(url, data=None, headers=None, timeout=30):
+    h = {"User-Agent": UA, "Accept": "*/*"}
+    h.update(headers or {})
+    req = urllib.request.Request(url, data=data, headers=h)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def fetch_tefas(code):
+    body = json.dumps({"fonKodu": code, "dil": "TR", "periyod": 1}).encode()
+    raw = http(
+        "https://www.tefas.gov.tr/api/funds/fonFiyatBilgiGetir",
+        data=body,
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/plain, */*",
+            "Origin": "https://www.tefas.gov.tr",
+            "Referer": f"https://www.tefas.gov.tr/tr/fon-detayli-analiz/{code}",
+        },
+    )
+    try:
+        j = json.loads(raw)
+    except ValueError:
+        raise RuntimeError("TEFAS JSON yerine başka içerik döndü (bot koruması olabilir)")
+    rows = [r for r in (j.get("resultList") or []) if r.get("fiyat") and r.get("tarih")]
+    if not rows:
+        raise RuntimeError(f"TEFAS boş yanıt: {j.get('errorMessage')}")
+    last = max(rows, key=lambda r: r["tarih"])
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", last["tarih"]):
+        raise RuntimeError(f"Beklenmeyen tarih biçimi: {last['tarih']}")
+    return {"value": float(last["fiyat"]), "date": last["tarih"], "source": "TEFAS", "name": last.get("fonUnvan", code)}
+
+
+def fetch_tcmb():
+    raw = http("https://www.tcmb.gov.tr/kurlar/today.xml").decode("utf-8", "replace")
+    m = re.search(r'<Tarih_Date[^>]*Date="(\d{2})/(\d{2})/(\d{4})"', raw)
+    if not m:
+        raise RuntimeError("TCMB tarih okunamadı")
+    date = f"{m.group(3)}-{m.group(1)}-{m.group(2)}"
+    out = {}
+    for code, name in (("USD", "USD/TRY"), ("EUR", "EUR/TRY")):
+        block = re.search(rf'<Currency[^>]*CurrencyCode="{code}".*?</Currency>', raw, re.S)
+        sell = re.search(r"<ForexSelling>([\d.]+)</ForexSelling>", block.group(0)) if block else None
+        if not sell:
+            raise RuntimeError(f"TCMB {code} kuru okunamadı")
+        out[f"TCMB:{code}"] = {"value": float(sell.group(1)), "date": date, "source": "TCMB gösterge döviz satış kuru", "name": name}
+    return out
+
+
+def fetch_yahoo(symbol):
+    raw = http(f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=5d&interval=1d")
+    res = (json.loads(raw).get("chart") or {}).get("result")
+    if not res:
+        raise RuntimeError("Yahoo boş yanıt")
+    meta = res[0]["meta"]
+    price, ts = meta.get("regularMarketPrice"), meta.get("regularMarketTime")
+    if price is None or ts is None:
+        raise RuntimeError("Yahoo fiyat/tarih yok")
+    tz = timezone(timedelta(seconds=meta.get("gmtoffset", 10800)))
+    return float(price), datetime.fromtimestamp(ts, tz).date().isoformat(), meta.get("currency")
+
+
+def main():
+    try:
+        with open(OUT, encoding="utf-8") as f:
+            prev = json.load(f).get("items", {})
+    except (OSError, ValueError):
+        prev = {}
+
+    items, errors = {}, {}
+
+    def keep_prev(key, err):
+        errors[key] = str(err)[:200]
+        if key in prev:
+            items[key] = prev[key]
+
+    for code in TEFAS_FUNDS:
+        key = f"TEFAS:{code}"
+        try:
+            items[key] = fetch_tefas(code)
+        except Exception as e:  # noqa: BLE001
+            keep_prev(key, e)
+
+    try:
+        items.update(fetch_tcmb())
+    except Exception as e:  # noqa: BLE001
+        for k in ("TCMB:USD", "TCMB:EUR"):
+            keep_prev(k, e)
+
+    for key, (sym, name) in YAHOO.items():
+        try:
+            v, d, cur = fetch_yahoo(sym)
+            items[key] = {"value": v, "date": d, "source": YAHOO_SRC, "name": name, "currency": cur}
+        except Exception as e:  # noqa: BLE001
+            keep_prev(key, e)
+
+    # Gram altın: yalnızca iki girdi de AYNI gün içinse hesaplanır, yoksa yazılmaz.
+    oz, usd = items.get("GLOBAL:GOLD_OZ"), items.get("TCMB:USD")
+    if oz and usd and oz["date"] == usd["date"]:
+        items["CALC:GRAM_GOLD"] = {
+            "value": round(oz["value"] * usd["value"] / OZ_GRAM, 2),
+            "date": oz["date"],
+            "source": "Hesaplanmış: ons (COMEX vadeli) × USD/TRY ÷ 31,1035 — banka/kuyumcu fiyatından farklıdır",
+            "name": "Gram altın (TL, yaklaşık)",
+        }
+    else:
+        errors["CALC:GRAM_GOLD"] = "Ons ve USD/TRY aynı güne ait değil; hesaplanmadı"
+
+    out = {
+        "app": "Finans23",
+        "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generatedAtTR": datetime.now(TR).strftime("%d.%m.%Y %H:%M"),
+        "items": dict(sorted(items.items())),
+        "errors": errors,
+    }
+    with open(OUT, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)
+
+    print(f"{len(items)} kalem yazıldı, {len(errors)} hata")
+    for k, v in errors.items():
+        print(f"  HATA {k}: {v}")
+    # TEFAS'ın tamamı başarısızsa iş akışı kırmızı görünsün (fark edilsin diye).
+    if all(f"TEFAS:{c}" in errors for c in TEFAS_FUNDS):
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
