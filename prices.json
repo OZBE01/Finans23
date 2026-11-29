@@ -1,7 +1,7 @@
 {
  "app": "Finans23",
- "generatedAt": "2026-11-29T16:49:12+00:00",
- "generatedAtTR": "29.11.2026 19:49",
+ "generatedAt": "2026-11-29T17:02:21+00:00",
+ "generatedAtTR": "29.11.2026 20:02",
  "items": {
   "BIST:ASELS": {
    "value": 332.0,
@@ -109,5 +109,9 @@
    "name": "YAPI KREDİ PORTFÖY PARA PİYASASI FONU"
   }
  },
- "errors": {}
+ "errors": {
+  "TEFAS:YKT": "Remote end closed connection without response",
+  "TEFAS:YLB": "Remote end closed connection without response",
+  "TEFAS:AFT": "Remote end closed connection without response"
+ }
 }
