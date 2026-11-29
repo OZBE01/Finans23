@@ -341,6 +341,7 @@ nav.bottom button.active{color:var(--ac)}
 <section class="tab" id="t-takip">
   <div class="tab-title"><h2>Kurallar &amp; Takip</h2></div>
   <div class="card" id="today-rem" data-sub="bugun" data-sub-label="Bugün"></div>
+  <div class="card" id="cal-card" data-sub="takvim" data-sub-label="Ekonomik takvim"></div>
   <div class="card" data-sub="hatirlatici" data-sub-label="Hatırlatıcılar">
     <div class="card-h"><h2>Aktif Hatırlatıcılar</h2><button class="btn sm pri" id="btn-add-rem">+ Hatırlatıcı</button></div>
     <p class="hint">iPhone'da gerçek bildirim almak için her hatırlatıcıdaki <b>Takvime Ekle</b> ile .ics dosyasını iOS Takvim'e ekle (web uygulamaları arka planda zamanlı bildirim gönderemez).</p>
@@ -382,6 +383,20 @@ nav.bottom button.active{color:var(--ac)}
     </div>
     <pre class="report" id="rp-pre"></pre>
   </div>
+  <div class="card" id="ai-card" data-sub="ai" data-sub-label="Yapay zekâ yorumu">
+    <div class="card-h"><h2>🤖 Yapay Zekâ Yorumu (Gemini)</h2><span class="tag gray">İsteğe bağlı</span></div>
+    <p class="hint">Gemini; son kapanış verileri, resmî takvim ve <b>isimsiz portföy rakamlarınla</b> (varlık kodları, adet, maliyet, bakiye, emirler, strateji kuralların) öğretici bir günlük not yazar. Adın, şehrin, banka bilgilerin ve token'ların <b>gönderilmez</b>. Not, raporuna (e) bölümü olarak eklenir ve gizli Gist ile eşitlenir; herkese açık repoya yazılmaz. Anahtar yalnızca bu cihazda saklanır.</p>
+    <div class="callout warn">Ücretsiz katmanda Google, gönderilen içeriği ürünlerini geliştirmek için kullanabilir ve içerik insanlar tarafından incelenebilir. Yapay zekâ hata yapabilir; bu not yatırım tavsiyesi değildir. Yorum yalnızca uygulama açıkken oluşur.</div>
+    <div class="fgap" style="margin-top:12px">
+      <label>Gemini API anahtarı (Google AI Studio)<input id="ai-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…"></label>
+      <label class="check"><input type="checkbox" id="ai-auto"> Uygulama açılınca günde bir yorum oluştur</label>
+    </div>
+    <div class="row"><button class="btn" id="ai-save">Kaydet</button><button class="btn" id="ai-model">Modeli bul</button><button class="btn" id="ai-preview">Gönderilecek veriyi göster</button><button class="btn bad" id="ai-forget">Anahtarı kaldır</button></div>
+    <div class="out" id="ai-state"></div>
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="ai-gen">Bugünün yorumunu oluştur</button></div>
+    <div id="ai-out" style="margin-top:12px"></div>
+  </div>
+
   <div class="card" data-sub="kayitli" data-sub-label="Kayıtlı raporlar">
     <h2>Kayıtlı Raporlar</h2>
     <div id="rp-list" class="list"></div>
@@ -577,6 +592,7 @@ const REPORT_ITEMS = [
   'BIST 100 endeksi', 'BIST 50 endeksi', 'USD/TRY', 'EUR/TRY', 'Gram altın (TL)', 'Ons altın (USD)',
   'XAUTRYG (TradingView)', 'GLDTR', 'BIMAS fiyatı', 'KCHOL fiyatı', 'THYAO / PGSUS / ASELS fiyatları',
   'YFBA1 fon fiyatı (TEFAS)', 'AFT fon fiyatı (TEFAS)', 'YAY fon fiyatı (TEFAS)', 'YLB fon fiyatı (TEFAS)',
+  'ABD TÜFE (yıllık, BLS)', 'ABD tarım dışı istihdam (BLS)',
   'TCMB politika faizi', 'Son yıllık TÜFE (TÜİK)', 'Bu haftanın kritik veri takvimi'
 ];
 
@@ -725,8 +741,9 @@ function loadData() {
 }
 function loadCfg() {
   const def = { token: '', gistId: '', autoSync: true, theme: 'auto', lastSync: null, lastSyncDir: '', lastRemoteAt: null, dirty: false, lastError: '',
-    encrypt: false, dailyBackup: false, daily: { lastOkDate: null, lastOkAt: null, lastTryAt: null, lastResult: '', lastError: '' }, conflict: null };
-  try { const c = { ...def, ...JSON.parse(localStorage.getItem(LS_CFG) || '{}') }; c.daily = { ...def.daily, ...(c.daily || {}) }; return c; } catch { return def; }
+    encrypt: false, dailyBackup: false, daily: { lastOkDate: null, lastOkAt: null, lastTryAt: null, lastResult: '', lastError: '' }, conflict: null,
+    gemini: { key: '', model: '', auto: false, lastOkDate: null, lastTryAt: null, lastError: '' } };
+  try { const c = { ...def, ...JSON.parse(localStorage.getItem(LS_CFG) || '{}') }; c.daily = { ...def.daily, ...(c.daily || {}) }; c.gemini = { ...def.gemini, ...(c.gemini || {}) }; return c; } catch { return def; }
 }
 let S = loadData();
 let CFG = loadCfg();
@@ -936,10 +953,229 @@ function modal({ title, fields = [], submit = 'Kaydet', intro = '', onSubmit, on
 }
 
 /* =========================================================
+   EKONOMİK TAKVİM · KURAL TABANLI ÖĞRETİCİ YORUM · GEMİNİ YORUMU
+   ========================================================= */
+const CAL = () => (MKT && MKT.calendar) || null;
+const calEvents = () => (CAL() && Array.isArray(CAL().events)) ? CAL().events : [];
+const FLAG = c => c === 'TR' ? '🇹🇷' : c === 'US' ? '🇺🇸' : '';
+function calRange(from, days, status) {
+  const a = iso(from), b = iso(addDays(from, days));
+  return calEvents().filter(e => e.date >= a && e.date <= b && (!status || e.status === status));
+}
+function calWeekText(asOf) {
+  if (!CAL()) return null;
+  const up = calRange(asOf, 7, 'upcoming');
+  const gen = CAL().generatedAt ? fD(CAL().generatedAt.slice(0, 10)) : '?';
+  if (!up.length) return `Önümüzdeki 7 günde takip listesindeki resmî açıklama yok (resmî takvimler, çekim ${gen})`;
+  return up.map(e => `${fD(e.date)} ${e.time || ''} ${FLAG(e.country)} ${e.title}${e.period ? ' (' + e.period + ')' : ''}`.replace(/\s+/g, ' ')).join(' · ') + ` — resmî takvimler (${[...new Set(up.map(e => e.source))].join(', ')}), çekim ${gen}; beklentiler: ${ND}`;
+}
+function calLatestText(key) {
+  const l = CAL() && CAL().latest && CAL().latest[key];
+  if (!l || l.value == null) return null;
+  const v = key === 'US_NFP_CHANGE' ? (l.value > 0 ? '+' : '') + nf(0).format(l.value) + ' bin kişi' : '%' + nf(1).format(l.value);
+  return `${v} — ${l.period} (${l.source})`;
+}
+
+/* Olay türüne göre öğretici açıklama: ne ölçer · portföyüne bağlantısı · öğrenilecek kavram.
+   Tahmin yapmaz; "olabilir" diliyle mekanizmayı anlatır. Beklenti verisi olmadığı için "sürpriz" yorumu yapılmaz. */
+const EVENT_EDU = {
+  tufe: { what: 'Türkiye\'de tüketici fiyatlarının aylık ve yıllık değişimi (enflasyon).',
+    you: 'YLB\'deki ve vadesizdeki paranın gerçek (reel) getirisi bu sayıyla ölçülür. Enflasyon TCMB\'nin faiz kararını etkiler; faiz de YLB getirisini ve BIMAS/KCHOL gibi hisselerin değerlemesini etkileyebilir.',
+    concept: 'Reel getiri', learn: 'Bir yatırım %40 kazandırırken enflasyon %35 ise alım gücün yaklaşık %3,7 artar: (1,40 ÷ 1,35) − 1. Yani "kaç TL kazandım?" değil, "markette kaç sepet daha fazla alabiliyorum?" diye sormak gerekir. TÜFE açıklandığında kendi portföyünün yıllık getirisini bu sayıyla kıyasla.' },
+  ufe: { what: 'Üreticilerin hammadde ve ara mal maliyetlerindeki değişim.',
+    you: 'Üretici maliyetleri genelde birkaç ay içinde raf fiyatlarına yansır. BİM gibi perakendecilerin kâr marjı, maliyet artışını fiyata ne kadar yansıtabildiklerine bağlıdır.',
+    concept: 'Maliyet geçişkenliği', learn: 'Bir otomotiv yan sanayi firmasında çelik fiyatı artınca parça fiyatı hemen artmaz; sözleşmeler, stoklar ve rekabet bu geçişi geciktirir. ÜFE ile TÜFE arasındaki fark, şirketlerin bu maliyeti ne kadar üstlendiğine dair ipucu verir.' },
+  gsyih: { what: 'Ekonominin bir çeyrekte ürettiği toplam mal ve hizmet (büyüme).',
+    you: 'KCHOL gibi otomotiv, enerji, finans ve dayanıklı tüketimde faaliyet gösteren holdinglerin kârları ekonomik büyümeyle yakından ilişkilidir. BİM gibi temel tüketim şirketleri durgunlukta görece daha dayanıklı olabilir (defansif).',
+    concept: 'Döngüsel ve defansif şirketler', learn: 'Ekonomi yavaşladığında insanlar araba almayı erteleyebilir ama ekmek almayı ertelemez. Bu yüzden otomotiv gibi sektörler "döngüsel", gıda perakendesi "defansif" sayılır. Portföyünde ikisinin de olması bir tür denge sağlar.' },
+  issizlik: { what: 'İşgücü, istihdam ve işsizlik oranı.',
+    you: 'İstihdam güçlüyse harcama ve şirket gelirleri desteklenir; zayıfsa tüketim yavaşlayabilir. Senin için asıl ders: düzenli gelirin (DCA bütçesi) iş piyasasına bağlı olduğudur.',
+    concept: 'Acil durum fonu', learn: 'Yatırım yapmadan önce birkaç aylık zorunlu harcamayı karşılayacak bir nakit tamponu tutmak, kötü günde yatırımını zararına bozmak zorunda kalmamanı sağlar. YLB bu tampon için uygun bir park yeridir.' },
+  'dis-ticaret': { what: 'İhracat ve ithalat dengesi.',
+    you: 'Dış ticaret açığı döviz talebini, döviz talebi TL\'yi etkileyebilir. TL değer kaybederse TL bazlı altın fonu (YKT) ve dolar bazlı yabancı teknoloji fonu (AFT) TL cinsinden yükselebilir.',
+    concept: 'Kur etkisi', learn: 'AFT ABD hisseleri taşır: ABD hisseleri hiç değişmese bile dolar/TL %10 artarsa fonun TL değeri de yaklaşık %10 artar. Bu yüzden yabancı varlıklar Türk yatırımcı için kısmen "kur sigortası" görevi görür.' },
+  odemeler: { what: 'Cari denge: ülkeye giren ve çıkan döviz akışı.',
+    you: 'Cari açık kalıcı olursa TL üzerinde baskı oluşabilir; bu da altın fonu ve yabancı fonların TL değerini etkiler.',
+    concept: 'Cari açık', learn: 'Bir ailenin gelirinden fazla harcayıp aradaki farkı borçla kapatması gibi düşün. Ülke ölçeğinde bu fark döviz girişiyle (yatırım, borç) finanse edilir; giriş azalırsa kur baskısı artar.' },
+  ppk: { what: 'TCMB Para Politikası Kurulu\'nun politika faizi kararı.',
+    you: 'YLB (para piyasası fonu) kısa vadeli faizlere en doğrudan bağlı varlığındır: faiz yükselirse getirisi artma eğilimindedir, düşerse azalır. Hisse değerlemeleri ve TL de bu karardan etkilenebilir.',
+    concept: 'Faiz ve fırsat maliyeti', learn: 'Faiz yüksekken "risksiz" getiri cazip olduğu için hisseye para ayırmanın fırsat maliyeti artar. Faiz düşerken yatırımcılar getiriyi hisse gibi riskli varlıklarda arar. Bu yüzden faiz kararları borsada sert hareketlere yol açabilir.' },
+  'enf-rapor': { what: 'TCMB\'nin enflasyon tahminlerini ve ara hedeflerini açıkladığı rapor.',
+    you: 'Merkez bankasının beklentileri faiz patikasına dair ipucu verir; bu da YLB getirisini ve TL\'yi etkileyebilir.',
+    concept: 'Beklentiler', learn: 'Piyasalar sadece bugüne değil, geleceğe dair beklentilere göre fiyatlanır. Bir haber "beklendiği gibi" gelirse fiyat az değişir; beklentiden saparsa çok değişir.' },
+  fomc: { what: 'ABD Merkez Bankası (Fed) faiz kararı.',
+    you: 'Fed faizi doları, ons altını ve ABD teknoloji hisselerini etkiler; bu da AFT/YAY ve altın fonu YKT üzerinde dolaylı etkili olabilir. Yüksek ABD faizi gelişmekte olan ülkelerden (Türkiye dahil) sermaye çıkışına neden olabilir.',
+    concept: 'Doların küresel etkisi', learn: 'Dünyadaki birçok borç ve emtia dolarla fiyatlanır. Fed faizi artırınca dolar genelde güçlenir; altın faiz getirmediği için faiz artışı altına olan talebi azaltabilir. Teknoloji şirketlerinin değeri gelecekteki kârlara dayandığı için faiz artışları onları daha çok etkileyebilir.' },
+  'abd-gsyih': { what: 'ABD ekonomisinin büyümesi.',
+    you: 'AFT\'nin taşıdığı ABD teknoloji şirketlerinin gelirleri ABD ve küresel büyümeyle ilişkilidir.',
+    concept: 'Öncü, ikinci ve üçüncü tahmin', learn: 'GSYİH ilk açıklandığında eksik veriyle hesaplanır (öncü tahmin), sonra iki kez revize edilir. Bu yüzden ilk rakama aşırı tepki vermek yanıltıcı olabilir.' },
+  'abd-pce': { what: 'ABD kişisel gelir, harcama ve PCE fiyat endeksi (Fed\'in en çok izlediği enflasyon göstergesi).',
+    you: 'PCE enflasyonu Fed\'in faiz kararını etkiler; Fed de doları, altını ve teknoloji hisselerini (AFT) etkiler.',
+    concept: 'Çekirdek enflasyon', learn: 'Enerji ve gıda fiyatları çok oynak olduğu için merkez bankaları bunları çıkarılmış "çekirdek" enflasyona bakar. Kısa vadeli şokları kalıcı eğilimden ayırmak için kullanılır.' }
+};
+function eduFor(e) { return EVENT_EDU[e.kind] || null; }
+function eventNoteFor(t) {
+  const near = calRange(t, 2, 'upcoming').find(e => eduFor(e)) || calRange(addDays(t, -2), 2, 'published').find(e => eduFor(e));
+  if (!near) return null;
+  const x = eduFor(near);
+  return `Konu: ${x.concept} — ${FLAG(near.country)} ${near.title} (${fD(near.date)}${near.time ? ' ' + near.time : ''}, kaynak: ${near.source})\n\nNe ölçer? ${x.what}\n\nSenin portföyünle bağlantısı: ${x.you}\n\nKavram: ${x.learn}\n\nNot: Beklenti verisi ${ND}; bu yüzden açıklanan sayının "sürpriz" olup olmadığı burada değerlendirilmez.`;
+}
+
+/* ---- Takip > Ekonomik takvim ---- */
+function calUrl(webcal) {
+  const h = location.hostname.match(/^([^.]+)\.github\.io$/i), repo = location.pathname.split('/').filter(Boolean)[0];
+  const http = h && repo ? `https://${location.hostname}/${repo}/takvim.ics` : new URL('takvim.ics', location.href).href;
+  return webcal ? http.replace(/^https?:/, 'webcal:') : http;
+}
+function renderTakvim() {
+  const el = $('#cal-card'); if (!el) return;
+  const c = CAL(), t = today0();
+  if (!c) { el.innerHTML = `<h2>Ekonomik Takvim</h2><div class="callout info">Takvim verisi: ${ND}. GitHub iş akışı takvimi çektikten sonra burada görünür.</div>`; return; }
+  const up = calRange(t, 21, 'upcoming'), past = calRange(addDays(t, -7), 7, 'published').filter(e => e.date < iso(t)).reverse();
+  const row = e => { const x = eduFor(e); return `<div class="item"><div class="item-h"><div><div class="meta">${fD(e.date)} ${GUN[pd(e.date).getDay()]}${e.time ? ' · ' + e.time : ' · saat: kaynakta yok'}</div>
+      <div style="font-weight:700">${FLAG(e.country)} ${esc(e.title)}</div>${e.period ? `<div class="meta">Dönem: ${esc(e.period)}</div>` : ''}</div>
+      <span class="tag saved">${esc(e.source)}</span></div>${x ? `<p class="meta" style="margin-top:6px"><b>Neden önemli?</b> ${esc(x.you)}</p>` : ''}${e.link ? `<a class="meta" href="${esc(e.link)}" target="_blank" rel="noopener">Bülten bağlantısı</a>` : ''}</div>`; };
+  const L = c.latest || {};
+  const lat = ['US_CPI_YOY', 'US_NFP_CHANGE', 'US_UNEMP'].filter(k => L[k]).map(k => `<dt>${esc(L[k].name)}</dt><dd>${esc(calLatestText(k) || ND)}</dd>`).join('');
+  const bad = Object.entries(c.sources || {}).filter(([, v]) => v !== 'ok').map(([k]) => k);
+  el.innerHTML = `<div class="card-h"><h2>Ekonomik Takvim</h2><span class="tag saved">Resmî takvimler</span></div>
+    <p class="hint">Kaynaklar: TÜİK, TCMB, BEA, Fed, BLS · çekim ${c.generatedAt ? fDT(c.generatedAt) : ND}${bad.length ? ` · <span class="neg">alınamayan: ${esc(bad.join(', '))}</span>` : ''}. Beklentiler, PMI ve ABD TÜFE/istihdam açıklama tarihleri: ${ND}.</p>
+    <div class="out" style="margin-top:0">
+      <b>📲 iPhone takvimine abone ol (gerçek bildirim)</b>
+      <p class="hint" style="margin:6px 0">Takvim her gün güncellenir; saatli olaylardan 30 dk önce, saati bilinmeyenlerde sabah 09:00'da uyarı gelir. iOS'ta abonelik eklerken <b>"Uyarıları Kaldır" seçeneğini kapat</b>, yoksa bildirim gelmez.</p>
+      <div class="row"><a class="btn sm pri" href="${esc(calUrl(true))}">Takvime abone ol</a><button class="btn sm" id="cal-copy">Bağlantıyı kopyala</button></div>
+    </div>
+    <h3 style="margin:14px 0 8px">Önümüzdeki 3 hafta</h3>
+    <div class="list">${up.map(row).join('') || `<div class="empty">Bu aralıkta takip edilen açıklama yok.</div>`}</div>
+    ${past.length ? `<h3 style="margin:14px 0 8px">Son 7 günde açıklananlar</h3><div class="list">${past.map(row).join('')}</div>` : ''}
+    ${lat ? `<h3 style="margin:14px 0 8px">ABD son açıklanan değerler (BLS)</h3><div class="out" style="margin-top:0"><dl class="kv">${lat}</dl>${L.US_CPI_NOTE ? `<p class="hint" style="margin:6px 0 0">${esc(L.US_CPI_NOTE.source)}</p>` : ''}</div>` : ''}`;
+}
+
+/* ---- Gemini yorumu (telefonda/tarayıcıda oluşur; anahtar yalnızca bu cihazda) ---- */
+const GEM_API = 'https://generativelanguage.googleapis.com/v1beta';
+const redactKey = m => String(m || '').replace(/AIza[0-9A-Za-z_\-]{20,}/g, '[gizlendi]');
+let AI_BUSY = false;
+async function gem(path, opts = {}) {
+  let r;
+  try { r = await fetch(GEM_API + path, { ...opts, headers: { 'x-goog-api-key': CFG.gemini.key, 'Content-Type': 'application/json' } }); }
+  catch { throw new Error('Gemini\'ye ulaşılamadı (bağlantı yok veya engellendi)'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const m = (j.error && j.error.message) || '';
+    const hint = r.status === 400 && /API key/i.test(m) ? 'API anahtarı geçersiz' : r.status === 403 ? 'Anahtarın bu modele/servise izni yok' : r.status === 429 ? 'Ücretsiz kota doldu; daha sonra tekrar dene' : r.status === 404 ? 'Model bulunamadı; "Modeli bul" ile güncelle' : '';
+    throw new Error(redactKey(`${r.status}${hint ? ' · ' + hint : ''}${m ? ' (' + m.slice(0, 160) + ')' : ''}`));
+  }
+  return j;
+}
+// Ücretsiz katmana uygun, metin üreten "flash" modelini seçer (kararlı sürüm ve yüksek numara öncelikli).
+async function pickModel() {
+  const j = await gem('/models?pageSize=200');
+  const ms = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /flash/i.test(m.name) && !/(image|tts|audio|live|embed|vision|lite)/i.test(m.name));
+  const ver = n => { const m = n.match(/gemini-(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; };
+  ms.sort((a, b) => (/(preview|exp)/i.test(a.name) - /(preview|exp)/i.test(b.name)) || ver(b.name) - ver(a.name));
+  if (!ms.length) throw new Error('Uygun bir Gemini "flash" modeli bulunamadı');
+  return ms[0].name; // "models/…"
+}
+function aiPayload(dateStr) {
+  const t = pd(dateStr) || today0(), b = bufferCalc(), T = portfolioTotals();
+  const assets = S.assets.map(a => { const ep = effPrice(a), p = assetPL(a); return {
+    kod: a.code, tur: a.type === 'hisse' ? 'BIST hissesi' : a.type === 'fon' ? 'yatırım fonu' : 'diğer', grup: a.group || null, adet: num(a.qty),
+    birim_maliyet: num(a.unitCost), son_fiyat: ep ? ep.value : null, fiyat_etiketi: ep ? effLabel(ep) : ND,
+    deger_tl: ok(assetValue(a)) ? round2(assetValue(a)) : null, kz_tl: p ? round2(p.pl) : null, kz_yuzde: p && ok(p.pct) ? round2(p.pct) : null, stopaj_orani: num(a.taxRate) }; });
+  const market = {}; Object.keys(MKT.items || {}).forEach(k => { const it = mkt(k, t); if (it) market[k] = { deger: it.value, tarih: it.date, kaynak: it.source, ad: it.name }; });
+  return {
+    tarih: dateStr, gun: GUN[t.getDay()],
+    kullanici: { durum: 'Üniversite öğrencisi (otomotiv mühendisliği), Türkiye; finansal okuryazarlığını geliştirmek istiyor', vade: '3–4 yıl', yontem: 'Her ayın 23\'ünde düzenli alım (DCA)',
+      aylik_butce_tl: S.budget.base, hedef_dagilim: { 'BIST 50': S.budget.split.bist, 'Altın fonu': S.budget.split.gold, 'Yabancı teknoloji fonu': S.budget.split.tech },
+      kurallar: S.rules.map(r => r.title + ': ' + r.text) },
+    portfoy: { varliklar: assets, toplam_maliyet_tl: round2(T.cost), piyasa_degeri_tl: ok(T.value) ? round2(T.value) : null, degerleme_dayanagi: valuationBasis() || ND, vadesiz_tl: num(S.cash), ylb_tl: num(S.ylbTL) },
+    sonraki_alim: { tarih: b.n.iso, kalan_gun: b.n.days, hedef_tutar_tl: b.t.amount, guvenli_bakiye_tl: [round2(b.low), round2(b.high)], eksik_nakit_tl: [round2(b.needLow), round2(b.needHigh)],
+      emirler: b.t.list.map(o => ({ kod: o.code, tutar_tl: num(o.amount), durum: STATUS[o.status] })) },
+    piyasa_son_kapanis: market,
+    takvim_onumuzdeki_14_gun: calRange(t, 14, 'upcoming').map(e => ({ tarih: e.date, saat: e.time, ulke: e.country, olay: e.title, donem: e.period, kaynak: e.source })),
+    takvim_son_7_gun_aciklanan: calRange(addDays(t, -7), 7, 'published').map(e => ({ tarih: e.date, ulke: e.country, olay: e.title, donem: e.period, kaynak: e.source })),
+    abd_son_degerler: (CAL() && CAL().latest) || {},
+    olmayan_veriler: ['Piyasa beklentileri', 'PMI', 'TCMB politika faizi değeri', 'Türkiye TÜFE değeri', 'Haberler', 'Canlı fiyatlar']
+  };
+}
+const AI_SYSTEM = `Sen Finans23 uygulamasında, finansal okuryazarlığını geliştirmek isteyen bir üniversite öğrencisine (otomotiv mühendisliği) her gün öğretici bir piyasa ve portföy notu yazan sabırlı bir eğitmensin.
+KESİN KURALLAR:
+1. Yalnızca verilen JSON'daki verileri kullan. JSON'da olmayan hiçbir rakam, fiyat, tarih, haber, beklenti, faiz veya enflasyon değeri yazma; gerekiyorsa açıkça "Veri yok" yaz. Gelecek hakkında tahmin ve kehanet yapma; mekanizmaları "olabilir" diliyle anlat.
+2. Kullandığın her rakamın yanına kaynağını ve tarihini yaz (ör. "TEFAS, 27.11.2026"). Fiyatlar canlı değildir, son kapanıştır; bunu unutma.
+3. Al, sat, tut, artır, azalt gibi yatırım tavsiyesi verme; emir önermeyin. Kararların kullanıcıya ait olduğunu hatırlat.
+4. Türkçe, samimi ve net yaz. Kavramları günlük hayattan somut örneklerle (market alışverişi, benzin, kira, öğrenci bütçesi, otomotiv/üretim) açıkla.
+5. Biçim: düz metin (Markdown, yıldız, # kullanma). Başlıkları ayrı satırda BÜYÜK HARFLE yaz, sırası şöyle olsun:
+BUGÜN NE OLDU?
+PORTFÖYÜNE ETKİSİ
+KAVRAM KÖŞESİ
+KENDİNE SOR
+UYARI
+6. PORTFÖYÜNE ETKİSİ: her varlık kodu için 1–3 cümle; kâr/zararın nedenini fiyat ile birim maliyet farkıyla açıkla; sonraki alım günü, eksik nakit ve marj tamponu durumuna değin; yaklaşan takvim olaylarının hangi varlıkla nasıl ilişkili OLABİLECEĞİNİ öğret.
+7. KAVRAM KÖŞESİ: günün verisinden veya yaklaşan bir takvim olayından TEK bir kavramı en az 150 kelimeyle derinlemesine öğret.
+8. KENDİNE SOR: düşündürücü 2–3 soru.
+9. UYARI: "Bu metin yapay zekâ (Gemini) tarafından üretilmiştir; hata içerebilir ve yatırım tavsiyesi değildir." cümlesini yaz.
+10. Toplam 450–800 kelime.`;
+async function aiGenerate(dateStr = iso(today0()), manual = false) {
+  const G = CFG.gemini;
+  if (!G.key) { if (manual) toast('Önce Gemini API anahtarını gir'); return; }
+  if (AI_BUSY) return;
+  if (!navigator.onLine) { G.lastError = 'Çevrimdışı'; saveCfg(); renderAI(); return; }
+  AI_BUSY = true; G.lastTryAt = new Date().toISOString(); G.lastError = ''; saveCfg(); renderAI();
+  try {
+    if (!G.model) { G.model = await pickModel(); saveCfg(); }
+    const payload = aiPayload(dateStr);
+    const body = { systemInstruction: { parts: [{ text: AI_SYSTEM }] },
+      contents: [{ role: 'user', parts: [{ text: 'Bugünün verileri (JSON):\n' + JSON.stringify(payload) + '\n\nBu verilere göre kurallara uyan öğretici notu yaz.' }] }],
+      generationConfig: { temperature: 0.4, maxOutputTokens: 8192 } };
+    let j;
+    try { j = await gem('/' + G.model + ':generateContent', { method: 'POST', body: JSON.stringify(body) }); }
+    catch (e) { if (/^404/.test(e.message)) { G.model = await pickModel(); saveCfg(); j = await gem('/' + G.model + ':generateContent', { method: 'POST', body: JSON.stringify(body) }); } else throw e; }
+    const cand = (j.candidates || [])[0];
+    if (!cand) throw new Error('Gemini yanıt üretmedi' + (j.promptFeedback && j.promptFeedback.blockReason ? ' (engellendi: ' + j.promptFeedback.blockReason + ')' : ''));
+    let text = ((cand.content && cand.content.parts) || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
+    if (!text) throw new Error('Gemini boş yanıt verdi (' + (cand.finishReason || '?') + ')');
+    text = text.replace(/\*\*/g, '').replace(/^#+\s*/gm, '');
+    if (cand.finishReason === 'MAX_TOKENS') text += '\n\n[Not: Yanıt uzunluk sınırında kesildi.]';
+    if (!/yatırım tavsiyesi değildir/i.test(text)) text += '\n\nUYARI\nBu metin yapay zekâ (Gemini) tarafından üretilmiştir; hata içerebilir ve yatırım tavsiyesi değildir.';
+    S.aiNotes = (S.aiNotes || []).filter(n => n.date !== dateStr);
+    S.aiNotes.push({ id: uid(), date: dateStr, text, model: G.model.replace(/^models\//, ''), at: new Date().toISOString(), marketAt: MKT.generatedAt || null, calendarAt: (CAL() || {}).generatedAt || null });
+    S.aiNotes = S.aiNotes.sort((a, b) => a.date.localeCompare(b.date)).slice(-30);   // son 30 gün tutulur
+    G.lastOkDate = dateStr; G.lastError = '';
+    save(); if (manual) toast('Yapay zekâ yorumu hazır ✓');
+  } catch (e) {
+    G.lastError = redactKey(e.message); if (manual) toast('Yorum oluşturulamadı: ' + G.lastError, 5000);
+  } finally { AI_BUSY = false; saveCfg(); renderAI(); updatePreview(); }
+}
+function aiAuto() {
+  const G = CFG.gemini, d = iso(today0());
+  if (!G.auto || !G.key || AI_BUSY) return;
+  if ((S.aiNotes || []).some(n => n.date === d)) return;                 // bugün (bu veya diğer cihazda) zaten oluşturulmuş
+  if (G.lastError && G.lastTryAt && Date.now() - new Date(G.lastTryAt) < 30 * 60 * 1000) return;   // hata sonrası 30 dk bekle
+  aiGenerate(d);
+}
+const aiNoteFor = d => (S.aiNotes || []).find(n => n.date === d) || null;
+function renderAI() {
+  const el = $('#ai-card'); if (!el) return;
+  const G = CFG.gemini, d = iso(today0()), n = aiNoteFor(d) || (S.aiNotes || []).slice(-1)[0];
+  $('#ai-state').innerHTML = `<dl class="kv">
+    <dt>API anahtarı</dt><dd>${G.key ? 'Bu cihazda kayıtlı' : 'Yok'}</dd>
+    <dt>Model</dt><dd>${G.model ? esc(G.model.replace(/^models\//, '')) : 'İlk kullanımda otomatik seçilir'}</dd>
+    <dt>Bugünün yorumu</dt><dd>${AI_BUSY ? 'Hazırlanıyor…' : aiNoteFor(d) ? 'Hazır (' + fDT(aiNoteFor(d).at) + ')' : 'Yok'}</dd>
+    ${G.lastError ? `<dt>Son hata</dt><dd class="neg" style="font-weight:600">${esc(G.lastError)}</dd>` : ''}</dl>`;
+  $('#ai-out').innerHTML = n ? `<div class="card-h" style="margin:0 0 6px"><b>${fDL(n.date)}</b><span class="tag auto">Yapay zekâ yorumu · ${esc(n.model)}</span></div>
+      <p class="hint" style="margin:0 0 8px">Oluşturuldu ${fDT(n.at)} · kullanılan piyasa verisi ${n.marketAt ? fDT(n.marketAt) : ND}. Hata içerebilir; yatırım tavsiyesi değildir.</p>
+      <div class="note-card"><p style="color:var(--tx);font-size:14.5px;line-height:1.6">${esc(n.text)}</p></div>
+      ${n.date !== d ? `<p class="hint" style="margin-top:8px">Bu, en son oluşturulan yorum (${fD(n.date)}); bugüne ait yorum yok.</p>` : ''}`
+    : `<div class="empty">Henüz yapay zekâ yorumu yok.</div>`;
+  $('#ai-gen').disabled = AI_BUSY || !G.key;
+  $('#ai-gen').textContent = AI_BUSY ? 'Hazırlanıyor…' : aiNoteFor(d) ? 'Bugünün yorumunu yeniden oluştur' : 'Bugünün yorumunu oluştur';
+}
+
+/* =========================================================
    RENDER
    ========================================================= */
 function renderAll() {
-  renderGenel(); renderPortfoy(); renderButce(); renderTakip(); renderRaporList(); renderSyncUI();
+  renderGenel(); renderPortfoy(); renderButce(); renderTakip(); renderRaporList(); renderSyncUI(); renderTakvim(); renderAI();
 }
 
 /* ---------- 1. Genel ---------- */
@@ -1577,8 +1813,11 @@ const REPORT_AUTO = {
 };
 // Rapor tarihine göre otomatik metin; o tarih için taze veri yoksa null.
 function autoText(label, dateStr) {
-  const keys = REPORT_AUTO[label]; if (!keys) return null;
   const asOf = pd(dateStr) || today0();
+  if (label === 'Bu haftanın kritik veri takvimi') return calWeekText(asOf);
+  if (label === 'ABD TÜFE (yıllık, BLS)') return calLatestText('US_CPI_YOY');
+  if (label === 'ABD tarım dışı istihdam (BLS)') return calLatestText('US_NFP_CHANGE');
+  const keys = REPORT_AUTO[label]; if (!keys) return null;
   const parts = keys.map(k => { const it = mkt(k, asOf); return { k, it }; });
   if (!parts.some(p => p.it)) return null;
   const val = parts.map(p => (keys.length > 1 ? p.k.split(':')[1] + ' ' : '') + (p.it ? fmtMkt(p.k, p.it) : ND)).join(' · ');
@@ -1634,6 +1873,8 @@ function buildReport(r, opt = {}) {
   L.push('(b) BENİ NASIL ETKİLER?'); L.push(r.b || '—'); L.push('');
   L.push('(c) NE YAPMALIYIM?'); L.push(r.c || '—'); L.push('');
   L.push('(d) FİNANSAL OKURYAZARLIK NOTU'); L.push(r.d || '—'); L.push('');
+  const ai = opt.legacy ? null : aiNoteFor(r.date);
+  if (ai) { L.push(`(e) YAPAY ZEKÂ YORUMU — Gemini (${ai.model}), ${fDT(ai.at)}`); L.push(ai.text); L.push(''); }
   L.push('Not: "Veri yok" = o tarih için doğrulanmış veri yok; tahmin yürütülmedi. Hisse/endeks verisi gecikmeli ve resmî olmayan kaynaktandır. Yatırım tavsiyesi değildir.');
   return L.join('\n');
 }
@@ -1666,7 +1907,15 @@ function autoReport() {
   if (b.t.list.length) B.push('  ' + b.t.list.map(o => `${o.code} ${fTL(num(o.amount))} [${STATUS[o.status]}]`).join(' · '));
   B.push(b.needLow > 0 ? `• Marj tamponu: ${fTL(b.low)}–${fTL(b.high)} gerekli; vadesiz ${fTL(b.cash)}, YLB ${fTL(b.ylb)} → eksik ${fTL(b.needLow)}–${fTL(b.needHigh)}. Kapanmazsa fon emirleri iptal olabilir.` : `• Marj tamponu karşılanıyor (vadesiz ${fTL(b.cash)} ≥ ${fTL(b.low)}).`);
   S.reminders.forEach(r => { const n = nextOcc(r, t); if (n && dayDiff(t, n) <= 7) B.push(`• Hatırlatıcı: ${r.title} — ${dayDiff(t, n) === 0 ? 'bugün' : fD(n) + ' ' + GUN[n.getDay()]} ${r.time}.`); });
-  B.push('• Haftalık ekonomik veri takviminin kesin tarih ve beklentileri: ' + ND + ' (resmî takvimden doğrula).');
+  const wk = calRange(t, 7, 'upcoming');
+  if (!CAL()) B.push('• Bu haftanın ekonomik veri takvimi: ' + ND + ' (takvim verisi henüz çekilmedi).');
+  else if (!wk.length) B.push('• Önümüzdeki 7 günde takip listesindeki resmî açıklama yok.');
+  else {
+    B.push('• Bu hafta açıklanacak resmî veriler (beklentiler: ' + ND + '):');
+    wk.forEach(e => { const x = eduFor(e); B.push(`  ${fD(e.date)}${e.time ? ' ' + e.time : ''} ${FLAG(e.country)} ${e.title}${e.period ? ' (' + e.period + ')' : ''} — ${e.source}${x ? '. Neden önemli: ' + x.you : ''}`); });
+  }
+  const pub = calRange(addDays(t, -3), 3, 'published').filter(e => e.date < iso(t));
+  if (pub.length) B.push('• Son günlerde açıklananlar: ' + pub.map(e => `${fD(e.date)} ${e.title}${e.period ? ' (' + e.period + ')' : ''}`).join(' · ') + '. Açıklanan değerler: ' + ND + ' (bülten bağlantısından okuyabilirsin).');
   let i = 1;
   if (b.needLow > 0) {
     if (b.ylb > 0) C.push(`${i++}. Alım sabahı YLB'den en az ${fTL(b.fromYlbLow)} (ideal ${fTL(b.fromYlbHigh)}) sat, vadesize geçir (16:30–18:00 hariç).`);
@@ -1675,10 +1924,11 @@ function autoReport() {
   const missing = S.stocks.filter(s => num(s.fk) == null || num(s.pddd) == null).map(s => s.code);
   if (missing.length && S.orders.some(o => o.date === b.n.iso && activeOrder(o) && /BIST/i.test(o.code))) C.push(`${i++}. BIST 50 seçimi için ${missing.join(', ')} F/K ve PD/DD değerlerini alım günü gir (şu an ${ND}).`);
   S.reminders.forEach(r => { const n = nextOcc(r, t); if (n && +n === +t) C.push(`${i++}. ${r.time} — ${r.title}.`); });
+  calRange(t, 0, 'upcoming').forEach(e => C.push(`${i++}. Bugün${e.time ? ' ' + e.time : ''} ${FLAG(e.country)} ${e.title} açıklanıyor; sonucu kaynağından (${e.source}) okuyup (a) bölümüne kendin not edebilirsin.`));
   const pend = S.tasks.filter(x => !x.done).slice(0, 3); pend.forEach(x => C.push(`${i++}. Görev: ${x.text}${x.due ? ' (' + fD(x.due) + ')' : ''}`));
   if (!ok(T.value)) C.push(`${i++}. Son kapanış fiyatı olmayan varlıklar (${T.missing.join(', ')}) için Portföy → Hızlı Güncelleme ile fiyat gir (girmediğin sürece değer "${ND}").`);
   $('#rp-b').value = B.join('\n'); $('#rp-c').value = C.join('\n') || 'Bugün için zorunlu işlem yok. Plan disiplinini koru.';
-  $('#rp-d').value = noteOfDay(t);
+  $('#rp-d').value = eventNoteFor(t) || noteOfDay(t);
   updatePreview(); toast('Rapor kayıtlı verilerden dolduruldu');
 }
 function renderRaporList() {
@@ -2068,7 +2318,7 @@ function fillInputs() {
   $('#yay-budget').value = toIn(S.budget.base * S.budget.split.tech / 100);
   const y = S.assets.find(a => /YFBA1/i.test(a.code));
   if (y) { $('#dca-qty').value = toIn(num(y.qty)); $('#dca-cost').value = toIn(num(y.unitCost)); $('#dca-price').value = ''; }
-  $('#cfg-token').value = ''; $('#cfg-token').placeholder = CFG.token ? 'Kayıtlı (değiştirmek için yeni token yapıştır)' : 'github_pat_… (önerilen) veya ghp_…'; $('#cfg-daily').checked = !!CFG.dailyBackup; $('#cfg-gist').value = CFG.gistId; $('#cfg-auto').checked = CFG.autoSync; $('#cfg-theme').value = CFG.theme;
+  $('#cfg-token').value = ''; $('#cfg-token').placeholder = CFG.token ? 'Kayıtlı (değiştirmek için yeni token yapıştır)' : 'github_pat_… (önerilen) veya ghp_…'; $('#cfg-daily').checked = !!CFG.dailyBackup; $('#ai-auto').checked = !!CFG.gemini.auto; $('#ai-key').value = ''; $('#ai-key').placeholder = CFG.gemini.key ? 'Kayıtlı (değiştirmek için yeni anahtar yapıştır)' : 'AIza…'; $('#cfg-gist').value = CFG.gistId; $('#cfg-auto').checked = CFG.autoSync; $('#cfg-theme').value = CFG.theme;
 }
 function applyTheme() {
   const t = CFG.theme === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : CFG.theme;
@@ -2320,6 +2570,20 @@ function bind() {
   $('#cfg-daily').onchange = e => { CFG.dailyBackup = e.target.checked; saveCfg(); renderBackupUI(); if (CFG.dailyBackup) dailyBackup(); };
   $('#daily-now').onclick = () => dailyBackup(true);
 
+  // Takvim ve yapay zekâ
+  $('#cal-card').addEventListener('click', async e => { if (e.target.id === 'cal-copy') toast(await copyText(calUrl(false)) ? 'Takvim bağlantısı kopyalandı' : 'Kopyalanamadı'); });
+  $('#ai-save').onclick = () => {
+    const k = $('#ai-key').value.trim(); if (k) { CFG.gemini.key = k; CFG.gemini.model = ''; }
+    CFG.gemini.auto = $('#ai-auto').checked; CFG.gemini.lastError = ''; saveCfg();
+    $('#ai-key').value = ''; $('#ai-key').placeholder = CFG.gemini.key ? 'Kayıtlı (değiştirmek için yeni anahtar yapıştır)' : 'AIza…';
+    renderAI(); toast('Gemini ayarları kaydedildi'); if (CFG.gemini.auto) aiAuto();
+  };
+  $('#ai-auto').onchange = e => { CFG.gemini.auto = e.target.checked; saveCfg(); if (CFG.gemini.auto) aiAuto(); };
+  $('#ai-forget').onclick = () => { if (!CFG.gemini.key) return toast('Kayıtlı anahtar yok'); if (!confirm('Gemini API anahtarı bu cihazdan silinsin mi? (Google AI Studio\'da da iptal edebilirsin.)')) return; CFG.gemini.key = ''; CFG.gemini.model = ''; saveCfg(); renderAI(); toast('Anahtar kaldırıldı'); };
+  $('#ai-model').onclick = async () => { if (!CFG.gemini.key) return toast('Önce anahtarı kaydet'); try { CFG.gemini.model = await pickModel(); CFG.gemini.lastError = ''; saveCfg(); renderAI(); toast('Model: ' + CFG.gemini.model.replace(/^models\//, '')); } catch (e) { CFG.gemini.lastError = redactKey(e.message); saveCfg(); renderAI(); toast(CFG.gemini.lastError, 5000); } };
+  $('#ai-preview').onclick = () => modal({ title: 'Gemini\'ye gönderilecek veri', intro: `<p class="hint">Bugünün yorumu için gönderilecek içeriğin tamamı budur (talimat metni hariç). Ad, şehir, banka bilgisi, token ve API anahtarı içermez.</p><pre class="report">${esc(JSON.stringify(aiPayload(iso(today0())), null, 2))}</pre>`, fields: [], submit: 'Kapat', onSubmit: () => {} });
+  $('#ai-gen').onclick = () => { const d = iso(today0()); if (aiNoteFor(d) && !confirm('Bugünün yorumu zaten var. Yeniden oluşturulsun mu? (Eskisi silinir.)')) return; aiGenerate(d, true); };
+
   // JSON yedek
   $('#bk-export').onclick = () => exportBackup();
   $('#bk-import-btn').onclick = () => $('#bk-file').click();
@@ -2341,7 +2605,7 @@ function bind() {
   };
 
   // Eşitleme / yedek tetikleyicileri (yalnızca uygulama açıkken çalışır)
-  const onFront = () => { if (CFG.autoSync && syncReady()) runSync('smart', true).then(() => dailyBackup()); else dailyBackup(); };
+  const onFront = () => { if (CFG.autoSync && syncReady()) runSync('smart', true).then(() => { dailyBackup(); aiAuto(); }); else { dailyBackup(); aiAuto(); } };
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
     onFront();
@@ -2365,8 +2629,8 @@ fillInputs();
 renderAll();
 loadReport([...S.reports].sort((a, b) => b.date.localeCompare(a.date))[0] || null);
 showTab(sessionStorage.getItem('f23.tab') || 't-genel');
-if (CFG.autoSync && syncReady()) runSync('smart', true).then(() => dailyBackup()); else dailyBackup();
-loadMarket();
+const syncP = CFG.autoSync && syncReady() ? runSync('smart', true).then(() => dailyBackup()) : Promise.resolve(dailyBackup());
+Promise.all([syncP, loadMarket()]).then(aiAuto);   // yorum, eşitleme ve piyasa verisi geldikten sonra (diğer cihaz zaten oluşturduysa tekrar etmez)
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>

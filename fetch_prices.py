@@ -118,9 +118,10 @@ def fetch_yahoo(symbol):
 def main():
     try:
         with open(OUT, encoding="utf-8") as f:
-            prev = json.load(f).get("items", {})
+            _old = json.load(f)
+            prev, prev_cal = _old.get("items", {}), _old.get("calendar")
     except (OSError, ValueError):
-        prev = {}
+        prev, prev_cal = {}, None
 
     items, errors = {}, {}
 
@@ -163,12 +164,34 @@ def main():
     else:
         errors["CALC:GRAM_GOLD"] = "Ons ve USD/TRY aynı güne ait değil; hesaplanmadı"
 
+    # Resmî ekonomik takvim (TÜİK, TCMB, BEA, Fed, BLS). Bir kaynak başarısızsa o kaynağın
+    # önceki çekimdeki, tarihi henüz geçmemiş olayları korunur (uydurma olay eklenmez).
+    calendar = None
+    try:
+        import fetch_calendar
+        calendar = fetch_calendar.collect()
+        failed = [k for k, v in calendar["sources"].items() if v != "ok"]
+        if failed and prev_cal:
+            today_s = datetime.now(TR).date().isoformat()
+            keep = [e for e in prev_cal.get("events", []) if e.get("source") in failed and e.get("date", "") >= today_s]
+            calendar["events"] = sorted(calendar["events"] + keep, key=lambda e: (e["date"], e.get("time") or "99"))
+            if "BLS" in failed and prev_cal.get("latest"):
+                calendar["latest"] = prev_cal["latest"]
+        for k in failed:
+            errors["TAKVIM:" + k] = calendar["sources"][k]
+        with open(os.path.join(os.path.dirname(OUT), "takvim.ics"), "w", encoding="utf-8", newline="") as f:
+            f.write(fetch_calendar.ics(calendar))
+    except Exception as e:  # noqa: BLE001
+        errors["TAKVIM"] = f"{type(e).__name__}: {str(e)[:150]}"
+        calendar = prev_cal
+
     out = {
         "app": "Finans23",
         "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "generatedAtTR": datetime.now(TR).strftime("%d.%m.%Y %H:%M"),
         "items": dict(sorted(items.items())),
         "errors": errors,
+        "calendar": calendar,
     }
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)

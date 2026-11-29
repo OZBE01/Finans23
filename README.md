@@ -5,7 +5,8 @@ Tek dosyalık, bağımlılıksız kişisel yatırım takip uygulaması (PWA). Gi
 | Dosya | Görev |
 |---|---|
 | `index.html`, `manifest.json`, `sw.js`, ikonlar | Uygulama (Pages) |
-| `fetch_prices.py`, `.github/workflows/prices.yml`, `prices.json` | Günlük son kapanış verisi (TEFAS, TCMB, Yahoo) |
+| `fetch_prices.py`, `fetch_calendar.py`, `.github/workflows/prices.yml` | Günlük son kapanış verisi (TEFAS, TCMB, Yahoo) ve resmî ekonomik takvim (TÜİK, TCMB, BEA, Fed, BLS) |
+| `prices.json`, `takvim.ics` | İş akışının ürettiği dosyalar (elle yüklenmez; GitHub günceller) |
 | `YEDEK-KURULUM.md` | Günlük yedek, zamanlanmış arşiv ve gizlilik rehberi |
 | `yedek-arsivi/` | **Özel** yedek deposuna kopyalanacak şablonlar (bu depoda çalışmaz) |
 
@@ -16,6 +17,7 @@ Tek dosyalık, bağımlılıksız kişisel yatırım takip uygulaması (PWA). Gi
   - Çakışmada sessizce üzerine yazılmaz.
 - **Token:** Yalnızca cihazın tarayıcısında saklanır. Gist'e, yedeğe, rapora veya loglara yazılmaz.
 - **Secret Gist özel değildir:** Bağlantıyı bilen herkes görebilir.
+- **Yapay zekâ yorumu (isteğe bağlı):** Gemini API anahtarı yalnızca cihazda saklanır; yorum telefonda/tarayıcıda oluşur, isimsiz portföy rakamları gönderilir, herkese açık repoya yazılmaz.
 - **Fiyatlar:** Canlı değildir; "son kapanış" olarak kaynağı ve tarihiyle gösterilir. Doğrulanamayan her değer "Veri yok" olarak görünür.
 
 Yatırım tavsiyesi değildir.
