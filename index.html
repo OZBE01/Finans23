@@ -986,7 +986,7 @@ function renderPortfoy() {
       <div class="kpi"><div class="l">Nakit (Vadesiz TL)</div><div class="v">${fTL(num(S.cash))}</div><div class="s">${S.cashDate ? fD(S.cashDate) : ''} · Kullanıcı Girişi</div></div>
     </div>
     <div class="out" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-      <div style="flex:1;min-width:200px;font-size:13px">📡 <b>Otomatik piyasa verisi</b><br><span class="muted">Son çekim: ${MKT.generatedAt ? (esc(MKT.generatedAtTR) || fDT(MKT.generatedAt)) : ND}${MKT_ST.error && !MKT.generatedAt ? ' · ' + esc(MKT_ST.error) : ''} · Her iş günü 19:00 ve 09:30'da GitHub tarafından güncellenir. Fiyatlar canlı değil, günlük kapanıştır; 2 iş gününden eski veri "${ND}" sayılır.</span></div>
+      <div style="flex:1;min-width:200px;font-size:13px">📡 <b>Otomatik piyasa verisi</b><br><span class="muted">Son çekim: ${MKT.generatedAt ? (esc(MKT.generatedAtTR) || fDT(MKT.generatedAt)) : ND}${MKT_ST.error && !MKT.generatedAt ? ' · ' + esc(MKT_ST.error) : ''} · Her iş günü 19:00 ve 09:30'da GitHub tarafından güncellenir. Fiyatlar canlı değil, günlük kapanıştır; 2 iş gününden eski veri "${ND}" sayılır.</span>${(() => { const e = Object.keys(MKT.errors || {}).filter(k => !k.startsWith('CALC')); return e.length ? `<span class="sub" style="color:var(--warn)">⚠️ Son çekimde alınamadı: ${esc(e.map(k => k.split(':')[1]).join(', '))} — önceki tarihli değer gösteriliyor (tarihine bak).</span>` : ''; })()}</div>
       <button class="btn sm" id="mkt-refresh">${MKT_ST.loading ? 'Yükleniyor…' : '↻ Yenile'}</button>
     </div>`;
 

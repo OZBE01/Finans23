@@ -16,6 +16,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
@@ -45,6 +46,19 @@ def http(url, data=None, headers=None, timeout=30):
     req = urllib.request.Request(url, data=data, headers=h)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
+
+
+def with_retry(fn, *args, tries=4, waits=(3, 8, 15)):
+    """TEFAS ara sıra bağlantıyı yanıtsız kapatıyor; birkaç kez bekleyip yeniden dener."""
+    last = None
+    for i in range(tries):
+        try:
+            return fn(*args)
+        except Exception as e:  # noqa: BLE001
+            last = e
+            if i < tries - 1:
+                time.sleep(waits[min(i, len(waits) - 1)])
+    raise last
 
 
 def fetch_tefas(code):
@@ -115,15 +129,17 @@ def main():
         if key in prev:
             items[key] = prev[key]
 
-    for code in TEFAS_FUNDS:
+    for n, code in enumerate(TEFAS_FUNDS):
         key = f"TEFAS:{code}"
+        if n:
+            time.sleep(2)  # istekleri art arda yığmamak için
         try:
-            items[key] = fetch_tefas(code)
+            items[key] = with_retry(fetch_tefas, code)
         except Exception as e:  # noqa: BLE001
             keep_prev(key, e)
 
     try:
-        items.update(fetch_tcmb())
+        items.update(with_retry(fetch_tcmb, tries=2))
     except Exception as e:  # noqa: BLE001
         for k in ("TCMB:USD", "TCMB:EUR"):
             keep_prev(k, e)
