@@ -1,0 +1,232 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Finans23//Ekonomik Takvim//TR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Finans23 Ekonomik Takvim
+X-WR-TIMEZONE:Europe/Istanbul
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:dis-ticaret-2026-11-30-tr@finans23
+DTSTAMP:20261129T184934Z
+SUMMARY:🇹🇷 Dış ticaret
+DESCRIPTION:Kaynak: TÜİK (resmî takvim). Dönem: Ekim 2026. Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
+DTSTART:20261130T070000Z
+DTEND:20261130T071500Z
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:Dış ticaret
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:issizlik-2026-11-30-tr@finans23
+DTSTAMP:20261129T184934Z
+SUMMARY:🇹🇷 İşgücü / işsizlik
+DESCRIPTION:Kaynak: TÜİK (resmî takvim). Dönem: Ekim 2026. Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
+DTSTART:20261130T070000Z
+DTEND:20261130T071500Z
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:İşgücü / işsizlik
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gsyih-2026-12-01-tr@finans23
+DTSTAMP:20261129T184934Z
+SUMMARY:🇹🇷 GSYİH (büyüme)
+DESCRIPTION:Kaynak: TÜİK (resmî takvim). Dönem: III. Çeyrek: Temmuz-Eylül 2026. Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
+DTSTART:20261201T070000Z
+DTEND:20261201T071500Z
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:GSYİH (büyüme)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:tufe-2026-12-03-tr@finans23
+DTSTAMP:20261129T184934Z
+SUMMARY:🇹🇷 TÜFE (enflasyon)
+DESCRIPTION:Kaynak: TÜİK (resmî takvim). Dönem: Kasım 2026. Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
+DTSTART:20261203T070000Z
+DTEND:20261203T071500Z
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:TÜFE (enflasyon)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ufe-2026-12-03-tr@finans23
+DTSTAMP:20261129T184934Z
+SUMMARY:🇹🇷 Yurt içi ÜFE
+DESCRIPTION:Kaynak: TÜİK (resmî takvim). Dönem: Kasım 2026. Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
+DTSTART:20261203T070000Z
+DTEND:20261203T071500Z
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:Yurt içi ÜFE
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:fomc-2026-12-09-us@finans23
+DTSTAMP:20261129T184934Z
+SUMMARY:🇺🇸 Fed faiz kararı (FOMC) + ekonomik projeksiyonlar
+DESCRIPTION:Kaynak: Fed (resmî takvim). Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
+DTSTART:20261209T190000Z
+DTEND:20261209T191500Z
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:Fed faiz kararı (FOMC) + ekonomik projeksiyonlar
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ppk-2026-12-10-tr@finans23
+DTSTAMP:20261129T184934Z
+SUMMARY:🇹🇷 TCMB faiz kararı (PPK)
+DESCRIPTION:Kaynak: TCMB (resmî takvim). Saat bilgisi kaynakta yok. Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
+DTSTART;VALUE=DATE:20261210
+DTEND;VALUE=DATE:20261211
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:TCMB faiz kararı (PPK)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:odemeler-2026-12-11-tr@finans23
+DTSTAMP:20261129T184934Z
+SUMMARY:🇹🇷 Ödemeler dengesi (cari denge)
+DESCRIPTION:Kaynak: TCMB (resmî takvim). Dönem: Ekim 2026. Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
+URL:https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Odemeler+Dengesi+ve+Ilgili+Istatistikler/Odemeler+Dengesi+Istatistikleri/
+DTSTART:20261211T070000Z
+DTEND:20261211T071500Z
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:Ödemeler dengesi (cari denge)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:abd-gsyih-2026-12-23-us@finans23
+DTSTAMP:20261129T184934Z
+SUMMARY:🇺🇸 ABD GSYİH (üçüncü tahmin)
+DESCRIPTION:Kaynak: BEA (resmî takvim). Dönem: 3. çeyrek 2026. Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
+DTSTART:20261223T133000Z
+DTEND:20261223T134500Z
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:ABD GSYİH (üçüncü tahmin)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:abd-pce-2026-12-23-us@finans23
+DTSTAMP:20261129T184934Z
+SUMMARY:🇺🇸 ABD kişisel gelir/harcama ve PCE enflasyonu
+DESCRIPTION:Kaynak: BEA (resmî takvim). Dönem: Kasım 2026. Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
+DTSTART:20261223T133000Z
+DTEND:20261223T134500Z
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:ABD kişisel gelir/harcama ve PCE enflasyonu
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:issizlik-2026-12-30-tr@finans23
+DTSTAMP:20261129T184934Z
+SUMMARY:🇹🇷 İşgücü / işsizlik
+DESCRIPTION:Kaynak: TÜİK (resmî takvim). Dönem: Kasım 2026. Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
+DTSTART:20261230T070000Z
+DTEND:20261230T071500Z
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:İşgücü / işsizlik
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dis-ticaret-2026-12-31-tr@finans23
+DTSTAMP:20261129T184934Z
+SUMMARY:🇹🇷 Dış ticaret
+DESCRIPTION:Kaynak: TÜİK (resmî takvim). Dönem: Kasım 2026. Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
+DTSTART:20261231T070000Z
+DTEND:20261231T071500Z
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:Dış ticaret
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ppk-2027-01-21-tr@finans23
+DTSTAMP:20261129T184934Z
+SUMMARY:🇹🇷 TCMB faiz kararı (PPK)
+DESCRIPTION:Kaynak: TCMB (resmî takvim). Saat bilgisi kaynakta yok. Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
+DTSTART;VALUE=DATE:20270121
+DTEND;VALUE=DATE:20270122
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:TCMB faiz kararı (PPK)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:fomc-2027-01-27-us@finans23
+DTSTAMP:20261129T184934Z
+SUMMARY:🇺🇸 Fed faiz kararı (FOMC)
+DESCRIPTION:Kaynak: Fed (resmî takvim). Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
+DTSTART:20270127T190000Z
+DTEND:20270127T191500Z
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:Fed faiz kararı (FOMC)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:abd-gsyih-2027-01-28-us@finans23
+DTSTAMP:20261129T184934Z
+SUMMARY:🇺🇸 ABD GSYİH (öncü tahmin)
+DESCRIPTION:Kaynak: BEA (resmî takvim). Dönem: 4. çeyrek 2026. Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
+DTSTART:20270128T133000Z
+DTEND:20270128T134500Z
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:ABD GSYİH (öncü tahmin)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:abd-pce-2027-01-28-us@finans23
+DTSTAMP:20261129T184934Z
+SUMMARY:🇺🇸 ABD kişisel gelir/harcama ve PCE enflasyonu
+DESCRIPTION:Kaynak: BEA (resmî takvim). Dönem: Aralık 2026. Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
+DTSTART:20270128T133000Z
+DTEND:20270128T134500Z
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:ABD kişisel gelir/harcama ve PCE enflasyonu
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:enf-rapor-2027-02-11-tr@finans23
+DTSTAMP:20261129T184934Z
+SUMMARY:🇹🇷 TCMB Enflasyon Raporu
+DESCRIPTION:Kaynak: TCMB (resmî takvim). Saat bilgisi kaynakta yok. Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
+DTSTART;VALUE=DATE:20270211
+DTEND;VALUE=DATE:20270212
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT9H
+DESCRIPTION:TCMB Enflasyon Raporu
+END:VALARM
+END:VEVENT
+END:VCALENDAR
