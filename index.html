@@ -62,6 +62,11 @@ small,.muted{color:var(--tx2)}
 /* Layout */
 main{max-width:1180px;margin:0 auto;padding:14px calc(var(--sar) + 14px) 0 calc(var(--sal) + 14px)}
 .tab{display:none}.tab.active{display:block;animation:fade .18s ease}
+.subnav{position:sticky;top:var(--hdr-h,64px);z-index:15;display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:8px 2px 10px;margin:-4px -2px 10px;background:var(--bg)}
+.subnav::-webkit-scrollbar{display:none}
+.subnav button{flex:none;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--tx2);font:inherit;font-size:13.5px;font-weight:650;white-space:nowrap;cursor:pointer}
+.subnav button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+[data-sub][hidden]{display:none!important}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
 .tab-title{display:flex;align-items:baseline;justify-content:space-between;margin:4px 2px 12px}
 .tab-title h2{font-size:22px;margin:0;font-weight:800;letter-spacing:-.3px}
@@ -206,7 +211,7 @@ nav.bottom button.active{color:var(--ac)}
 <!-- ============ 1. GENEL & EMİRLER ============ -->
 <section class="tab active" id="t-genel">
   <div class="tab-title"><h2>Genel &amp; Emirler</h2><small id="today-lbl"></small></div>
-  <div class="grid g2">
+  <div class="grid g2" data-sub="ozet" data-sub-label="Özet">
     <div class="card hero" id="countdown"></div>
     <div class="card">
       <h2>Ayın 23'ü Marj Tamponu</h2>
@@ -219,9 +224,9 @@ nav.bottom button.active{color:var(--ac)}
     </div>
   </div>
 
-  <div class="card" id="checklist"></div>
+  <div class="card" id="checklist" data-sub="kontrol" data-sub-label="Kontrol listesi"></div>
 
-  <div class="card">
+  <div class="card" data-sub="emirler" data-sub-label="Emirler">
     <div class="card-h">
       <h2>Emirler &amp; Düzenli Plan</h2>
       <div class="row"><button class="btn sm" id="btn-plan">+ Aylık Plan</button><button class="btn sm pri" id="btn-add-order">+ Emir Ekle</button></div>
@@ -230,7 +235,7 @@ nav.bottom button.active{color:var(--ac)}
     <div id="orders" class="list"></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-sub="hisse" data-sub-label="Hisse kıyaslama">
     <div class="card-h"><h2>BIST 50 Aday Kıyaslama</h2><div class="chips"><span class="tag auto">Fiyat: son kapanış (gecikmeli)</span><span class="tag warn">F/K · PD/DD: elle</span></div></div>
     <p class="hint">Fiyat boşsa son kapanış fiyatı kullanılır (kaynağı ve tarihi yazılır). F/K ve PD/DD için ücretsiz güvenilir kaynak yok: değeri, verinin tarihini ve kaynağını birlikte gir. Tarih veya kaynak eksikse oran "Veri yok" sayılır ve kıyasa girmez. Bu bölüm al/sat sinyali üretmez.</p>
     <div id="stocks"></div>
@@ -241,9 +246,9 @@ nav.bottom button.active{color:var(--ac)}
 <!-- ============ 2. PORTFÖY & SİMÜLATÖR ============ -->
 <section class="tab" id="t-portfoy">
   <div class="tab-title"><h2>Portföy &amp; Simülatör</h2></div>
-  <div class="card" id="pf-sum"></div>
+  <div class="card" id="pf-sum" data-sub="ozet" data-sub-label="Özet"></div>
 
-  <div class="card">
+  <div class="card" data-sub="varlik" data-sub-label="Varlıklar">
     <div class="card-h"><h2>⚡ 10 Saniyelik Hızlı Güncelleme</h2></div>
     <p class="hint">Varlığı seç, uygulamadan okuduğun güncel birim fiyatı (ya da bakiyeyi) yaz, kaydet. Girilen değer "Kullanıcı girişi" olarak giriş tarihiyle işaretlenir; daha yeni tarihli son kapanış verisi gelirse hesapta o kullanılır.</p>
     <div class="f3">
@@ -254,21 +259,21 @@ nav.bottom button.active{color:var(--ac)}
     <div class="row" style="margin-top:10px"><button class="btn pri" id="qu-save">Kaydet</button><button class="btn ghost" id="qu-clear">Fiyatı "Veri yok" yap</button></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-sub="varlik" data-sub-label="Varlıklar">
     <div class="card-h"><h2>Kayıtlı Varlıklar</h2><button class="btn sm" id="btn-add-asset">+ Varlık</button></div>
     <div id="pf-list" class="list"></div>
   </div>
 
-  <div class="card" id="alloc-card"></div>
+  <div class="card" id="alloc-card" data-sub="dagilim" data-sub-label="Dağılım"></div>
 
-  <div class="card">
+  <div class="card" data-sub="islem" data-sub-label="İşlem geçmişi">
     <div class="card-h"><h2>İşlem Geçmişi</h2>
       <div class="row"><button class="btn sm" id="tx-buy">+ Alış</button><button class="btn sm" id="tx-sell">+ Satış</button><button class="btn sm" id="tx-cash">+ Nakit</button><button class="btn sm" id="tx-adj">Düzeltme</button></div></div>
     <p class="hint">Alım/satım, nakit hareketi ve düzeltmeler tarihleriyle burada tutulur. Portföy adedi yalnızca kaydettiğin gerçekleşmelerle değişir. "Başlangıç kaydı", öncesine ait geçmişi bilinmeyen mevcut pozisyondur; uydurma hareket eklenmez. Bir kaydı silmek pozisyonu geri almaz — gerekiyorsa Düzeltme kullan.</p>
     <div id="tx-list" class="list"></div>
   </div>
 
-  <div class="grid g2">
+  <div class="grid g2" data-sub="arac" data-sub-label="Hesap araçları">
     <div class="card">
       <h2>Stopaj Sonrası Net Kâr</h2>
       <p class="hint">BIST hisselerinde stopaj %0; yatırım fonlarında satışta yalnızca <b>kâr</b> üzerinden %17,5.</p>
@@ -299,7 +304,7 @@ nav.bottom button.active{color:var(--ac)}
 <!-- ============ 3. GELİR & BÜTÇE ============ -->
 <section class="tab" id="t-butce">
   <div class="tab-title"><h2>Gelir &amp; Bütçe</h2></div>
-  <div class="card">
+  <div class="card" data-sub="hesap" data-sub-label="Aylık pay">
     <h2>Aylık Yatırım Payı Hesaplayıcı</h2>
     <p class="hint">Bu ay cebine giren toplam geliri yaz; kenara atılacak tutar, dağılım ve 23'ü sabahı gereken güvenli bakiye otomatik hesaplanır.</p>
     <div class="f2 fgap">
@@ -317,8 +322,7 @@ nav.bottom button.active{color:var(--ac)}
       <button class="btn" id="bg-log">Gelir geçmişine ekle</button>
     </div>
   </div>
-  <div class="grid g2">
-    <div class="card">
+  <div class="card" data-sub="yay" data-sub-label="AFT → YAY">
       <h2>AFT → YAY Geçiş Uygunluğu</h2>
       <p class="hint">AFT payları stopaj ödememek için satılmaz. Aylık teknoloji bütçesi tek seferde 1 tam pay YAY almaya yettiğinde yeni alımlar YAY'a yönlendirilir.</p>
       <div class="f2">
@@ -326,24 +330,23 @@ nav.bottom button.active{color:var(--ac)}
         <label>Aylık teknoloji bütçesi (TL)<input id="yay-budget" inputmode="decimal"></label>
       </div>
       <div id="yay-out"></div>
-    </div>
-    <div class="card">
+  </div>
+  <div class="card" data-sub="gecmis" data-sub-label="Gelir geçmişi">
       <h2>Gelir Geçmişi</h2>
       <div id="bg-hist" class="list"></div>
-    </div>
   </div>
 </section>
 
 <!-- ============ 4. KURALLAR & TAKİP ============ -->
 <section class="tab" id="t-takip">
   <div class="tab-title"><h2>Kurallar &amp; Takip</h2></div>
-  <div class="card" id="today-rem"></div>
-  <div class="card">
+  <div class="card" id="today-rem" data-sub="bugun" data-sub-label="Bugün"></div>
+  <div class="card" data-sub="hatirlatici" data-sub-label="Hatırlatıcılar">
     <div class="card-h"><h2>Aktif Hatırlatıcılar</h2><button class="btn sm pri" id="btn-add-rem">+ Hatırlatıcı</button></div>
     <p class="hint">iPhone'da gerçek bildirim almak için her hatırlatıcıdaki <b>Takvime Ekle</b> ile .ics dosyasını iOS Takvim'e ekle (web uygulamaları arka planda zamanlı bildirim gönderemez).</p>
     <div id="rem-list" class="list"></div>
   </div>
-  <div class="card">
+  <div class="card" data-sub="gorev" data-sub-label="Görevler">
     <div class="card-h"><h2>Görevler &amp; Notlar</h2></div>
     <div class="row" style="align-items:flex-end">
       <label style="flex:2;min-width:180px">Yeni görev / not<input id="task-in" placeholder="Örn. AFT KAP raporunda ilk 5 hisseyi not al"></label>
@@ -352,7 +355,7 @@ nav.bottom button.active{color:var(--ac)}
     </div>
     <div id="task-list" class="list" style="margin-top:12px"></div>
   </div>
-  <div class="card">
+  <div class="card" data-sub="strateji" data-sub-label="Strateji">
     <div class="card-h"><h2>Strateji Kartları</h2><button class="btn sm" id="btn-add-rule">+ Kural</button></div>
     <div id="rules" class="grid g2" style="margin:0"></div>
   </div>
@@ -361,7 +364,7 @@ nav.bottom button.active{color:var(--ac)}
 <!-- ============ 5. GÜNLÜK RAPOR & AYARLAR ============ -->
 <section class="tab" id="t-rapor">
   <div class="tab-title"><h2>Günlük Rapor &amp; Ayarlar</h2></div>
-  <div class="card">
+  <div class="card" data-sub="rapor" data-sub-label="Günlük rapor">
     <div class="card-h"><h2>Günlük Araştırma &amp; Okuryazarlık Raporu</h2>
       <div class="row"><button class="btn sm" id="rp-new">Yeni</button><button class="btn sm" id="rp-auto">Kayıtlı veriden doldur</button></div></div>
     <label style="max-width:220px">Rapor tarihi<input type="date" id="rp-date"></label>
@@ -379,12 +382,12 @@ nav.bottom button.active{color:var(--ac)}
     </div>
     <pre class="report" id="rp-pre"></pre>
   </div>
-  <div class="card">
+  <div class="card" data-sub="kayitli" data-sub-label="Kayıtlı raporlar">
     <h2>Kayıtlı Raporlar</h2>
     <div id="rp-list" class="list"></div>
   </div>
 
-  <div class="card" id="sync-card">
+  <div class="card" id="sync-card" data-sub="esitleme" data-sub-label="Eşitleme">
     <div class="card-h"><h2>☁️ GitHub Gist Eşitlemesi</h2><span id="sync-badge"></span></div>
     <div id="sync-state" role="status" aria-live="polite"></div>
     <div class="fgap" style="margin-top:12px">
@@ -413,14 +416,14 @@ nav.bottom button.active{color:var(--ac)}
     </details>
   </div>
 
-  <div class="card" id="enc-card">
+  <div class="card" id="enc-card" data-sub="esitleme" data-sub-label="Eşitleme">
     <div class="card-h"><h2>🔒 Bulut Verisini Şifreleme (isteğe bağlı)</h2><span id="enc-badge"></span></div>
     <p class="hint">Açıksa veri Gist'e gönderilmeden önce bu cihazda AES-GCM 256 ile şifrelenir (anahtar, parolandan PBKDF2-SHA256 · 310.000 tur ile türetilir). Parola <b>hiçbir yere kaydedilmez</b>: uygulama her açıldığında bir kez girmen gerekir. Parolayı unutursan buluttaki şifreli veri <b>kurtarılamaz</b> (cihazlardaki yerel veri etkilenmez). Diğer cihaz şifreli veriyi görünce aynı parolayı ister. Şifrelemeyi kapatmak istersen <b>tüm cihazlarda</b> kapat; şifrelemesi açık bir cihaz bir sonraki gönderimde veriyi yeniden şifreler. Şifrelemeyi açmadan önce tüm cihazlarda uygulamanın bu sürümünün açık olduğundan emin ol.</p>
     <label class="check"><input type="checkbox" id="cfg-encrypt"> Buluta göndermeden önce şifrele</label>
     <div class="row" style="margin-top:8px"><button class="btn" id="enc-pass">Parolayı gir</button><button class="btn ghost" id="enc-lock">Parolayı bellekten sil</button></div>
   </div>
 
-  <div class="card" id="daily-card">
+  <div class="card" id="daily-card" data-sub="yedek" data-sub-label="Yedek &amp; Ayarlar">
     <div class="card-h"><h2>🗓️ Günlük Otomatik Yedek (uygulama açıkken)</h2><span id="daily-badge"></span></div>
     <p class="hint">Açıksa uygulama açıldığında ve tekrar öne geldiğinde bugünün yedeği alınmış mı diye bakar; alınmamışsa Gist'teki <code>finans23-gunluk-yedek.json</code> dosyasına zaman damgalı bir yedek yazar (şifreleme açıksa şifreli). Aynı gün ikinci kez yazmaz. Önceki günler Gist'in "Revisions" geçmişinde kalır. <b>Uygulama kapalıyken çalışmaz.</b> Kapalıyken de yedek istiyorsan depodaki <code>YEDEK-KURULUM.md</code> rehberindeki GitHub Actions arşivini kur (o da her gün garanti çalışmaz; gecikebilir veya atlanabilir).</p>
     <label class="check"><input type="checkbox" id="cfg-daily"> Uygulama açıkken günde bir yedek al</label>
@@ -428,7 +431,7 @@ nav.bottom button.active{color:var(--ac)}
     <div class="row" style="margin-top:10px"><button class="btn" id="daily-now">Şimdi yedekle / Tekrar dene</button></div>
   </div>
 
-  <div class="grid g2">
+  <div class="grid g2" data-sub="yedek" data-sub-label="Yedek &amp; Ayarlar">
     <div class="card">
       <h2>💾 Yedekleme (JSON)</h2>
       <p class="hint">Veriler her değişiklikte bu cihazın <b>LocalStorage</b>'ına kaydedilir ve internetsiz çalışır. LocalStorage yalnızca bu cihaz ve bu tarayıcıya aittir; Safari verileri temizlenirse veya uygulama ana ekrandan silinirse kaybolabilir. Düzenli JSON yedeği al.</p>
@@ -2079,11 +2082,50 @@ function showTab(id) {
 }
 const findBy = (arr, id) => arr.find(x => x.id === id);
 
+/* ---------- Alt sekmeler (her ana sekmede bölüm düğmeleri) ----------
+   Seçim yalnızca bu cihazda hatırlanır; veriye veya eşitlemeye dahil değildir. */
+const LS_SUB = 'f23.sub';
+function initSubnav() {
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem(LS_SUB) || '{}'); } catch {}
+  $$('.tab').forEach(tab => {
+    const els = $$(':scope > [data-sub]', tab); if (!els.length) return;
+    const keys = [];
+    els.forEach(e => { if (!keys.some(k => k.k === e.dataset.sub)) keys.push({ k: e.dataset.sub, l: e.dataset.subLabel }); });
+    const nav = document.createElement('div');
+    nav.className = 'subnav'; nav.setAttribute('role', 'tablist');
+    nav.setAttribute('aria-label', ($('.tab-title h2', tab)?.textContent || '') + ' bölümleri');
+    nav.innerHTML = keys.map(x => `<button type="button" role="tab" data-subkey="${x.k}">${esc(x.l)}</button>`).join('');
+    els[0].before(nav);
+    nav.addEventListener('click', e => { const b = e.target.closest('[data-subkey]'); if (b) showSub(tab.id, b.dataset.subkey, true); });
+    showSub(tab.id, keys.some(x => x.k === saved[tab.id]) ? saved[tab.id] : keys[0].k);
+  });
+}
+function showSub(tabId, key, user) {
+  const tab = document.getElementById(tabId); if (!tab) return;
+  $$(':scope > [data-sub]', tab).forEach(e => { e.hidden = e.dataset.sub !== key; });
+  $$('.subnav [data-subkey]', tab).forEach(b => {
+    const on = b.dataset.subkey === key;
+    b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+    if (on && user) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
+  try { const s = JSON.parse(localStorage.getItem(LS_SUB) || '{}'); s[tabId] = key; localStorage.setItem(LS_SUB, JSON.stringify(s)); } catch {}
+  if (user) window.scrollTo({ top: 0 });
+}
+// Başka bir bölümdeki öğeye gider: doğru sekmeyi ve bölümü açar, sonra öğeyi gösterir.
+function reveal(el) {
+  if (!el) return;
+  const tab = el.closest('.tab'), grp = el.closest('[data-sub]');
+  if (tab && !tab.classList.contains('active')) showTab(tab.id);
+  if (tab && grp) showSub(tab.id, grp.dataset.sub);
+  setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+}
+const setHdrH = () => document.documentElement.style.setProperty('--hdr-h', ($('.top')?.offsetHeight || 64) + 'px');
+
 function bind() {
   $('#nav').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); });
   $('#theme-btn').onclick = () => { CFG.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; saveCfg(); applyTheme(); $('#cfg-theme').value = CFG.theme; };
   $('#cfg-theme').onchange = e => { CFG.theme = e.target.value; saveCfg(); applyTheme(); };
-  $('#sync-pill').onclick = () => syncReady() ? runSync('smart') : (showTab('t-rapor'), $('#sync-card').scrollIntoView({ behavior: 'smooth' }));
+  $('#sync-pill').onclick = () => syncReady() && !CFG.conflict && !needPass() ? runSync('smart') : reveal($('#sync-card'));
 
   // Genel
   $('#in-cash').addEventListener('change', e => { setCashBalance(num(e.target.value) ?? 0, 'Marj tamponu kartından'); save(); });
@@ -2138,7 +2180,7 @@ function bind() {
   $('#pf-list').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.aedit) assetModal(findBy(S.assets, b.dataset.aedit));
-    if (b.dataset.aprice) { $('#qu-asset').value = b.dataset.aprice; updateQuLabel(); $('#qu-val').scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => $('#qu-val').focus(), 300); }
+    if (b.dataset.aprice) { $('#qu-asset').value = b.dataset.aprice; updateQuLabel(); reveal($('#qu-val')); setTimeout(() => $('#qu-val').focus(), 300); }
     if (b.dataset.adel && confirm('Varlık silinsin mi?')) { S.assets = S.assets.filter(a => a.id !== b.dataset.adel); save(); }
   });
   $('#st-asset').onchange = e => {
@@ -2222,7 +2264,7 @@ function bind() {
   };
   $('#rp-list').addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.rpopen) { loadReport(findBy(S.reports, b.dataset.rpopen)); $('#rp-date').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    if (b.dataset.rpopen) { loadReport(findBy(S.reports, b.dataset.rpopen)); reveal($('#rp-date')); }
     if (b.dataset.rpcopy) toast(await copyText(reportText(findBy(S.reports, b.dataset.rpcopy))) ? 'Kopyalandı 📋' : 'Kopyalanamadı');
     if (b.dataset.rpview) { const r = findBy(S.reports, b.dataset.rpview); modal({ title: 'Rapor — ' + fD(r.date), intro: `<pre class="report">${esc(reportText(r))}</pre>`, fields: [], submit: 'Kapat', onSubmit: () => {} }); }
     if (b.dataset.rpdel && confirm('Rapor silinsin mi?')) { S.reports = S.reports.filter(r => r.id !== b.dataset.rpdel); if (currentReportId === b.dataset.rpdel) currentReportId = null; save(); }
@@ -2316,6 +2358,8 @@ function bind() {
 
 /* ---------- Başlat ---------- */
 applyTheme();
+setHdrH(); addEventListener('resize', setHdrH);
+initSubnav();
 bind();
 fillInputs();
 renderAll();
