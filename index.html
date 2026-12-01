@@ -1068,13 +1068,36 @@ async function gem(path, opts = {}) {
   return j;
 }
 // Ücretsiz katmana uygun, metin üreten "flash" modelini seçer (kararlı sürüm ve yüksek numara öncelikli).
-async function pickModel() {
+// Yedek adaylar: önce tam "flash", sonra "flash-lite" (ana model meşgul/kotası dolu olursa).
+async function modelCandidates() {
   const j = await gem('/models?pageSize=200');
-  const ms = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /flash/i.test(m.name) && !/(image|tts|audio|live|embed|vision|lite)/i.test(m.name));
+  const ms = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /flash/i.test(m.name) && !/(image|tts|audio|live|embed|vision)/i.test(m.name));
   const ver = n => { const m = n.match(/gemini-(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; };
-  ms.sort((a, b) => (/(preview|exp)/i.test(a.name) - /(preview|exp)/i.test(b.name)) || ver(b.name) - ver(a.name));
+  const lite = n => /lite/i.test(n) ? 1 : 0, pre = n => /(preview|exp)/i.test(n) ? 1 : 0;
+  ms.sort((a, b) => lite(a.name) - lite(b.name) || pre(a.name) - pre(b.name) || ver(b.name) - ver(a.name));
+  return ms.map(m => m.name);   // "models/…"
+}
+async function pickModel() {
+  const ms = (await modelCandidates()).filter(n => !/lite/i.test(n));
   if (!ms.length) throw new Error('Uygun bir Gemini "flash" modeli bulunamadı');
-  return ms[0].name; // "models/…"
+  return ms[0];
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+// Tek modelle üretim; 500/503/504 (model meşgul) hatalarında kısa beklemeyle 3 kez dener.
+async function gemGenerate(model, body) {
+  for (let i = 0; ; i++) {
+    try { return await gem('/' + model + ':generateContent', { method: 'POST', body }); }
+    catch (e) { if (i >= 2 || !/^(500|503|504)\b/.test(e.message)) throw e; await wait(5000 * (i + 1)); }
+  }
+}
+function noteText(j) {
+  const cand = (j.candidates || [])[0];
+  if (!cand) throw new Error('Gemini yanıt üretmedi' + (j.promptFeedback && j.promptFeedback.blockReason ? ' (engellendi: ' + j.promptFeedback.blockReason + ')' : ''));
+  let text = ((cand.content && cand.content.parts) || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
+  if (!text) throw new Error('EMPTY · Gemini boş yanıt verdi (' + (cand.finishReason || '?') + ')');
+  text = text.replace(/\*\*/g, '').replace(/^#+\s*/gm, '');
+  if (cand.finishReason === 'MAX_TOKENS') text += '\n\n[Not: Yanıt uzunluk sınırında kesildi.]';
+  return text;
 }
 function aiPayload(dateStr) {
   const t = pd(dateStr) || today0(), b = bufferCalc(), T = portfolioTotals();
@@ -1127,23 +1150,31 @@ async function aiGenerate(dateStr = iso(today0()), manual = false) {
     const body = { systemInstruction: { parts: [{ text: AI_SYSTEM }] },
       contents: [{ role: 'user', parts: [{ text: 'Bugünün verileri (JSON):\n' + JSON.stringify(payload) + '\n\nBu verilere göre kurallara uyan öğretici notu yaz.' }] }],
       generationConfig: { temperature: 0.4, maxOutputTokens: 8192 } };
-    let j;
-    try { j = await gem('/' + G.model + ':generateContent', { method: 'POST', body: JSON.stringify(body) }); }
-    catch (e) { if (/^404/.test(e.message)) { G.model = await pickModel(); saveCfg(); j = await gem('/' + G.model + ':generateContent', { method: 'POST', body: JSON.stringify(body) }); } else throw e; }
-    const cand = (j.candidates || [])[0];
-    if (!cand) throw new Error('Gemini yanıt üretmedi' + (j.promptFeedback && j.promptFeedback.blockReason ? ' (engellendi: ' + j.promptFeedback.blockReason + ')' : ''));
-    let text = ((cand.content && cand.content.parts) || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
-    if (!text) throw new Error('Gemini boş yanıt verdi (' + (cand.finishReason || '?') + ')');
-    text = text.replace(/\*\*/g, '').replace(/^#+\s*/gm, '');
-    if (cand.finishReason === 'MAX_TOKENS') text += '\n\n[Not: Yanıt uzunluk sınırında kesildi.]';
+    const bodyS = JSON.stringify(body);
+    // Ana model; meşgul (5xx), kota (429), bulunamadı (404) veya boş yanıtta sıradaki flash/flash-lite modeline geçer.
+    const canFallback = m => /^(404|429|500|503|504|EMPTY)\b/.test(m);
+    let text = '', used = G.model, firstErr = null;
+    try { text = noteText(await gemGenerate(G.model, bodyS)); }
+    catch (e) {
+      if (!canFallback(e.message)) throw e;
+      firstErr = e;
+      const others = (await modelCandidates()).filter(n => n !== G.model).slice(0, 3);
+      for (const m of others) {
+        try { text = noteText(await gemGenerate(m, bodyS)); used = m; break; }
+        catch (e2) { if (!canFallback(e2.message)) throw e2; }
+      }
+      if (!text) throw firstErr;
+      if (/^404/.test(firstErr.message) && !/lite/i.test(used)) G.model = used;   // eski model kalktıysa kalıcı geçiş
+    }
     if (!/yatırım tavsiyesi değildir/i.test(text)) text += '\n\nUYARI\nBu metin yapay zekâ (Gemini) tarafından üretilmiştir; hata içerebilir ve yatırım tavsiyesi değildir.';
     S.aiNotes = (S.aiNotes || []).filter(n => n.date !== dateStr);
-    S.aiNotes.push({ id: uid(), date: dateStr, text, model: G.model.replace(/^models\//, ''), at: new Date().toISOString(), marketAt: MKT.generatedAt || null, calendarAt: (CAL() || {}).generatedAt || null });
+    S.aiNotes.push({ id: uid(), date: dateStr, text, model: used.replace(/^models\//, ''), at: new Date().toISOString(), marketAt: MKT.generatedAt || null, calendarAt: (CAL() || {}).generatedAt || null });
     S.aiNotes = S.aiNotes.sort((a, b) => a.date.localeCompare(b.date)).slice(-30);   // son 30 gün tutulur
     G.lastOkDate = dateStr; G.lastError = '';
     save(); if (manual) toast('Yapay zekâ yorumu hazır ✓');
   } catch (e) {
-    G.lastError = redactKey(e.message); if (manual) toast('Yorum oluşturulamadı: ' + G.lastError, 5000);
+    G.lastError = redactKey(e.message).replace(/^EMPTY · /, '');
+    toast((manual ? 'Yorum oluşturulamadı: ' : 'Günlük yapay zekâ yorumu oluşturulamadı: ') + G.lastError, 6000);
   } finally { AI_BUSY = false; saveCfg(); renderAI(); updatePreview(); }
 }
 function aiAuto() {
@@ -1160,6 +1191,8 @@ function renderAI() {
   $('#ai-state').innerHTML = `<dl class="kv">
     <dt>API anahtarı</dt><dd>${G.key ? 'Bu cihazda kayıtlı' : 'Yok'}</dd>
     <dt>Model</dt><dd>${G.model ? esc(G.model.replace(/^models\//, '')) : 'İlk kullanımda otomatik seçilir'}</dd>
+    <dt>Otomatik günlük yorum</dt><dd${G.key && !G.auto ? ' class="neg" style="font-weight:600"' : ''}>${G.auto ? 'Açık (uygulama açılınca)' : 'Kapalı — yalnızca düğmeyle oluşur'}</dd>
+    ${G.lastTryAt ? `<dt>Son deneme</dt><dd>${fDT(G.lastTryAt)}</dd>` : ''}
     <dt>Bugünün yorumu</dt><dd>${AI_BUSY ? 'Hazırlanıyor…' : aiNoteFor(d) ? 'Hazır (' + fDT(aiNoteFor(d).at) + ')' : 'Yok'}</dd>
     ${G.lastError ? `<dt>Son hata</dt><dd class="neg" style="font-weight:600">${esc(G.lastError)}</dd>` : ''}</dl>`;
   $('#ai-out').innerHTML = n ? `<div class="card-h" style="margin:0 0 6px"><b>${fDL(n.date)}</b><span class="tag auto">Yapay zekâ yorumu · ${esc(n.model)}</span></div>
@@ -2605,7 +2638,12 @@ function bind() {
   };
 
   // Eşitleme / yedek tetikleyicileri (yalnızca uygulama açıkken çalışır)
-  const onFront = () => { if (CFG.autoSync && syncReady()) runSync('smart', true).then(() => { dailyBackup(); aiAuto(); }); else { dailyBackup(); aiAuto(); } };
+  let shownDay = iso(today0());
+  const onFront = () => {
+    if (iso(today0()) !== shownDay) { shownDay = iso(today0()); renderAll(); }   // uygulama arka planda gün değiştirdiyse ekranı yenile
+    const after = () => { dailyBackup(); aiAuto(); };
+    if (CFG.autoSync && syncReady()) Promise.resolve(runSync('smart', true)).catch(() => {}).finally(after); else after();
+  };
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
     onFront();
@@ -2614,7 +2652,7 @@ function bind() {
   addEventListener('online', () => { renderSyncUI(); onFront(); });
   addEventListener('offline', renderSyncUI);
   setInterval(() => { if (document.visibilityState === 'visible' && CFG.autoSync && syncReady() && !CFG.conflict) runSync('smart', true); }, 45000);
-  setInterval(() => { if (iso(today0()) !== bind._day) { bind._day = iso(today0()); renderAll(); dailyBackup(); } }, 60000);
+  setInterval(() => { if (iso(today0()) !== bind._day) { bind._day = iso(today0()); renderAll(); dailyBackup(); aiAuto(); } }, 60000);
   bind._day = iso(today0());
   matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', applyTheme);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { const ov = $('.modal-ov'); if (ov) ov.remove(); } });
@@ -2630,7 +2668,7 @@ renderAll();
 loadReport([...S.reports].sort((a, b) => b.date.localeCompare(a.date))[0] || null);
 showTab(sessionStorage.getItem('f23.tab') || 't-genel');
 const syncP = CFG.autoSync && syncReady() ? runSync('smart', true).then(() => dailyBackup()) : Promise.resolve(dailyBackup());
-Promise.all([syncP, loadMarket()]).then(aiAuto);   // yorum, eşitleme ve piyasa verisi geldikten sonra (diğer cihaz zaten oluşturduysa tekrar etmez)
+Promise.allSettled([syncP, loadMarket()]).then(() => aiAuto());   // yorum, eşitleme ve piyasa verisi geldikten sonra (diğer cihaz zaten oluşturduysa tekrar etmez)
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
