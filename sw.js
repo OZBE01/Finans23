@@ -1,6 +1,6 @@
 // Finans23 Service Worker — çevrimdışı açılış için uygulama kabuğunu önbelleğe alır.
 // Strateji: önce ağ (her zaman en güncel sürüm), ağ yoksa önbellek.
-const CACHE = 'finans23-v6';
+const CACHE = 'finans23-v8';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

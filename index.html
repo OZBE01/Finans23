@@ -1054,12 +1054,20 @@ function renderTakvim() {
 /* ---- Gemini yorumu (telefonda/tarayıcıda oluşur; anahtar yalnızca bu cihazda) ---- */
 const GEM_API = 'https://generativelanguage.googleapis.com/v1beta';
 const redactKey = m => String(m || '').replace(/AIza[0-9A-Za-z_\-]{20,}/g, '[gizlendi]');
-let AI_BUSY = false;
+let AI_BUSY = false, AI_RUN = 0, AI_AT = 0;
+// 10 dakikadan uzun süren deneme askıda sayılır (iPhone arka planda isteği dondurmuş olabilir); yeni denemeye izin verilir.
+const aiBusy = () => AI_BUSY && Date.now() - AI_AT < 10 * 60 * 1000;
 async function gem(path, opts = {}) {
-  let r;
-  try { r = await fetch(GEM_API + path, { ...opts, headers: { 'x-goog-api-key': CFG.gemini.key, 'Content-Type': 'application/json' } }); }
-  catch { throw new Error('Gemini\'ye ulaşılamadı (bağlantı yok veya engellendi)'); }
-  const j = await r.json().catch(() => ({}));
+  // Süre sınırı: iPhone uygulamayı arka plana alınca istek askıda kalabilir; sınırsız beklemek yerine iptal edilir.
+  const ms = opts.timeout || 30000, ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms);
+  let r, j;
+  try {
+    r = await fetch(GEM_API + path, { method: opts.method, body: opts.body, signal: ctl.signal, headers: { 'x-goog-api-key': CFG.gemini.key, 'Content-Type': 'application/json' } });
+    j = await r.json().catch(() => ({}));
+  } catch (e) {
+    if (ctl.signal.aborted) throw new Error(`TIMEOUT · Gemini ${Math.round(ms / 6000) / 10} dk içinde yanıt vermedi (uygulama arka plana alındıysa istek kesilmiş olabilir)`);
+    throw new Error('Gemini\'ye ulaşılamadı (bağlantı yok veya engellendi)');
+  } finally { clearTimeout(tm); }
   if (!r.ok) {
     const m = (j.error && j.error.message) || '';
     const hint = r.status === 400 && /API key/i.test(m) ? 'API anahtarı geçersiz' : r.status === 403 ? 'Anahtarın bu modele/servise izni yok' : r.status === 429 ? 'Ücretsiz kota doldu; daha sonra tekrar dene' : r.status === 404 ? 'Model bulunamadı; "Modeli bul" ile güncelle' : '';
@@ -1084,10 +1092,18 @@ async function pickModel() {
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
 // Tek modelle üretim; 500/503/504 (model meşgul) hatalarında kısa beklemeyle 3 kez dener.
+// Gemini 3+ modelleri varsayılan olarak uzun "düşünür" (tek not ~4 dk sürebiliyor); düşünme düzeyi "low" istenir.
+// Model bu ayarı tanımazsa (400) ayarsız tekrar denenir.
 async function gemGenerate(model, body) {
+  const v = (model.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1];
+  let b = body;
+  if (v && parseFloat(v) >= 3) { const o = JSON.parse(body); o.generationConfig = { ...o.generationConfig, thinkingConfig: { thinkingLevel: 'low' } }; b = JSON.stringify(o); }
   for (let i = 0; ; i++) {
-    try { return await gem('/' + model + ':generateContent', { method: 'POST', body }); }
-    catch (e) { if (i >= 2 || !/^(500|503|504)\b/.test(e.message)) throw e; await wait(5000 * (i + 1)); }
+    try { return await gem('/' + model + ':generateContent', { method: 'POST', body: b, timeout: 240000 }); }
+    catch (e) {
+      if (b !== body && /^400\b/.test(e.message) && /think/i.test(e.message)) { b = body; continue; }
+      if (i >= 2 || !/^(500|503|504)\b/.test(e.message)) throw e; await wait(5000 * (i + 1));
+    }
   }
 }
 function noteText(j) {
@@ -1141,9 +1157,9 @@ UYARI
 async function aiGenerate(dateStr = iso(today0()), manual = false) {
   const G = CFG.gemini;
   if (!G.key) { if (manual) toast('Önce Gemini API anahtarını gir'); return; }
-  if (AI_BUSY) return;
+  if (aiBusy()) return;
   if (!navigator.onLine) { G.lastError = 'Çevrimdışı'; saveCfg(); renderAI(); return; }
-  AI_BUSY = true; G.lastTryAt = new Date().toISOString(); G.lastError = ''; saveCfg(); renderAI();
+  const myRun = ++AI_RUN; AI_BUSY = true; AI_AT = Date.now(); G.lastTryAt = new Date().toISOString(); G.lastError = ''; saveCfg(); renderAI();
   try {
     if (!G.model) { G.model = await pickModel(); saveCfg(); }
     const payload = aiPayload(dateStr);
@@ -1152,13 +1168,13 @@ async function aiGenerate(dateStr = iso(today0()), manual = false) {
       generationConfig: { temperature: 0.4, maxOutputTokens: 8192 } };
     const bodyS = JSON.stringify(body);
     // Ana model; meşgul (5xx), kota (429), bulunamadı (404) veya boş yanıtta sıradaki flash/flash-lite modeline geçer.
-    const canFallback = m => /^(404|429|500|503|504|EMPTY)\b/.test(m);
+    const canFallback = m => /^(404|429|500|503|504|EMPTY|TIMEOUT)\b/.test(m);
     let text = '', used = G.model, firstErr = null;
     try { text = noteText(await gemGenerate(G.model, bodyS)); }
     catch (e) {
       if (!canFallback(e.message)) throw e;
       firstErr = e;
-      const others = (await modelCandidates()).filter(n => n !== G.model).slice(0, 3);
+      const others = (await modelCandidates()).filter(n => n !== G.model).slice(0, /^TIMEOUT/.test(e.message) ? 1 : 3);   // zaman aşımında tek yedek: toplam bekleme ~8 dk'yı geçmesin
       for (const m of others) {
         try { text = noteText(await gemGenerate(m, bodyS)); used = m; break; }
         catch (e2) { if (!canFallback(e2.message)) throw e2; }
@@ -1173,13 +1189,14 @@ async function aiGenerate(dateStr = iso(today0()), manual = false) {
     G.lastOkDate = dateStr; G.lastError = '';
     save(); if (manual) toast('Yapay zekâ yorumu hazır ✓');
   } catch (e) {
-    G.lastError = redactKey(e.message).replace(/^EMPTY · /, '');
+    if (myRun !== AI_RUN) return;   // bu deneme zaman aşımıyla terk edildi; yeni denemenin durumunu bozma
+    G.lastError = redactKey(e.message).replace(/^(EMPTY|TIMEOUT) · /, '');
     toast((manual ? 'Yorum oluşturulamadı: ' : 'Günlük yapay zekâ yorumu oluşturulamadı: ') + G.lastError, 6000);
-  } finally { AI_BUSY = false; saveCfg(); renderAI(); updatePreview(); }
+  } finally { if (myRun === AI_RUN) { AI_BUSY = false; saveCfg(); renderAI(); updatePreview(); } }
 }
 function aiAuto() {
   const G = CFG.gemini, d = iso(today0());
-  if (!G.auto || !G.key || AI_BUSY) return;
+  if (!G.auto || !G.key || aiBusy()) return;
   if ((S.aiNotes || []).some(n => n.date === d)) return;                 // bugün (bu veya diğer cihazda) zaten oluşturulmuş
   if (G.lastError && G.lastTryAt && Date.now() - new Date(G.lastTryAt) < 30 * 60 * 1000) return;   // hata sonrası 30 dk bekle
   aiGenerate(d);
@@ -1193,15 +1210,15 @@ function renderAI() {
     <dt>Model</dt><dd>${G.model ? esc(G.model.replace(/^models\//, '')) : 'İlk kullanımda otomatik seçilir'}</dd>
     <dt>Otomatik günlük yorum</dt><dd${G.key && !G.auto ? ' class="neg" style="font-weight:600"' : ''}>${G.auto ? 'Açık (uygulama açılınca)' : 'Kapalı — yalnızca düğmeyle oluşur'}</dd>
     ${G.lastTryAt ? `<dt>Son deneme</dt><dd>${fDT(G.lastTryAt)}</dd>` : ''}
-    <dt>Bugünün yorumu</dt><dd>${AI_BUSY ? 'Hazırlanıyor…' : aiNoteFor(d) ? 'Hazır (' + fDT(aiNoteFor(d).at) + ')' : 'Yok'}</dd>
+    <dt>Bugünün yorumu</dt><dd>${aiBusy() ? 'Hazırlanıyor…' : aiNoteFor(d) ? 'Hazır (' + fDT(aiNoteFor(d).at) + ')' : 'Yok'}</dd>
     ${G.lastError ? `<dt>Son hata</dt><dd class="neg" style="font-weight:600">${esc(G.lastError)}</dd>` : ''}</dl>`;
   $('#ai-out').innerHTML = n ? `<div class="card-h" style="margin:0 0 6px"><b>${fDL(n.date)}</b><span class="tag auto">Yapay zekâ yorumu · ${esc(n.model)}</span></div>
       <p class="hint" style="margin:0 0 8px">Oluşturuldu ${fDT(n.at)} · kullanılan piyasa verisi ${n.marketAt ? fDT(n.marketAt) : ND}. Hata içerebilir; yatırım tavsiyesi değildir.</p>
       <div class="note-card"><p style="color:var(--tx);font-size:14.5px;line-height:1.6">${esc(n.text)}</p></div>
       ${n.date !== d ? `<p class="hint" style="margin-top:8px">Bu, en son oluşturulan yorum (${fD(n.date)}); bugüne ait yorum yok.</p>` : ''}`
     : `<div class="empty">Henüz yapay zekâ yorumu yok.</div>`;
-  $('#ai-gen').disabled = AI_BUSY || !G.key;
-  $('#ai-gen').textContent = AI_BUSY ? 'Hazırlanıyor…' : aiNoteFor(d) ? 'Bugünün yorumunu yeniden oluştur' : 'Bugünün yorumunu oluştur';
+  $('#ai-gen').disabled = aiBusy() || !G.key;
+  $('#ai-gen').textContent = aiBusy() ? 'Hazırlanıyor…' : aiNoteFor(d) ? 'Bugünün yorumunu yeniden oluştur' : 'Bugünün yorumunu oluştur';
 }
 
 /* =========================================================
@@ -2641,7 +2658,7 @@ function bind() {
   let shownDay = iso(today0());
   const onFront = () => {
     if (iso(today0()) !== shownDay) { shownDay = iso(today0()); renderAll(); }   // uygulama arka planda gün değiştirdiyse ekranı yenile
-    const after = () => { dailyBackup(); aiAuto(); };
+    const after = () => { dailyBackup(); renderAI(); aiAuto(); };
     if (CFG.autoSync && syncReady()) Promise.resolve(runSync('smart', true)).catch(() => {}).finally(after); else after();
   };
   document.addEventListener('visibilitychange', () => {
@@ -2652,7 +2669,7 @@ function bind() {
   addEventListener('online', () => { renderSyncUI(); onFront(); });
   addEventListener('offline', renderSyncUI);
   setInterval(() => { if (document.visibilityState === 'visible' && CFG.autoSync && syncReady() && !CFG.conflict) runSync('smart', true); }, 45000);
-  setInterval(() => { if (iso(today0()) !== bind._day) { bind._day = iso(today0()); renderAll(); dailyBackup(); aiAuto(); } }, 60000);
+  setInterval(() => { if (AI_BUSY) renderAI(); if (iso(today0()) !== bind._day) { bind._day = iso(today0()); renderAll(); dailyBackup(); aiAuto(); } }, 60000);
   bind._day = iso(today0());
   matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', applyTheme);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { const ov = $('.modal-ov'); if (ov) ov.remove(); } });
