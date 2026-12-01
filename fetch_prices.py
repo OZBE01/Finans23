@@ -175,8 +175,10 @@ def main():
             today_s = datetime.now(TR).date().isoformat()
             keep = [e for e in prev_cal.get("events", []) if e.get("source") in failed and e.get("date", "") >= today_s]
             calendar["events"] = sorted(calendar["events"] + keep, key=lambda e: (e["date"], e.get("time") or "99"))
-            if "BLS" in failed and prev_cal.get("latest"):
-                calendar["latest"] = prev_cal["latest"]
+        if prev_cal:   # bu çekimde alınamayan açıklanmış değerler önceki çekimden (kendi dönem/tarih etiketiyle) korunur
+            for k, v in (prev_cal.get("latest") or {}).items():
+                if not k.endswith("_NOTE"):   # açıklama notları her çekimde yeniden üretilir; eskisi taşınmaz
+                    calendar["latest"].setdefault(k, v)
         for k in failed:
             errors["TAKVIM:" + k] = calendar["sources"][k]
         with open(os.path.join(os.path.dirname(OUT), "takvim.ics"), "w", encoding="utf-8", newline="") as f:

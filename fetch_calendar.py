@@ -204,6 +204,74 @@ def bls():
     return latest
 
 
+def _rows(url):
+    s = http(url).decode("utf-8", "replace")
+    out = []
+    for r in re.findall(r"<tr[^>]*>(.*?)</tr>", s, re.S):
+        c = [re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", x))).strip() for x in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", r, re.S)]
+        if any(c):
+            out.append(c)
+    return out
+
+
+def _num(x):
+    try:
+        return float(x.replace(",", "."))
+    except (AttributeError, ValueError):
+        return None
+
+
+TCMB_ENF = "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Enflasyon+Verileri/"
+TCMB_REPO = "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Temel+Faaliyetler/Para+Politikasi/Merkez+Bankasi+Faiz+Oranlari/1+Hafta+Repo"
+
+
+def tr_values():
+    """Türkiye'nin son açıklanan TÜFE, Yİ-ÜFE ve politika faizi değerleri (TCMB'nin resmî tabloları; TÜFE/ÜFE TÜİK verisidir)."""
+    latest = {}
+    for path, key, name in (("Tuketici+Fiyatlari", "TR_CPI", "Türkiye TÜFE"), ("Uretici+Fiyatlari", "TR_PPI", "Türkiye Yİ-ÜFE")):
+        row = next((r for r in _rows(TCMB_ENF + path) if re.fullmatch(r"\d{2}-\d{4}", r[0] or "")), None)
+        vals = [v for v in (_num(x) for x in (row or [])[1:]) if v is not None]
+        if not row or len(vals) < 2:
+            raise RuntimeError(f"{name} tablosu okunamadı")
+        m, y = row[0].split("-")
+        per = f"{AY_TR[int(m)]} {y}"
+        src = "TÜİK verisi, TCMB enflasyon tablosu"
+        latest[key + "_YOY"] = {"value": vals[0], "unit": "%", "period": per, "name": name + " (yıllık)", "source": src}
+        latest[key + "_MOM"] = {"value": vals[1], "unit": "%", "period": per, "name": name + " (aylık)", "source": src}
+    rates = [(r[0], _num(r[-1])) for r in _rows(TCMB_REPO) if re.fullmatch(r"\d{2}\.\d{2}\.\d{4}", r[0] or "") and _num(r[-1]) is not None]
+    if not rates:
+        raise RuntimeError("TCMB politika faizi tablosu okunamadı")
+    d, v = rates[-1]
+    iso_d = datetime.strptime(d, "%d.%m.%Y").date().isoformat()
+    latest["TR_POLICY_RATE"] = {"value": v, "unit": "%", "date": iso_d, "prev": rates[-2][1] if len(rates) > 1 else None,
+                                "period": f"{d} tarihinden itibaren", "name": "TCMB politika faizi (1 hafta repo)", "source": "TCMB faiz oranları tablosu"}
+    return latest
+
+
+def _frac(s):
+    """'3-3/4' → 3.75, '4' → 4.0"""
+    m = re.fullmatch(r"(\d+)(?:-(\d+)/(\d+))?", s.strip())
+    return None if not m else int(m.group(1)) + (int(m.group(2)) / int(m.group(3)) if m.group(2) else 0)
+
+
+def fed_decision():
+    """Son FOMC açıklamasındaki federal fon faizi hedef aralığı ve kararın yönü (federalreserve.gov)."""
+    rss = http("https://www.federalreserve.gov/feeds/press_monetary.xml").decode("utf-8", "replace")
+    it = next(((l, d) for t, l, d in re.findall(r"<item>.*?<title>(.*?)</title>.*?<link>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</link>.*?<pubDate>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</pubDate>", rss, re.S)
+               if "FOMC statement" in t), None)
+    if not it:
+        raise RuntimeError("Fed: FOMC açıklaması bulunamadı")
+    s = re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", http(it[0].strip()).decode("utf-8", "replace"))))
+    m = re.search(r"decided to (\w+) the target range for the federal funds rate (?:by [^.]*? )?(?:at|to) ([\d\-/]+) to ([\d\-/]+) percent", s)
+    if not m:
+        raise RuntimeError("Fed: hedef aralık cümlesi okunamadı")
+    lo, hi = _frac(m.group(2)), _frac(m.group(3))
+    act = {"maintain": "sabit bıraktı", "lower": "indirdi", "raise": "artırdı"}.get(m.group(1).lower(), m.group(1))
+    d = datetime.strptime(it[1].strip()[5:16], "%d %b %Y").date().isoformat()
+    return {"US_FED_RANGE": {"value": hi, "low": lo, "high": hi, "unit": "%", "date": d, "action": act,
+                             "period": f"{d[8:10]}.{d[5:7]}.{d[:4]} kararı", "name": "Fed politika faizi (hedef aralık)", "source": "Fed FOMC açıklaması"}}
+
+
 def collect(today=None):
     today = today or datetime.now(TR).date()
     lo, hi = (today - timedelta(days=10)).isoformat(), (today + timedelta(days=75)).isoformat()
@@ -215,11 +283,13 @@ def collect(today=None):
             sources[name] = "ok"
         except Exception as e:  # noqa: BLE001
             sources[name] = f"hata: {type(e).__name__}: {str(e)[:120]}"
-    try:
-        latest = bls()
-        sources["BLS"] = "ok"
-    except Exception as e:  # noqa: BLE001
-        sources["BLS"] = f"hata: {type(e).__name__}: {str(e)[:120]}"
+    # Açıklanan son değerler: her kaynak ayrı; başarısız olanın değeri bir önceki çekimden korunur (fetch_prices.py)
+    for name, fn in (("BLS", bls), ("TCMB-veri", tr_values), ("Fed-karar", fed_decision)):
+        try:
+            latest.update(fn())
+            sources[name] = "ok"
+        except Exception as e:  # noqa: BLE001
+            sources[name] = f"hata: {type(e).__name__}: {str(e)[:120]}"
     # Aynı olay iki kez gelmesin (ör. TÜİK takviminde TCMB bülteni)
     for e in events:  # TÜİK dışındaki kaynaklar yayım durumu vermez: tarihi geçmişse "açıklandı" say
         if e["status"] == "upcoming" and e["date"] < today.isoformat():

@@ -972,9 +972,15 @@ function calWeekText(asOf) {
 function calLatestText(key) {
   const l = CAL() && CAL().latest && CAL().latest[key];
   if (!l || l.value == null) return null;
-  const v = key === 'US_NFP_CHANGE' ? (l.value > 0 ? '+' : '') + nf(0).format(l.value) + ' bin kişi' : '%' + nf(1).format(l.value);
+  let v = key === 'US_NFP_CHANGE' ? (l.value > 0 ? '+' : '') + nf(0).format(l.value) + ' bin kişi'
+    : key === 'US_FED_RANGE' ? `%${nf(2).format(l.low)}–${nf(2).format(l.high)} (${l.action})`
+    : '%' + nf(key === 'TR_POLICY_RATE' ? 2 : 1).format(l.value);
+  if (key === 'TR_POLICY_RATE' && l.prev != null) v += ` (önceki: %${nf(2).format(l.prev)})`;
   return `${v} — ${l.period} (${l.source})`;
 }
+// Takvimdeki olay türü → açıklanan değer anahtarları (değeri resmî kaynaktan alınamayan olaylar: Veri yok)
+const EVENT_VALUES = { tufe: ['TR_CPI_YOY', 'TR_CPI_MOM'], ufe: ['TR_PPI_YOY', 'TR_PPI_MOM'], ppk: ['TR_POLICY_RATE'], fomc: ['US_FED_RANGE'] };
+const LATEST_ORDER = ['TR_CPI_YOY', 'TR_CPI_MOM', 'TR_PPI_YOY', 'TR_PPI_MOM', 'TR_POLICY_RATE', 'US_FED_RANGE', 'US_CPI_YOY', 'US_NFP_CHANGE', 'US_UNEMP'];
 
 /* Olay türüne göre öğretici açıklama: ne ölçer · portföyüne bağlantısı · öğrenilecek kavram.
    Tahmin yapmaz; "olabilir" diliyle mekanizmayı anlatır. Beklenti verisi olmadığı için "sürpriz" yorumu yapılmaz. */
@@ -1036,7 +1042,7 @@ function renderTakvim() {
       <div style="font-weight:700">${FLAG(e.country)} ${esc(e.title)}</div>${e.period ? `<div class="meta">Dönem: ${esc(e.period)}</div>` : ''}</div>
       <span class="tag saved">${esc(e.source)}</span></div>${x ? `<p class="meta" style="margin-top:6px"><b>Neden önemli?</b> ${esc(x.you)}</p>` : ''}${e.link ? `<a class="meta" href="${esc(e.link)}" target="_blank" rel="noopener">Bülten bağlantısı</a>` : ''}</div>`; };
   const L = c.latest || {};
-  const lat = ['US_CPI_YOY', 'US_NFP_CHANGE', 'US_UNEMP'].filter(k => L[k]).map(k => `<dt>${esc(L[k].name)}</dt><dd>${esc(calLatestText(k) || ND)}</dd>`).join('');
+  const lat = LATEST_ORDER.filter(k => L[k]).map(k => `<dt>${esc(L[k].name)}</dt><dd>${esc(calLatestText(k) || ND)}</dd>`).join('');
   const bad = Object.entries(c.sources || {}).filter(([, v]) => v !== 'ok').map(([k]) => k);
   el.innerHTML = `<div class="card-h"><h2>Ekonomik Takvim</h2><span class="tag saved">Resmî takvimler</span></div>
     <p class="hint">Kaynaklar: TÜİK, TCMB, BEA, Fed, BLS · çekim ${c.generatedAt ? fDT(c.generatedAt) : ND}${bad.length ? ` · <span class="neg">alınamayan: ${esc(bad.join(', '))}</span>` : ''}. Beklentiler, PMI ve ABD TÜFE/istihdam açıklama tarihleri: ${ND}.</p>
@@ -1048,7 +1054,7 @@ function renderTakvim() {
     <h3 style="margin:14px 0 8px">Önümüzdeki 3 hafta</h3>
     <div class="list">${up.map(row).join('') || `<div class="empty">Bu aralıkta takip edilen açıklama yok.</div>`}</div>
     ${past.length ? `<h3 style="margin:14px 0 8px">Son 7 günde açıklananlar</h3><div class="list">${past.map(row).join('')}</div>` : ''}
-    ${lat ? `<h3 style="margin:14px 0 8px">ABD son açıklanan değerler (BLS)</h3><div class="out" style="margin-top:0"><dl class="kv">${lat}</dl>${L.US_CPI_NOTE ? `<p class="hint" style="margin:6px 0 0">${esc(L.US_CPI_NOTE.source)}</p>` : ''}</div>` : ''}`;
+    ${lat ? `<h3 style="margin:14px 0 8px">Son açıklanan değerler (resmî kaynaklar)</h3><div class="out" style="margin-top:0"><dl class="kv">${lat}</dl>${L.US_CPI_NOTE ? `<p class="hint" style="margin:6px 0 0">${esc(L.US_CPI_NOTE.source)}</p>` : ''}</div>` : ''}`;
 }
 
 /* ---- Gemini yorumu (telefonda/tarayıcıda oluşur; anahtar yalnızca bu cihazda) ---- */
@@ -1057,6 +1063,20 @@ const redactKey = m => String(m || '').replace(/AIza[0-9A-Za-z_\-]{20,}/g, '[giz
 let AI_BUSY = false, AI_RUN = 0, AI_AT = 0;
 // 10 dakikadan uzun süren deneme askıda sayılır (iPhone arka planda isteği dondurmuş olabilir); yeni denemeye izin verilir.
 const aiBusy = () => AI_BUSY && Date.now() - AI_AT < 10 * 60 * 1000;
+// 429 yanıtındaki ayrıntılardan kotanın türünü (günlük/dakikalık) ve bekleme süresini Türkçe açıklar.
+// Ücretsiz günlük kota Pasifik saatiyle gece yarısı (Türkiye saatiyle 11:00) sıfırlanır.
+function quotaMsg(j, path) {
+  const det = (j.error && j.error.details) || [];
+  const ids = det.flatMap(d => (d.violations || []).map(v => v.quotaId || v.quotaMetric || '')).join(' ');
+  const retry = (det.find(d => d.retryDelay) || {}).retryDelay;
+  const model = ((path.match(/models\/([^:]+)/) || [])[1]) || '';
+  const sec = retry ? Math.ceil(parseFloat(retry)) : 0;
+  let what;
+  if (/PerDay/i.test(ids)) what = 'günlük ücretsiz kota doldu; Türkiye saatiyle 11:00 civarında sıfırlanır';
+  else if (/PerMinute/i.test(ids)) what = 'dakikalık istek/kelime sınırı aşıldı' + (sec ? `; ${sec} sn sonra tekrar dene` : '; 1 dk sonra tekrar dene');
+  else what = 'ücretsiz kota doldu' + (sec ? `; ${sec} sn sonra tekrar dene` : '; daha sonra tekrar dene');
+  return `429 · ${model ? model + ': ' : ''}${what}`;
+}
 async function gem(path, opts = {}) {
   // Süre sınırı: iPhone uygulamayı arka plana alınca istek askıda kalabilir; sınırsız beklemek yerine iptal edilir.
   const ms = opts.timeout || 30000, ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms);
@@ -1070,7 +1090,8 @@ async function gem(path, opts = {}) {
   } finally { clearTimeout(tm); }
   if (!r.ok) {
     const m = (j.error && j.error.message) || '';
-    const hint = r.status === 400 && /API key/i.test(m) ? 'API anahtarı geçersiz' : r.status === 403 ? 'Anahtarın bu modele/servise izni yok' : r.status === 429 ? 'Ücretsiz kota doldu; daha sonra tekrar dene' : r.status === 404 ? 'Model bulunamadı; "Modeli bul" ile güncelle' : '';
+    if (r.status === 429) throw new Error(quotaMsg(j, path));
+    const hint = r.status === 400 && /API key/i.test(m) ? 'API anahtarı geçersiz' : r.status === 403 ? 'Anahtarın bu modele/servise izni yok' : r.status === 404 ? 'Model bulunamadı; "Modeli bul" ile güncelle' : '';
     throw new Error(redactKey(`${r.status}${hint ? ' · ' + hint : ''}${m ? ' (' + m.slice(0, 160) + ')' : ''}`));
   }
   return j;
@@ -1132,9 +1153,16 @@ function aiPayload(dateStr) {
       emirler: b.t.list.map(o => ({ kod: o.code, tutar_tl: num(o.amount), durum: STATUS[o.status] })) },
     piyasa_son_kapanis: market,
     takvim_onumuzdeki_14_gun: calRange(t, 14, 'upcoming').map(e => ({ tarih: e.date, saat: e.time, ulke: e.country, olay: e.title, donem: e.period, kaynak: e.source })),
-    takvim_son_7_gun_aciklanan: calRange(addDays(t, -7), 7, 'published').map(e => ({ tarih: e.date, ulke: e.country, olay: e.title, donem: e.period, kaynak: e.source })),
-    abd_son_degerler: (CAL() && CAL().latest) || {},
-    olmayan_veriler: ['Piyasa beklentileri', 'PMI', 'TCMB politika faizi değeri', 'Türkiye TÜFE değeri', 'Haberler', 'Canlı fiyatlar']
+    yeni_aciklanan_veriler_son_7_gun: calRange(addDays(t, -7), 7, 'published').filter(e => e.date <= dateStr).map(e => {
+      // Değer yalnızca aynı döneme (TÜFE/ÜFE) veya aynı karar gününe (PPK/Fed; Fed açıklaması TR saatiyle ertesi gün tarihli olabilir) aitse eşleştirilir.
+      const L = (CAL() && CAL().latest) || {}, cand = EVENT_VALUES[e.kind] || [];
+      const same = k => L[k] && (L[k].date ? Math.abs(pd(L[k].date) - pd(e.date)) <= 864e5 : L[k].period === e.period);
+      const keys = cand.filter(same);
+      return { tarih: e.date, saat: e.time, ulke: e.country, olay: e.title, donem: e.period, kaynak: e.source,
+        aciklanan_deger: keys.length ? keys.map(k => L[k].name + ': ' + calLatestText(k))
+          : cand.length ? 'Veri yok (bu açıklamanın değeri resmî tabloya henüz yansımadı)' : 'Veri yok (bu verinin değeri otomatik alınamıyor; yalnızca açıklandığı biliniyor)' }; }),
+    son_aciklanan_degerler: Object.fromEntries(LATEST_ORDER.filter(k => CAL() && CAL().latest && CAL().latest[k]).map(k => [CAL().latest[k].name, calLatestText(k)])),
+    olmayan_veriler: ['Piyasa beklentileri (bu yüzden verinin beklentiden iyi/kötü geldiği söylenemez)', 'PMI', 'GSYİH, işsizlik, dış ticaret, ABD GSYİH/PCE açıklanan değerleri', 'Haberler', 'Canlı fiyatlar']
   };
 }
 const AI_SYSTEM = `Sen Finans23 uygulamasında, finansal okuryazarlığını geliştirmek isteyen bir üniversite öğrencisine (otomotiv mühendisliği) her gün öğretici bir piyasa ve portföy notu yazan sabırlı bir eğitmensin.
@@ -1145,15 +1173,17 @@ KESİN KURALLAR:
 4. Türkçe, samimi ve net yaz. Kavramları günlük hayattan somut örneklerle (market alışverişi, benzin, kira, öğrenci bütçesi, otomotiv/üretim) açıkla.
 5. Biçim: düz metin (Markdown, yıldız, # kullanma). Başlıkları ayrı satırda BÜYÜK HARFLE yaz, sırası şöyle olsun:
 BUGÜN NE OLDU?
+AÇIKLANAN VERİLER VE PORTFÖYÜN
 PORTFÖYÜNE ETKİSİ
 KAVRAM KÖŞESİ
 KENDİNE SOR
 UYARI
 6. PORTFÖYÜNE ETKİSİ: her varlık kodu için 1–3 cümle; kâr/zararın nedenini fiyat ile birim maliyet farkıyla açıkla; sonraki alım günü, eksik nakit ve marj tamponu durumuna değin; yaklaşan takvim olaylarının hangi varlıkla nasıl ilişkili OLABİLECEĞİNİ öğret.
+6b. AÇIKLANAN VERİLER VE PORTFÖYÜN: "yeni_aciklanan_veriler_son_7_gun" listesindeki HER veri için ayrı paragraf yaz: (1) veri neyi ölçer, (2) açıklanan değer kaynağı ve tarihiyle (değer yoksa "Veri yok"; değer uydurma), (3) önceki değerle karşılaştırma yalnızca JSON'da varsa (ör. politika faizinde önceki değer), (4) bu verinin portföydeki her ilgili varlığa (kod adıyla) hangi mekanizmayla etki EDEBİLECEĞİ — ör. TÜFE ile YLB/vadesizin reel getirisi, faiz ile YLB getirisi ve hisse değerlemesi, Fed ile dolar/altın/ABD teknoloji fonları, kur ile altın ve yabancı fonların TL değeri. Mümkünse JSON'daki rakamlarla basit bir hesap göster (ör. reel getiri = (1+nominal)/(1+enflasyon)−1), hesabı adım adım yaz. Beklenti verisi olmadığı için "sürpriz", "beklentinin üzerinde" gibi ifadeler kullanma. Listede veri yoksa bunu tek cümleyle söyle ve "son_aciklanan_degerler"den en ilgili bir-iki değerin portföye bağlantısını anlat.
 7. KAVRAM KÖŞESİ: günün verisinden veya yaklaşan bir takvim olayından TEK bir kavramı en az 150 kelimeyle derinlemesine öğret.
 8. KENDİNE SOR: düşündürücü 2–3 soru.
 9. UYARI: "Bu metin yapay zekâ (Gemini) tarafından üretilmiştir; hata içerebilir ve yatırım tavsiyesi değildir." cümlesini yaz.
-10. Toplam 450–800 kelime.`;
+10. Toplam 600–1000 kelime.`;
 async function aiGenerate(dateStr = iso(today0()), manual = false) {
   const G = CFG.gemini;
   if (!G.key) { if (manual) toast('Önce Gemini API anahtarını gir'); return; }
@@ -1174,12 +1204,16 @@ async function aiGenerate(dateStr = iso(today0()), manual = false) {
     catch (e) {
       if (!canFallback(e.message)) throw e;
       firstErr = e;
-      const others = (await modelCandidates()).filter(n => n !== G.model).slice(0, /^TIMEOUT/.test(e.message) ? 1 : 3);   // zaman aşımında tek yedek: toplam bekleme ~8 dk'yı geçmesin
+      let others = (await modelCandidates()).filter(n => n !== G.model);
+      // Kota dolduysa önce "lite" modeller: ayrı ve genelde daha geniş ücretsiz kotaları var.
+      if (/^429/.test(e.message)) others = [...others.filter(n => /lite/i.test(n)), ...others.filter(n => !/lite/i.test(n))];
+      others = others.slice(0, /^TIMEOUT/.test(e.message) ? 1 : 3);   // zaman aşımında tek yedek: toplam bekleme ~8 dk'yı geçmesin
+      const tried = [];
       for (const m of others) {
         try { text = noteText(await gemGenerate(m, bodyS)); used = m; break; }
-        catch (e2) { if (!canFallback(e2.message)) throw e2; }
+        catch (e2) { if (!canFallback(e2.message)) throw e2; tried.push(m.replace(/^models\//, '')); }
       }
-      if (!text) throw firstErr;
+      if (!text) throw new Error(firstErr.message + (tried.length ? ` · Yedek modeller (${tried.join(', ')}) de yanıt vermedi.` : ''));
       if (/^404/.test(firstErr.message) && !/lite/i.test(used)) G.model = used;   // eski model kalktıysa kalıcı geçiş
     }
     if (!/yatırım tavsiyesi değildir/i.test(text)) text += '\n\nUYARI\nBu metin yapay zekâ (Gemini) tarafından üretilmiştir; hata içerebilir ve yatırım tavsiyesi değildir.';
@@ -1867,6 +1901,8 @@ function autoText(label, dateStr) {
   if (label === 'Bu haftanın kritik veri takvimi') return calWeekText(asOf);
   if (label === 'ABD TÜFE (yıllık, BLS)') return calLatestText('US_CPI_YOY');
   if (label === 'ABD tarım dışı istihdam (BLS)') return calLatestText('US_NFP_CHANGE');
+  if (label === 'TCMB politika faizi') return calLatestText('TR_POLICY_RATE');
+  if (label === 'Son yıllık TÜFE (TÜİK)') return calLatestText('TR_CPI_YOY');
   const keys = REPORT_AUTO[label]; if (!keys) return null;
   const parts = keys.map(k => { const it = mkt(k, asOf); return { k, it }; });
   if (!parts.some(p => p.it)) return null;
