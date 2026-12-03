@@ -1,80 +1,86 @@
 {
  "app": "Finans23",
- "generatedAt": "2026-12-03T09:08:35+00:00",
- "generatedAtTR": "03.12.2026 12:08",
+ "generatedAt": "2026-12-03T17:52:54+00:00",
+ "generatedAtTR": "03.12.2026 20:52",
  "items": {
   "BIST:ASELS": {
-   "value": 337.0,
+   "value": 329.25,
    "date": "2026-12-03",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Aselsan",
    "currency": "TRY"
   },
   "BIST:BIMAS": {
-   "value": 371.25,
+   "value": 365.75,
    "date": "2026-12-03",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BİM Birleşik Mağazalar",
    "currency": "TRY"
   },
   "BIST:GLDTR": {
-   "value": 508.25,
+   "value": 522.0,
    "date": "2026-12-03",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "GLDTR",
    "currency": "TRY"
   },
   "BIST:KCHOL": {
-   "value": 190.7,
+   "value": 187.0,
    "date": "2026-12-03",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Koç Holding",
    "currency": "TRY"
   },
   "BIST:PGSUS": {
-   "value": 152.4,
+   "value": 151.3,
    "date": "2026-12-03",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Pegasus",
    "currency": "TRY"
   },
   "BIST:THYAO": {
-   "value": 320.75,
+   "value": 319.0,
    "date": "2026-12-03",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Türk Hava Yolları",
    "currency": "TRY"
   },
   "BIST:XU050": {
-   "value": 10502.88,
+   "value": 10263.45,
    "date": "2026-12-03",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BIST 50 endeksi",
    "currency": "TRY"
   },
   "BIST:XU100": {
-   "value": 11134.55,
+   "value": 10888.2,
    "date": "2026-12-03",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BIST 100 endeksi",
    "currency": "TRY"
   },
+  "CALC:GRAM_GOLD": {
+   "value": 6172.11,
+   "date": "2026-12-03",
+   "source": "Hesaplanmış: ons (COMEX vadeli) × USD/TRY ÷ 31,1035 — banka/kuyumcu fiyatından farklıdır",
+   "name": "Gram altın (TL, yaklaşık)"
+  },
   "GLOBAL:GOLD_OZ": {
-   "value": 3680.5,
+   "value": 3772.7,
    "date": "2026-12-03",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Ons altın (COMEX vadeli, USD)",
    "currency": "USD"
   },
   "TCMB:EUR": {
-   "value": 55.2432,
-   "date": "2026-12-02",
+   "value": 55.0916,
+   "date": "2026-12-03",
    "source": "TCMB gösterge döviz satış kuru",
    "name": "EUR/TRY"
   },
   "TCMB:USD": {
-   "value": 50.8592,
-   "date": "2026-12-02",
+   "value": 50.8851,
+   "date": "2026-12-03",
    "source": "TCMB gösterge döviz satış kuru",
    "name": "USD/TRY"
   },
@@ -103,11 +109,9 @@
    "name": "YAPI KREDİ PORTFÖY PARA PİYASASI FONU"
   }
  },
- "errors": {
-  "CALC:GRAM_GOLD": "Ons ve USD/TRY aynı güne ait değil; hesaplanmadı"
- },
+ "errors": {},
  "calendar": {
-  "generatedAt": "2026-12-03T09:08:35+00:00",
+  "generatedAt": "2026-12-03T17:52:54+00:00",
   "events": [
    {
     "date": "2026-11-25",
@@ -173,6 +177,18 @@
     "date": "2026-12-03",
     "time": "10:00",
     "utc": null,
+    "kind": "tufe",
+    "title": "TÜFE (enflasyon)",
+    "source": "TÜİK",
+    "country": "TR",
+    "period": "Kasım 2026",
+    "link": "https://data.tuik.gov.tr/Bulten/Index?p=Tüketici-Fiyat-Endeksi-Kasım-2026-58299&dil=1",
+    "status": "published"
+   },
+   {
+    "date": "2026-12-03",
+    "time": "10:00",
+    "utc": null,
     "kind": "ufe",
     "title": "Yurt içi ÜFE",
     "source": "TÜİK",
@@ -180,18 +196,6 @@
     "period": "Kasım 2026",
     "link": "https://data.tuik.gov.tr/Bulten/Index?p=Yurt-İçi-Üretici-Fiyat-Endeksi-Kasım-2026-58036&dil=1",
     "status": "published"
-   },
-   {
-    "date": "2026-12-03",
-    "time": "13:00",
-    "utc": null,
-    "kind": "tufe",
-    "title": "TÜFE (enflasyon)",
-    "source": "TÜİK",
-    "country": "TR",
-    "period": "Kasım 2026",
-    "link": null,
-    "status": "upcoming"
    },
    {
     "date": "2026-12-09",
