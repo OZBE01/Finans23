@@ -1,142 +1,118 @@
 {
  "app": "Finans23",
- "generatedAt": "2026-12-05T07:45:06+00:00",
- "generatedAtTR": "05.12.2026 10:45",
+ "generatedAt": "2026-12-07T16:55:32+00:00",
+ "generatedAtTR": "07.12.2026 19:55",
  "items": {
   "BIST:ASELS": {
-   "value": 335.75,
-   "date": "2026-12-04",
+   "value": 333.75,
+   "date": "2026-12-07",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Aselsan",
    "currency": "TRY"
   },
   "BIST:BIMAS": {
-   "value": 373.0,
-   "date": "2026-12-04",
+   "value": 365.75,
+   "date": "2026-12-07",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BİM Birleşik Mağazalar",
    "currency": "TRY"
   },
   "BIST:GLDTR": {
-   "value": 515.0,
-   "date": "2026-12-04",
+   "value": 523.0,
+   "date": "2026-12-07",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "GLDTR",
    "currency": "TRY"
   },
   "BIST:KCHOL": {
-   "value": 188.5,
-   "date": "2026-12-04",
+   "value": 184.2,
+   "date": "2026-12-07",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Koç Holding",
    "currency": "TRY"
   },
   "BIST:PGSUS": {
-   "value": 150.1,
-   "date": "2026-12-04",
+   "value": 146.6,
+   "date": "2026-12-07",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Pegasus",
    "currency": "TRY"
   },
   "BIST:THYAO": {
-   "value": 317.25,
-   "date": "2026-12-04",
+   "value": 310.5,
+   "date": "2026-12-07",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Türk Hava Yolları",
    "currency": "TRY"
   },
   "BIST:XU050": {
-   "value": 10296.03,
-   "date": "2026-12-04",
+   "value": 10087.69,
+   "date": "2026-12-07",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BIST 50 endeksi",
    "currency": "TRY"
   },
   "BIST:XU100": {
-   "value": 10922.46,
-   "date": "2026-12-04",
+   "value": 10692.37,
+   "date": "2026-12-07",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BIST 100 endeksi",
    "currency": "TRY"
   },
   "CALC:GRAM_GOLD": {
-   "value": 6191.26,
-   "date": "2026-12-04",
+   "value": 6209.21,
+   "date": "2026-12-07",
    "source": "Hesaplanmış: ons (COMEX vadeli) × USD/TRY ÷ 31,1035 — banka/kuyumcu fiyatından farklıdır",
    "name": "Gram altın (TL, yaklaşık)"
   },
   "GLOBAL:GOLD_OZ": {
-   "value": 3783.3,
-   "date": "2026-12-04",
+   "value": 3785.3,
+   "date": "2026-12-07",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Ons altın (COMEX vadeli, USD)",
    "currency": "USD"
   },
   "TCMB:EUR": {
-   "value": 54.9838,
-   "date": "2026-12-04",
+   "value": 55.3512,
+   "date": "2026-12-07",
    "source": "TCMB gösterge döviz satış kuru",
    "name": "EUR/TRY"
   },
   "TCMB:USD": {
-   "value": 50.8999,
-   "date": "2026-12-04",
+   "value": 51.0205,
+   "date": "2026-12-07",
    "source": "TCMB gösterge döviz satış kuru",
    "name": "USD/TRY"
   },
   "TEFAS:AFT": {
-   "value": 0.842698,
-   "date": "2026-12-04",
+   "value": 0.826591,
+   "date": "2026-12-07",
    "source": "TEFAS",
    "name": "AK PORTFÖY YENİ TEKNOLOJİLER YABANCI HİSSE SENEDİ FONU"
   },
   "TEFAS:YAY": {
-   "value": 1597.284818,
-   "date": "2026-12-04",
+   "value": 1569.873199,
+   "date": "2026-12-07",
    "source": "TEFAS",
    "name": "YAPI KREDİ PORTFÖY YABANCI TEKNOLOJİ SEKTÖRÜ HİSSE SENEDİ FONU"
   },
   "TEFAS:YKT": {
-   "value": 0.793837,
-   "date": "2026-12-04",
+   "value": 0.787442,
+   "date": "2026-12-07",
    "source": "TEFAS",
    "name": "YAPI KREDİ PORTFÖY ALTIN FONU"
   },
   "TEFAS:YLB": {
-   "value": 2.010847,
-   "date": "2026-12-04",
+   "value": 2.016468,
+   "date": "2026-12-07",
    "source": "TEFAS",
    "name": "YAPI KREDİ PORTFÖY PARA PİYASASI FONU"
   }
  },
  "errors": {},
  "calendar": {
-  "generatedAt": "2026-12-05T07:45:06+00:00",
+  "generatedAt": "2026-12-07T16:55:32+00:00",
   "events": [
-   {
-    "date": "2026-11-25",
-    "time": "16:30",
-    "utc": "2026-11-25T13:30:00+00:00",
-    "kind": "abd-gsyih",
-    "title": "ABD GSYİH (ikinci tahmin)",
-    "source": "BEA",
-    "country": "US",
-    "period": "3. çeyrek 2026",
-    "link": null,
-    "status": "published"
-   },
-   {
-    "date": "2026-11-25",
-    "time": "16:30",
-    "utc": "2026-11-25T13:30:00+00:00",
-    "kind": "abd-pce",
-    "title": "ABD kişisel gelir/harcama ve PCE enflasyonu",
-    "source": "BEA",
-    "country": "US",
-    "period": "Ekim 2026",
-    "link": null,
-    "status": "published"
-   },
    {
     "date": "2026-11-30",
     "time": "10:00",
