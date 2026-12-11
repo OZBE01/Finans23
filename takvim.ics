@@ -9,7 +9,7 @@ REFRESH-INTERVAL;VALUE=DURATION:PT12H
 X-PUBLISHED-TTL:PT12H
 BEGIN:VEVENT
 UID:abd-gsyih-2026-12-23-us@finans23
-DTSTAMP:20261211T082422Z
+DTSTAMP:20261211T171428Z
 SUMMARY:🇺🇸 ABD GSYİH (üçüncü tahmin)
 DESCRIPTION:Kaynak: BEA (resmî takvim). Dönem: 3. çeyrek 2026. Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
 DTSTART:20261223T133000Z
@@ -22,7 +22,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:abd-pce-2026-12-23-us@finans23
-DTSTAMP:20261211T082422Z
+DTSTAMP:20261211T171428Z
 SUMMARY:🇺🇸 ABD kişisel gelir/harcama ve PCE enflasyonu
 DESCRIPTION:Kaynak: BEA (resmî takvim). Dönem: Kasım 2026. Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
 DTSTART:20261223T133000Z
@@ -35,7 +35,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:issizlik-2026-12-30-tr@finans23
-DTSTAMP:20261211T082422Z
+DTSTAMP:20261211T171428Z
 SUMMARY:🇹🇷 İşgücü / işsizlik
 DESCRIPTION:Kaynak: TÜİK (resmî takvim). Dönem: Kasım 2026. Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
 DTSTART:20261230T070000Z
@@ -48,7 +48,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:dis-ticaret-2026-12-31-tr@finans23
-DTSTAMP:20261211T082422Z
+DTSTAMP:20261211T171428Z
 SUMMARY:🇹🇷 Dış ticaret
 DESCRIPTION:Kaynak: TÜİK (resmî takvim). Dönem: Kasım 2026. Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
 DTSTART:20261231T070000Z
@@ -61,7 +61,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:ppk-2027-01-21-tr@finans23
-DTSTAMP:20261211T082422Z
+DTSTAMP:20261211T171428Z
 SUMMARY:🇹🇷 TCMB faiz kararı (PPK)
 DESCRIPTION:Kaynak: TCMB (resmî takvim). Saat bilgisi kaynakta yok. Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
 DTSTART;VALUE=DATE:20270121
@@ -74,7 +74,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:fomc-2027-01-27-us@finans23
-DTSTAMP:20261211T082422Z
+DTSTAMP:20261211T171428Z
 SUMMARY:🇺🇸 Fed faiz kararı (FOMC)
 DESCRIPTION:Kaynak: Fed (resmî takvim). Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
 DTSTART:20270127T190000Z
@@ -87,7 +87,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:abd-gsyih-2027-01-28-us@finans23
-DTSTAMP:20261211T082422Z
+DTSTAMP:20261211T171428Z
 SUMMARY:🇺🇸 ABD GSYİH (öncü tahmin)
 DESCRIPTION:Kaynak: BEA (resmî takvim). Dönem: 4. çeyrek 2026. Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
 DTSTART:20270128T133000Z
@@ -100,7 +100,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:abd-pce-2027-01-28-us@finans23
-DTSTAMP:20261211T082422Z
+DTSTAMP:20261211T171428Z
 SUMMARY:🇺🇸 ABD kişisel gelir/harcama ve PCE enflasyonu
 DESCRIPTION:Kaynak: BEA (resmî takvim). Dönem: Aralık 2026. Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
 DTSTART:20270128T133000Z
@@ -113,7 +113,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:enf-rapor-2027-02-11-tr@finans23
-DTSTAMP:20261211T082422Z
+DTSTAMP:20261211T171428Z
 SUMMARY:🇹🇷 TCMB Enflasyon Raporu
 DESCRIPTION:Kaynak: TCMB (resmî takvim). Saat bilgisi kaynakta yok. Beklenti verisi: Veri yok. Finans23'te Rapor sekmesine bak.
 DTSTART;VALUE=DATE:20270211
