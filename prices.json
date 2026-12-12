@@ -1,7 +1,7 @@
 {
  "app": "Finans23",
- "generatedAt": "2026-12-11T17:14:28+00:00",
- "generatedAtTR": "11.12.2026 20:14",
+ "generatedAt": "2026-12-12T08:11:36+00:00",
+ "generatedAtTR": "12.12.2026 11:11",
  "items": {
   "BIST:ASELS": {
    "value": 349.0,
@@ -60,13 +60,13 @@
    "currency": "TRY"
   },
   "CALC:GRAM_GOLD": {
-   "value": 6142.95,
+   "value": 6151.82,
    "date": "2026-12-11",
    "source": "Hesaplanmış: ons (COMEX vadeli) × USD/TRY ÷ 31,1035 — banka/kuyumcu fiyatından farklıdır",
    "name": "Gram altın (TL, yaklaşık)"
   },
   "GLOBAL:GOLD_OZ": {
-   "value": 3738.3,
+   "value": 3743.7,
    "date": "2026-12-11",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Ons altın (COMEX vadeli, USD)",
@@ -110,23 +110,15 @@
   }
  },
  "errors": {
+  "TEFAS:YKT": "TEFAS JSON yerine başka içerik döndü (bot koruması olabilir)",
+  "TEFAS:YLB": "TEFAS JSON yerine başka içerik döndü (bot koruması olabilir)",
+  "TEFAS:AFT": "TEFAS JSON yerine başka içerik döndü (bot koruması olabilir)",
+  "TEFAS:YAY": "TEFAS JSON yerine başka içerik döndü (bot koruması olabilir)",
   "TAKVIM:Fed-karar": "hata: ValueError: unconverted data remains:  "
  },
  "calendar": {
-  "generatedAt": "2026-12-11T17:14:28+00:00",
+  "generatedAt": "2026-12-12T08:11:36+00:00",
   "events": [
-   {
-    "date": "2026-12-01",
-    "time": "10:00",
-    "utc": null,
-    "kind": "gsyih",
-    "title": "GSYİH (büyüme)",
-    "source": "TÜİK",
-    "country": "TR",
-    "period": "III. Çeyrek: Temmuz-Eylül 2026",
-    "link": "https://data.tuik.gov.tr/Bulten/Index?p=Dönemsel-Gayrisafi-Yurt-İçi-Hasıla-III.-Çeyrek:-Temmuz-Eylül-2026-58214&dil=1",
-    "status": "published"
-   },
    {
     "date": "2026-12-03",
     "time": "10:00",
@@ -292,6 +284,30 @@
     "source": "TCMB",
     "country": "TR",
     "period": null,
+    "link": null,
+    "status": "upcoming"
+   },
+   {
+    "date": "2027-02-25",
+    "time": "16:30",
+    "utc": "2027-02-25T13:30:00+00:00",
+    "kind": "abd-gsyih",
+    "title": "ABD GSYİH (ikinci tahmin)",
+    "source": "BEA",
+    "country": "US",
+    "period": "4. çeyrek 2026",
+    "link": null,
+    "status": "upcoming"
+   },
+   {
+    "date": "2027-02-25",
+    "time": "16:30",
+    "utc": "2027-02-25T13:30:00+00:00",
+    "kind": "abd-pce",
+    "title": "ABD kişisel gelir/harcama ve PCE enflasyonu",
+    "source": "BEA",
+    "country": "US",
+    "period": "Ocak 2027",
     "link": null,
     "status": "upcoming"
    }
