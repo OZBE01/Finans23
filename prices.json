@@ -1,148 +1,120 @@
 {
  "app": "Finans23",
- "generatedAt": "2026-12-12T08:11:36+00:00",
- "generatedAtTR": "12.12.2026 11:11",
+ "generatedAt": "2026-12-14T17:26:48+00:00",
+ "generatedAtTR": "14.12.2026 20:26",
  "items": {
   "BIST:ASELS": {
-   "value": 349.0,
-   "date": "2026-12-11",
+   "value": 354.5,
+   "date": "2026-12-14",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Aselsan",
    "currency": "TRY"
   },
   "BIST:BIMAS": {
-   "value": 375.75,
-   "date": "2026-12-11",
+   "value": 388.0,
+   "date": "2026-12-14",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BİM Birleşik Mağazalar",
    "currency": "TRY"
   },
   "BIST:GLDTR": {
-   "value": 514.25,
-   "date": "2026-12-11",
+   "value": 513.75,
+   "date": "2026-12-14",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "GLDTR",
    "currency": "TRY"
   },
   "BIST:KCHOL": {
-   "value": 178.6,
-   "date": "2026-12-11",
+   "value": 179.3,
+   "date": "2026-12-14",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Koç Holding",
    "currency": "TRY"
   },
   "BIST:PGSUS": {
-   "value": 158.9,
-   "date": "2026-12-11",
+   "value": 159.2,
+   "date": "2026-12-14",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Pegasus",
    "currency": "TRY"
   },
   "BIST:THYAO": {
-   "value": 334.0,
-   "date": "2026-12-11",
+   "value": 332.75,
+   "date": "2026-12-14",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Türk Hava Yolları",
    "currency": "TRY"
   },
   "BIST:XU050": {
-   "value": 10176.42,
-   "date": "2026-12-11",
+   "value": 10272.03,
+   "date": "2026-12-14",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BIST 50 endeksi",
    "currency": "TRY"
   },
   "BIST:XU100": {
-   "value": 10775.95,
-   "date": "2026-12-11",
+   "value": 10888.3,
+   "date": "2026-12-14",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BIST 100 endeksi",
    "currency": "TRY"
   },
   "CALC:GRAM_GOLD": {
-   "value": 6151.82,
-   "date": "2026-12-11",
+   "value": 6060.34,
+   "date": "2026-12-14",
    "source": "Hesaplanmış: ons (COMEX vadeli) × USD/TRY ÷ 31,1035 — banka/kuyumcu fiyatından farklıdır",
    "name": "Gram altın (TL, yaklaşık)"
   },
   "GLOBAL:GOLD_OZ": {
-   "value": 3743.7,
-   "date": "2026-12-11",
+   "value": 3679.4,
+   "date": "2026-12-14",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Ons altın (COMEX vadeli, USD)",
    "currency": "USD"
   },
   "TCMB:EUR": {
-   "value": 55.2962,
-   "date": "2026-12-11",
+   "value": 55.1522,
+   "date": "2026-12-14",
    "source": "TCMB gösterge döviz satış kuru",
    "name": "EUR/TRY"
   },
   "TCMB:USD": {
-   "value": 51.1107,
-   "date": "2026-12-11",
+   "value": 51.2305,
+   "date": "2026-12-14",
    "source": "TCMB gösterge döviz satış kuru",
    "name": "USD/TRY"
   },
   "TEFAS:AFT": {
-   "value": 0.815575,
-   "date": "2026-12-11",
+   "value": 0.788028,
+   "date": "2026-12-14",
    "source": "TEFAS",
    "name": "AK PORTFÖY YENİ TEKNOLOJİLER YABANCI HİSSE SENEDİ FONU"
   },
   "TEFAS:YAY": {
-   "value": 1552.542581,
-   "date": "2026-12-11",
+   "value": 1501.817421,
+   "date": "2026-12-14",
    "source": "TEFAS",
    "name": "YAPI KREDİ PORTFÖY YABANCI TEKNOLOJİ SEKTÖRÜ HİSSE SENEDİ FONU"
   },
   "TEFAS:YKT": {
-   "value": 0.811344,
-   "date": "2026-12-11",
+   "value": 0.798103,
+   "date": "2026-12-14",
    "source": "TEFAS",
    "name": "YAPI KREDİ PORTFÖY ALTIN FONU"
   },
   "TEFAS:YLB": {
-   "value": 2.024708,
-   "date": "2026-12-11",
+   "value": 2.030641,
+   "date": "2026-12-14",
    "source": "TEFAS",
    "name": "YAPI KREDİ PORTFÖY PARA PİYASASI FONU"
   }
  },
  "errors": {
-  "TEFAS:YKT": "TEFAS JSON yerine başka içerik döndü (bot koruması olabilir)",
-  "TEFAS:YLB": "TEFAS JSON yerine başka içerik döndü (bot koruması olabilir)",
-  "TEFAS:AFT": "TEFAS JSON yerine başka içerik döndü (bot koruması olabilir)",
-  "TEFAS:YAY": "TEFAS JSON yerine başka içerik döndü (bot koruması olabilir)",
   "TAKVIM:Fed-karar": "hata: ValueError: unconverted data remains:  "
  },
  "calendar": {
-  "generatedAt": "2026-12-12T08:11:36+00:00",
+  "generatedAt": "2026-12-14T17:26:48+00:00",
   "events": [
-   {
-    "date": "2026-12-03",
-    "time": "10:00",
-    "utc": null,
-    "kind": "tufe",
-    "title": "TÜFE (enflasyon)",
-    "source": "TÜİK",
-    "country": "TR",
-    "period": "Kasım 2026",
-    "link": "https://data.tuik.gov.tr/Bulten/Index?p=Tüketici-Fiyat-Endeksi-Kasım-2026-58299&dil=1",
-    "status": "published"
-   },
-   {
-    "date": "2026-12-03",
-    "time": "10:00",
-    "utc": null,
-    "kind": "ufe",
-    "title": "Yurt içi ÜFE",
-    "source": "TÜİK",
-    "country": "TR",
-    "period": "Kasım 2026",
-    "link": "https://data.tuik.gov.tr/Bulten/Index?p=Yurt-İçi-Üretici-Fiyat-Endeksi-Kasım-2026-58036&dil=1",
-    "status": "published"
-   },
    {
     "date": "2026-12-09",
     "time": "22:00",
