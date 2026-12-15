@@ -248,6 +248,48 @@ def tr_values():
     return latest
 
 
+TCMB_PPK = "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Temel+Faaliyetler/Para+Politikasi/PPK/"
+_AY_NO = {"ocak": 1, "şubat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "haziran": 6, "temmuz": 7, "ağustos": 8, "eylül": 9, "ekim": 10, "kasım": 11, "aralık": 12}
+
+
+def _text(raw):
+    raw = re.sub(r"<script.*?</script>|<style.*?</style>", " ", raw, flags=re.S)
+    return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", raw)))
+
+
+def tcmb_decision(today=None):
+    """Son PPK faiz kararı (TCMB 'Faiz Oranlarına İlişkin Basın Duyurusu').
+    Faiz tablosu yalnızca DEĞİŞİKLİKLERİ yazar; 'sabit tutma' kararları yalnızca bu duyurularda görünür."""
+    today = today or datetime.now(TR).date()
+    for year in (today.year, today.year - 1):
+        page = http(f"{TCMB_PPK}{year}").decode("utf-8", "replace")
+        nums = sorted({int(n) for n in re.findall(rf"/basin/{year}/duy{year}-(\d+)", page, re.I)}, reverse=True)
+        for n in nums[:6]:   # en yeni duyurulardan başla; "Toplantı Özeti" olanları atla
+            url = f"https://www.tcmb.gov.tr/wps/wcm/connect/tr/tcmb+tr/main+menu/duyurular/basin/{year}/duy{year}-{n:02d}"
+            t = _text(http(url).decode("utf-8", "replace"))
+            m = re.search(r"Sayı: \d{4}-\d+ (\d{1,2}) (\w+) (\d{4}) Faiz Oranlarına İlişkin Basın Duyurusu", t)
+            k = re.search(r"politika faizi olan bir hafta vadeli repo ihale faiz oranının (.{0,120}?) karar vermiştir", t)
+            if not (m and k):
+                continue
+            ay = _AY_NO.get(m.group(2).lower().replace("i̇", "i"))
+            if not ay:
+                raise RuntimeError("TCMB karar tarihi okunamadı")
+            d = date(int(m.group(3)), ay, int(m.group(1))).isoformat()
+            vals = [float(x.replace(",", ".")) for x in re.findall(r"yüzde (\d+(?:,\d+)?)", k.group(1))]
+            if "sabit" in k.group(1) and vals:
+                act, val, prev = "sabit bıraktı", vals[0], vals[0]
+            elif len(vals) >= 2 and re.search(r"indiril|düşürül", k.group(1)):
+                act, val, prev = "indirdi", vals[1], vals[0]
+            elif len(vals) >= 2 and re.search(r"yükseltil|artırıl", k.group(1)):
+                act, val, prev = "artırdı", vals[1], vals[0]
+            else:
+                raise RuntimeError("TCMB karar cümlesi okunamadı")
+            return {"TR_POLICY_RATE": {"value": val, "unit": "%", "date": d, "prev": prev, "action": act,
+                                       "period": f"{d[8:10]}.{d[5:7]}.{d[:4]} kararı", "name": "TCMB politika faizi (1 hafta repo)",
+                                       "source": f"TCMB faiz kararı basın duyurusu ({year}-{n:02d})"}}
+    raise RuntimeError("TCMB faiz kararı duyurusu bulunamadı")
+
+
 def _frac(s):
     """'3-3/4' → 3.75, '4' → 4.0"""
     m = re.fullmatch(r"(\d+)(?:-(\d+)/(\d+))?", s.strip())
@@ -287,9 +329,14 @@ def collect(today=None):
         except Exception as e:  # noqa: BLE001
             sources[name] = f"hata: {type(e).__name__}: {str(e)[:120]}"
     # Açıklanan son değerler: her kaynak ayrı; başarısız olanın değeri bir önceki çekimden korunur (fetch_prices.py)
-    for name, fn in (("BLS", bls), ("TCMB-veri", tr_values), ("Fed-karar", fed_decision)):
+    # TCMB-karar, TCMB-veri'den SONRA çalışır: tablodaki politika faizini (yalnızca değişiklikler) en son kararla günceller.
+    for name, fn in (("BLS", bls), ("TCMB-veri", tr_values), ("TCMB-karar", lambda: tcmb_decision(today)), ("Fed-karar", fed_decision)):
         try:
-            latest.update(fn())
+            got = fn()
+            old = latest.get("TR_POLICY_RATE", {}).get("date", "")
+            if name == "TCMB-karar" and old > got["TR_POLICY_RATE"]["date"]:
+                got = {}   # tablo duyurudan daha yeniyse tablo kalır
+            latest.update(got)
             sources[name] = "ok"
         except Exception as e:  # noqa: BLE001
             sources[name] = f"hata: {type(e).__name__}: {str(e)[:120]}"
