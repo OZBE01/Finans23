@@ -1,66 +1,66 @@
 {
  "app": "Finans23",
- "generatedAt": "2026-12-15T08:33:06+00:00",
- "generatedAtTR": "15.12.2026 11:33",
+ "generatedAt": "2026-12-15T11:44:48+00:00",
+ "generatedAtTR": "15.12.2026 14:44",
  "items": {
   "BIST:ASELS": {
-   "value": 344.5,
+   "value": 343.75,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Aselsan",
    "currency": "TRY"
   },
   "BIST:BIMAS": {
-   "value": 384.5,
+   "value": 395.25,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BİM Birleşik Mağazalar",
    "currency": "TRY"
   },
   "BIST:GLDTR": {
-   "value": 514.25,
+   "value": 512.75,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "GLDTR",
    "currency": "TRY"
   },
   "BIST:KCHOL": {
-   "value": 179.5,
+   "value": 181.6,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Koç Holding",
    "currency": "TRY"
   },
   "BIST:PGSUS": {
-   "value": 158.3,
+   "value": 162.8,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Pegasus",
    "currency": "TRY"
   },
   "BIST:THYAO": {
-   "value": 327.75,
+   "value": 337.5,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Türk Hava Yolları",
    "currency": "TRY"
   },
   "BIST:XU050": {
-   "value": 10186.6,
+   "value": 10296.9,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BIST 50 endeksi",
    "currency": "TRY"
   },
   "BIST:XU100": {
-   "value": 10810.45,
+   "value": 10924.14,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BIST 100 endeksi",
    "currency": "TRY"
   },
   "GLOBAL:GOLD_OZ": {
-   "value": 3724.6,
+   "value": 3716.4,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Ons altın (COMEX vadeli, USD)",
@@ -85,8 +85,8 @@
    "name": "AK PORTFÖY YENİ TEKNOLOJİLER YABANCI HİSSE SENEDİ FONU"
   },
   "TEFAS:YAY": {
-   "value": 1501.817421,
-   "date": "2026-12-14",
+   "value": 1548.821299,
+   "date": "2026-12-15",
    "source": "TEFAS",
    "name": "YAPI KREDİ PORTFÖY YABANCI TEKNOLOJİ SEKTÖRÜ HİSSE SENEDİ FONU"
   },
@@ -104,12 +104,16 @@
   }
  },
  "errors": {
-  "TEFAS:YAY": "<urlopen error timed out>",
+  "HISSE_LISTESI": "Gist'te finans23-tickers.json yok (uygulama bir kez eşitlenince oluşur)",
   "CALC:GRAM_GOLD": "Ons ve USD/TRY aynı güne ait değil; hesaplanmadı",
   "TAKVIM:Fed-karar": "hata: ValueError: unconverted data remains:  "
  },
+ "tickers": {
+  "bist": [],
+  "tefas": []
+ },
  "calendar": {
-  "generatedAt": "2026-12-15T08:33:06+00:00",
+  "generatedAt": "2026-12-15T11:44:48+00:00",
   "events": [
    {
     "date": "2026-12-09",
