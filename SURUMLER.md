@@ -9,6 +9,14 @@ Uygulamadaki sürüm, ekranın en üstünde "Finans23" yazısının yanında ve
 
 ---
 
+## Sürüm 1.2 · 15.12.2026
+
+- **Akşam kapanışı her zaman yeniden hesaplar:** Gün içinde girilen fiyat (ekran görüntüsü ya da elle), girişten sonra gelen otomatik çekimle (akşam kapanışı) değişir. Akşam çekiminden sonra girilen fiyat ise bir sonraki çekime kadar korunur.
+- Elle girilen fiyatlar artık giriş saatiyle kaydediliyor.
+- Saati bilinmeyen eski girişlerde de aynı günün çekimi kullanılıyor.
+
+---
+
 ## Sürüm 1.1 · 15.12.2026
 
 - **Yeni simge:** Kütükten büyüyen bir F (yapraklar F'nin kolları), para yığınından filizleniyor; daldan sarkan altın meyvenin üzerinde "23" yazıyor — 2'nin üstü Ö, 3'e sarılan filiz B gibi okunuyor.

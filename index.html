@@ -260,7 +260,7 @@ nav.bottom button.active{color:var(--ac)}
 
   <div class="card" data-sub="varlik" data-sub-label="Varlıklar">
     <div class="card-h"><h2>⚡ 10 Saniyelik Hızlı Güncelleme</h2></div>
-    <p class="hint">Varlığı seç, uygulamadan okuduğun güncel birim fiyatı (ya da bakiyeyi) yaz, kaydet. Girilen değer "Kullanıcı girişi" olarak giriş tarihiyle işaretlenir; daha yeni tarihli son kapanış verisi gelirse hesapta o kullanılır.</p>
+    <p class="hint">Varlığı seç, uygulamadan okuduğun güncel birim fiyatı (ya da bakiyeyi) yaz, kaydet. Girilen değer "Kullanıcı girişi" olarak giriş saatiyle işaretlenir. Girişten sonra otomatik çekim (ör. akşam kapanışı) gelirse hesapta o kullanılır; yani her zaman en son alınan fiyat geçerlidir.</p>
     <div class="f3">
       <label>Varlık<select id="qu-asset"></select></label>
       <label id="qu-val-l">Birim fiyat (TL)<input id="qu-val" inputmode="decimal" placeholder="Örn. 0,8125" autocomplete="off"></label>
@@ -704,7 +704,7 @@ function noteOfDay(d = today0()) {
 const SCHEMA = 2;
 // Uygulama sürümü: büyük güncellemede ana numara artar (Sürüm 2, 3…), küçük düzeltmede ikinci numara (1.1, 1.2…).
 // Her değişiklikte sürüm notunu SURUMLER.md dosyasına da yaz.
-const APP_VERSION = '1.1', APP_VERSION_DATE = '2026-12-15';
+const APP_VERSION = '1.2', APP_VERSION_DATE = '2026-12-15';
 const verLabel = () => 'Sürüm ' + (APP_VERSION.endsWith('.0') ? APP_VERSION.slice(0, -2) : APP_VERSION);
 function merge(base, src) {
   const out = { ...base };
@@ -898,12 +898,12 @@ function priceKeyOf(a) {
   if (a.type === 'fon') { const m = c.match(/(?:^|[^A-Z0-9])([A-Z]{3})(?![A-Z0-9])/); if (m) return 'TEFAS:' + m[1]; }   // TEFAS fon kodları 3 harflidir
   return null;
 }
-// Hesapta kullanılacak fiyat: daha yeni tarihli olan (kullanıcı girişi ya da taze otomatik veri).
+// Hesapta kullanılacak fiyat: en son alınan fiyat. Tarihi daha yeni olan kazanır; aynı günse
+// girişten SONRA yapılan otomatik çekim (ör. akşam kapanışı) kazanır. Saati bilinmeyen eski girişlerde de çekim kazanır.
 function effPrice(a) {
   const auto = mkt(priceKeyOf(a));
   const u = ok(num(a.price)) ? { value: num(a.price), date: a.priceDate || '', src: 'user' } : null;
-  // Ekran görüntüsünden gelen fiyat (priceAt'li) aynı günün daha sonra çekilen otomatik kapanışına yer bırakır.
-  const later = u && auto && a.priceAt && auto.date >= (u.date || '') && (MKT.generatedAt || '') > a.priceAt;
+  const later = u && auto && auto.date >= (u.date || '') && (!a.priceAt || (MKT.generatedAt || '') > a.priceAt);
   if (u && !later && (!auto || (u.date || '') >= auto.date)) return u;
   if (auto) return { value: auto.value, date: auto.date, src: 'auto', it: auto };
   return null;
@@ -2933,7 +2933,7 @@ function bind() {
     if (!ok(v)) { toast('Bir değer gir'); return; }
     if (id === '__cash') setCashBalance(v, 'Hızlı güncelleme');
     else if (id === '__ylb') S.ylbTL = v;
-    else { const a = findBy(S.assets, id); a.price = v; a.priceDate = iso(today0()); delete a.priceAt; if (ok(q)) recordAdjust(a, q, num(a.unitCost), iso(today0()), 'Hızlı güncelleme (adet)'); }
+    else { const a = findBy(S.assets, id); a.price = v; a.priceDate = iso(today0()); a.priceAt = new Date().toISOString(); if (ok(q)) recordAdjust(a, q, num(a.unitCost), iso(today0()), 'Hızlı güncelleme (adet)'); }
     $('#qu-val').value = ''; $('#qu-qty').value = '';
     save(); fillInputs(); toast('Güncellendi ✓');
   };
