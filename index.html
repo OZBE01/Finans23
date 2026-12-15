@@ -208,8 +208,17 @@ nav.bottom button.active{color:var(--ac)}
 </header>
 
 <main>
+<!-- ============ 0. ÖZET (açılış ekranı: yalnızca özet; ayrıntılar diğer sekmelerde) ============ -->
+<section class="tab active" id="t-ozet">
+  <div class="tab-title"><h2>Özet</h2><small id="oz-lbl"></small></div>
+  <div class="card" id="oz-pf"></div>
+  <div class="card" id="oz-todo"></div>
+  <div class="card" id="oz-ai"></div>
+  <div class="card" id="oz-cal"></div>
+</section>
+
 <!-- ============ 1. GENEL & EMİRLER ============ -->
-<section class="tab active" id="t-genel">
+<section class="tab" id="t-genel">
   <div class="tab-title"><h2>Genel &amp; Emirler</h2><small id="today-lbl"></small></div>
   <div class="grid g2" data-sub="ozet" data-sub-label="Özet">
     <div class="card hero" id="countdown"></div>
@@ -262,6 +271,24 @@ nav.bottom button.active{color:var(--ac)}
   <div class="card" data-sub="varlik" data-sub-label="Varlıklar">
     <div class="card-h"><h2>Kayıtlı Varlıklar</h2><button class="btn sm" id="btn-add-asset">+ Varlık</button></div>
     <div id="pf-list" class="list"></div>
+  </div>
+
+  <div class="card" id="imp-card" data-sub="aktar" data-sub-label="📷 Görüntüden aktar">
+    <div class="card-h"><h2>📷 Ekran Görüntüsünden Aktar</h2><span class="tag gray">Gemini · onayınla kaydedilir</span></div>
+    <p class="hint">Banka/aracı kurum uygulamandaki ekranın görüntüsünü seç. Gemini tabloyu okur, sen her satırı kontrol edip düzeltirsin; yalnızca işaretlediğin satırlar kaydedilir.</p>
+    <div class="f2">
+      <label>Ekrandaki ne?<select id="imp-kind">
+        <option value="portfoy">Portföy (eldeki varlıklar)</option>
+        <option value="emir">Emirler (verilen / bekleyen)</option>
+        <option value="alim">Gerçekleşen alımlar</option></select></label>
+      <label>Görüntü<input type="file" id="imp-file" accept="image/*"></label>
+    </div>
+    <div id="imp-edit" hidden>
+      <div class="callout warn">🔒 <b>Göndermeden önce:</b> adın, IBAN, hesap/müşteri numaran görünüyorsa parmağınla üzerinden sürükleyerek <b>karart</b>. Gemini'ye yalnızca karartılmış hâli gider.</div>
+      <div style="margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000"><canvas id="imp-canvas" style="display:block;width:100%;touch-action:none;cursor:crosshair"></canvas></div>
+      <div class="row" style="margin-top:10px"><button class="btn sm" id="imp-undo">↶ Karartmayı geri al</button><button class="btn sm pri" id="imp-read">Gemini ile oku</button><button class="btn sm ghost" id="imp-reset">Vazgeç</button></div>
+    </div>
+    <div id="imp-out"></div>
   </div>
 
   <div class="card" id="alloc-card" data-sub="dagilim" data-sub-label="Dağılım"></div>
@@ -470,7 +497,8 @@ nav.bottom button.active{color:var(--ac)}
 </main>
 
 <nav class="bottom" id="nav" aria-label="Ana sekmeler">
-  <button data-tab="t-genel" class="active"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M8 15h3"/></svg>Emirler</button>
+  <button data-tab="t-ozet" class="active"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>Özet</button>
+  <button data-tab="t-genel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M8 15h3"/></svg>Emirler</button>
   <button data-tab="t-portfoy"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Portföy</button>
   <button data-tab="t-butce"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M16 13h2M2 10h20M6 3h12"/></svg>Bütçe</button>
   <button data-tab="t-takip"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Takip</button>
@@ -856,6 +884,7 @@ function priceKeyOf(a) {
   if (/\bAFT\b/.test(c)) return 'TEFAS:AFT';
   if (/\bYAY\b/.test(c)) return 'TEFAS:YAY';
   if (a.type === 'hisse') { const m = c.match(/^[A-Z0-9]{4,6}/); if (m) return 'BIST:' + m[0]; }
+  if (a.type === 'fon') { const m = c.match(/(?:^|[^A-Z0-9])([A-Z]{3})(?![A-Z0-9])/); if (m) return 'TEFAS:' + m[1]; }   // TEFAS fon kodları 3 harflidir
   return null;
 }
 // Hesapta kullanılacak fiyat: daha yeni tarihli olan (kullanıcı girişi ya da taze otomatik veri).
@@ -1253,13 +1282,315 @@ function renderAI() {
     : `<div class="empty">Henüz yapay zekâ yorumu yok.</div>`;
   $('#ai-gen').disabled = aiBusy() || !G.key;
   $('#ai-gen').textContent = aiBusy() ? 'Hazırlanıyor…' : aiNoteFor(d) ? 'Bugünün yorumunu yeniden oluştur' : 'Bugünün yorumunu oluştur';
+  renderOzet();
 }
 
 /* =========================================================
    RENDER
    ========================================================= */
 function renderAll() {
-  renderGenel(); renderPortfoy(); renderButce(); renderTakip(); renderRaporList(); renderSyncUI(); renderTakvim(); renderAI();
+  renderOzet(); renderGenel(); renderPortfoy(); renderButce(); renderTakip(); renderRaporList(); renderSyncUI(); renderTakvim(); renderAI();
+}
+
+/* ---------- Ekran görüntüsünden aktarma ----------
+   Görüntü yalnızca kullanıcı "Gemini ile oku" deyince, karartılmış ve küçültülmüş hâliyle (EXIF'siz JPEG) gönderilir.
+   Gemini'nin okuduğu hiçbir şey kullanıcı satır satır onaylamadan kaydedilmez. */
+const IMP = { img: null, rects: [], drag: null, rows: [], kind: 'portfoy', total: null, model: '', at: '' };
+const IMP_MAX = 1600;
+const IMP_FIELDS = {
+  portfoy: 'kod, ad, tur ("fon" | "hisse" | "diger"), adet, birim_maliyet (ortalama alış maliyeti, TL), guncel_fiyat (TL), tutar (bu satırın güncel toplam değeri, TL)',
+  emir: 'kod, ad, tur ("fon" | "hisse" | "diger"), yon ("alis" | "satis"), tarih (YYYY-AA-GG), adet, fiyat (TL), tutar (TL), durum ("bekliyor" | "gerceklesti" | "kismi" | "iptal")',
+  alim: 'kod, ad, tur ("fon" | "hisse" | "diger"), yon ("alis" | "satis"), tarih (YYYY-AA-GG), adet, fiyat (TL), tutar (TL)'
+};
+const IMP_WHAT = { portfoy: 'eldeki varlıkları (portföy listesi)', emir: 'verilmiş/bekleyen emirleri', alim: 'gerçekleşmiş alım/satım işlemlerini' };
+function impPrompt(kind) {
+  return `Bu, Türkiye'deki bir banka veya aracı kurum uygulamasının ekran görüntüsü. Görüntüdeki ${IMP_WHAT[kind]} oku.
+Yalnızca şu JSON nesnesini döndür, başka metin yazma:
+{"satirlar":[{${IMP_FIELDS[kind]}}], "ekran_toplami": sayı ya da null, "not": "kısa açıklama ya da boş"}
+KURALLAR:
+- Sadece görüntüde açıkça yazanı oku; tahmin etme, hesaplama yapma. Okunamayan ya da görünmeyen alan için null yaz.
+- Sayıları düz sayı olarak yaz: binlik ayırıcı yok, ondalık ayırıcı nokta (ör. "1.234,56 TL" → 1234.56). Para birimi işareti yazma.
+- "kod": fon kodu veya hisse kodu (ör. YKT, AFT, THYAO). Görünmüyorsa null.
+- Tarihte yıl görünmüyorsa tarih için null yaz.
+- "ekran_toplami": ekranda toplam portföy değeri / toplam tutar yazıyorsa o sayı, yoksa null.
+- Kişi adı, IBAN, hesap/müşteri numarası, telefon gibi kişisel bilgileri ASLA yazma; karartılmış alanları okumaya çalışma.
+- Liste boşsa "satirlar": [] döndür.`;
+}
+const normCode = s => String(s || '').toLocaleUpperCase('tr-TR').replace(/[^A-Z0-9ÇĞİÖŞÜ]/g, '');
+function impMatch(r) {
+  const k = normCode(r.kod), n = normCode(r.ad);
+  return S.assets.find(a => k && String(a.code).split(/[\/(),\s]+/).some(t => normCode(t) === k))
+    || S.assets.find(a => n && n.length > 5 && normCode(a.name) === n) || null;
+}
+const impNum = v => { const n = num(v); return ok(n) ? n : null; };
+const impStr = v => (v == null ? '' : String(v)).replace(/[<>]/g, '').trim().slice(0, 80);
+const impIn = v => v == null ? '' : String(v).replace('.', ',');
+const impDate = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) && pd(v) ? v : '';
+
+/* Görüntü + karartma */
+function impDraw(temp) {
+  const c = $('#imp-canvas'), g = c.getContext('2d');
+  g.drawImage(IMP.img, 0, 0, c.width, c.height);
+  g.fillStyle = '#000';
+  IMP.rects.concat(temp ? [temp] : []).forEach(r => g.fillRect(r.x, r.y, r.w, r.h));
+  if (temp) { g.strokeStyle = '#f59e0b'; g.lineWidth = Math.max(2, c.width / 300); g.strokeRect(temp.x, temp.y, temp.w, temp.h); }
+}
+async function impLoad(file) {
+  if (!file) return;
+  if (!/^image\//.test(file.type)) return toast('Bir resim dosyası seç');
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('Resim açılamadı')); img.src = url; });
+    const k = Math.min(1, IMP_MAX / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = $('#imp-canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    IMP.img = img; IMP.rects = []; IMP.rows = []; IMP.total = null;
+    impDraw(); $('#imp-edit').hidden = false; $('#imp-out').innerHTML = '';
+  } catch (e) { toast(e.message); }
+  finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+}
+function impPt(e) {
+  const c = $('#imp-canvas'), b = c.getBoundingClientRect();
+  return { x: (e.clientX - b.left) * c.width / b.width, y: (e.clientY - b.top) * c.height / b.height };
+}
+const impRect = (a, b) => ({ x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y) });
+function impReset() {
+  IMP.img = null; IMP.rects = []; IMP.rows = []; IMP.total = null;
+  $('#imp-edit').hidden = true; $('#imp-out').innerHTML = ''; $('#imp-file').value = '';
+}
+
+/* Gemini ile okuma */
+async function impRead() {
+  if (!IMP.img) return toast('Önce bir görüntü seç');
+  if (!CFG.gemini.key) return toast('Gemini API anahtarı bu cihazda kayıtlı değil (Rapor → Yapay zekâ yorumu)');
+  if (!navigator.onLine) return toast('Çevrimdışı');
+  const kind = $('#imp-kind').value, btn = $('#imp-read');
+  btn.disabled = true; btn.textContent = 'Okunuyor…';
+  $('#imp-out').innerHTML = '<p class="muted" style="margin-top:10px">Gemini görüntüyü okuyor… (genellikle 10–60 sn)</p>';
+  const data = $('#imp-canvas').toDataURL('image/jpeg', 0.85).split(',')[1];
+  const body = JSON.stringify({
+    contents: [{ role: 'user', parts: [{ text: impPrompt(kind) }, { inline_data: { mime_type: 'image/jpeg', data } }] }],
+    generationConfig: { temperature: 0, responseMimeType: 'application/json' }
+  });
+  try {
+    const first = CFG.gemini.model || await pickModel();
+    let list = [first], j = null, used = '', lastErr = null;
+    for (let i = 0; i < list.length && i < 3; i++) {
+      try { j = await gemGenerate(list[i], body); used = list[i]; break; }
+      catch (e) {
+        lastErr = e;
+        if (!/^(404|429|500|503|504|TIMEOUT)\b/.test(e.message)) throw e;
+        if (list.length === 1) { const all = await modelCandidates().catch(() => []); list = list.concat(all.filter(m => m !== first)); }
+      }
+    }
+    if (!j) throw lastErr;
+    let txt = noteText(j).replace(/^```(?:json)?\s*|\s*```$/g, '');
+    let o; try { o = JSON.parse(txt); } catch { throw new Error('Gemini okunabilir bir tablo döndürmedi; daha net bir görüntüyle tekrar dene'); }
+    const rows = Array.isArray(o) ? o : (o.satirlar || []);
+    IMP.kind = kind; IMP.total = impNum(o.ekran_toplami); IMP.model = used.replace(/^models\//, ''); IMP.at = new Date().toISOString();
+    IMP.note = impStr(o.not);
+    IMP.rows = rows.slice(0, 40).map(r => {
+      const x = {
+        kod: impStr(r.kod).toLocaleUpperCase('tr-TR'), ad: impStr(r.ad), tur: ['fon', 'hisse'].includes(r.tur) ? r.tur : 'fon',
+        yon: r.yon === 'satis' ? 'satis' : 'alis', tarih: impDate(r.tarih), durum: ['bekliyor', 'gerceklesti', 'kismi', 'iptal'].includes(r.durum) ? r.durum : 'bekliyor',
+        adet: impNum(r.adet), birim_maliyet: impNum(r.birim_maliyet), guncel_fiyat: impNum(r.guncel_fiyat), fiyat: impNum(r.fiyat), tutar: impNum(r.tutar)
+      };
+      const a = impMatch(x); x.assetId = a ? a.id : (kind === 'emir' ? '' : '__new');
+      return x;
+    });
+    impRender();
+  } catch (e) {
+    $('#imp-out').innerHTML = `<div class="callout bad">Okunamadı: ${esc(redactKey(e.message))}</div>`;
+  } finally { btn.disabled = false; btn.textContent = 'Gemini ile oku'; }
+}
+
+/* Önizleme: her satır düzenlenebilir; uyarılar ve "zaten kayıtlı" kontrolü */
+function impCheck(x, kind) {
+  const w = [], a = findBy(S.assets, x.assetId);
+  const p = kind === 'portfoy' ? x.guncel_fiyat : x.fiyat;
+  if (ok(x.adet) && ok(p) && ok(x.tutar) && x.tutar > 0 && Math.abs(x.adet * p - x.tutar) / x.tutar > 0.02)
+    w.push(`Adet × fiyat (${fTL(x.adet * p)}) ekrandaki tutarla (${fTL(x.tutar)}) tutmuyor — rakamları kontrol et`);
+  let dup = false, same = false, block = '';
+  if (kind === 'portfoy') {
+    if (!ok(x.adet)) block = 'Adet okunamadı';
+    if (a && ok(x.adet) && num(a.qty) === x.adet && (!ok(x.birim_maliyet) || num(a.unitCost) === x.birim_maliyet) && (!ok(x.guncel_fiyat) || num(a.price) === x.guncel_fiyat)) same = true;
+    if (!a && !ok(x.birim_maliyet)) w.push('Birim maliyet yok; yeni varlığın kâr/zararı hesaplanamaz');
+  } else if (kind === 'emir') {
+    if (!x.tarih) block = 'Tarih yok — elle gir';
+    else if (!ok(x.tutar) && !(ok(x.adet) && ok(x.fiyat))) block = 'Tutar yok — elle gir';
+    const amt = ok(x.tutar) ? x.tutar : (ok(x.adet) && ok(x.fiyat) ? round2(x.adet * x.fiyat) : null);
+    dup = S.orders.some(o => o.date === x.tarih && Math.abs((num(o.amount) || 0) - (amt || 0)) < 0.01 && String(o.code).split(/[\/(),\s]+/).some(t => normCode(t) === normCode(x.kod)));
+  } else {
+    if (x.yon === 'satis') block = 'Satışlar buradan kaydedilmez; İşlem geçmişi → Satış ile gir';
+    else if (!a && x.assetId !== '__new') block = 'Varlık seç';
+    else if (!x.tarih) block = 'Tarih yok — elle gir';
+    else if (!ok(x.adet) || !(ok(x.tutar) || ok(x.fiyat))) block = 'Adet ve tutar/fiyat gerekli';
+    dup = !!a && (S.transactions || []).some(t => t.type === 'alis' && t.assetId === a.id && t.date === x.tarih && Math.abs((num(t.qty) || 0) - (x.adet || 0)) < 1e-6);
+  }
+  return { w, dup, same, block };
+}
+function impRender() {
+  const kind = IMP.kind, rows = IMP.rows;
+  const opts = (sel, withNew) => (withNew ? `<option value="__new"${sel === '__new' ? ' selected' : ''}>➕ Yeni varlık olarak ekle</option>` : '<option value="">— Varlık seç —</option>')
+    + S.assets.map(a => `<option value="${a.id}"${a.id === sel ? ' selected' : ''}>${esc(a.code)}</option>`).join('');
+  const inp = (i, f, v, l, t = 'text') => `<label>${l}<input data-i="${i}" data-f="${f}" ${t === 'date' ? 'type="date"' : 'inputmode="decimal"'} value="${esc(t === 'date' ? v : impIn(v))}" autocomplete="off"></label>`;
+  const items = rows.map((x, i) => {
+    const c = impCheck(x, kind), a = findBy(S.assets, x.assetId);
+    const on = x.on !== undefined ? x.on : !(c.block || c.dup || c.same);
+    const tag = c.block ? `<span class="tag nodata">${esc(c.block)}</span>` : c.same ? '<span class="tag gray">Değişiklik yok</span>' : c.dup ? '<span class="tag warn">Zaten kayıtlı olabilir</span>'
+      : kind === 'portfoy' ? (a ? `<span class="tag saved">Güncellenecek: ${esc(a.code)}</span>` : '<span class="tag warn">Yeni varlık</span>') : '<span class="tag saved">Eklenecek</span>';
+    let f = '';
+    if (kind === 'portfoy') f = `<div class="f2"><label>Varlık<select data-i="${i}" data-f="assetId">${opts(x.assetId, true)}</select></label>
+        ${x.assetId === '__new' ? `<label>Tür<select data-i="${i}" data-f="tur"><option value="fon"${x.tur === 'fon' ? ' selected' : ''}>Fon</option><option value="hisse"${x.tur === 'hisse' ? ' selected' : ''}>Hisse</option></select></label>` : '<span></span>'}
+        ${inp(i, 'adet', x.adet, 'Adet / pay')}${inp(i, 'birim_maliyet', x.birim_maliyet, 'Birim maliyet (TL)')}${inp(i, 'guncel_fiyat', x.guncel_fiyat, 'Güncel fiyat (ekrandan)')}</div>
+        ${a ? `<p class="meta" style="margin:6px 0 0">Şu an kayıtlı: ${fQ(num(a.qty))} adet · birim maliyet ${ok(num(a.unitCost)) ? fN(num(a.unitCost), a.type === 'fon' ? 6 : 2) + ' TL' : ND}</p>` : ''}`;
+    else if (kind === 'emir') f = `<div class="f2">${inp(i, 'tarih', x.tarih, 'Tarih', 'date')}${inp(i, 'tutar', x.tutar, 'Tutar (TL)')}
+        <label>Durum<select data-i="${i}" data-f="durum">${[['bekliyor', 'Verildi / bekliyor'], ['kismi', 'Kısmen gerçekleşti'], ['gerceklesti', 'Gerçekleşti'], ['iptal', 'İptal']].map(([v, l]) => `<option value="${v}"${x.durum === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label>Yön<select data-i="${i}" data-f="yon"><option value="alis"${x.yon === 'alis' ? ' selected' : ''}>Alış</option><option value="satis"${x.yon === 'satis' ? ' selected' : ''}>Satış</option></select></label></div>`;
+    else f = `<div class="f2"><label>Varlık<select data-i="${i}" data-f="assetId">${opts(x.assetId, true)}</select></label>
+        ${x.assetId === '__new' ? `<label>Tür<select data-i="${i}" data-f="tur"><option value="fon"${x.tur === 'fon' ? ' selected' : ''}>Fon</option><option value="hisse"${x.tur === 'hisse' ? ' selected' : ''}>Hisse</option></select></label>` : '<span></span>'}
+        ${inp(i, 'tarih', x.tarih, 'Tarih', 'date')}${inp(i, 'adet', x.adet, 'Adet / pay')}${inp(i, 'fiyat', x.fiyat, 'Fiyat (TL)')}${inp(i, 'tutar', x.tutar, 'Tutar (TL)')}</div>
+        ${x.yon === 'satis' ? '<p class="meta" style="margin:6px 0 0">Ekranda satış olarak görünüyor.</p>' : ''}`;
+    return `<div class="item" style="margin-top:10px">
+      <div class="item-h" style="align-items:flex-start"><label class="check" style="display:flex;gap:10px;align-items:flex-start;color:var(--tx)"><input type="checkbox" data-i="${i}" data-f="on" ${on && !c.block ? 'checked' : ''} ${c.block ? 'disabled' : ''}>
+        <span><b>${esc(x.kod || '(kod yok)')}</b><span class="meta" style="display:block">${esc(x.ad)}${ok(x.tutar) ? ' · ekranda ' + fTL(x.tutar) : ''}</span></span></label></div>
+      <div style="margin-top:6px">${tag}</div>
+      <div style="margin-top:8px">${f}</div>
+      ${c.w.map(m => `<div class="callout warn">⚠️ ${esc(m)}</div>`).join('')}
+    </div>`;
+  }).join('');
+  let sumMsg = '';
+  if (kind === 'portfoy' && ok(IMP.total)) {
+    const s = rows.reduce((t, x) => t + (ok(x.tutar) ? x.tutar : 0), 0), d = Math.abs(s - IMP.total);
+    sumMsg = `<div class="callout ${d <= Math.max(1, IMP.total * 0.01) ? 'ok' : 'warn'}">${d <= Math.max(1, IMP.total * 0.01) ? '✅' : '⚠️'} Satırların toplamı ${fTL(s)}, ekrandaki toplam ${fTL(IMP.total)}${d <= Math.max(1, IMP.total * 0.01) ? ' — tutuyor.' : ' — tutmuyor; eksik ya da yanlış okunan satır olabilir.'}</div>`;
+  }
+  const n = rows.filter((x, i) => { const c = impCheck(x, kind); return !c.block && (x.on !== undefined ? x.on : !(c.dup || c.same)); }).length;
+  $('#imp-out').innerHTML = `<div class="sep"></div>
+    <div class="card-h"><h3 style="margin:0">Okunanlar (${rows.length} satır)</h3><span class="tag auto">${esc(IMP.model)}</span></div>
+    <p class="hint" style="margin:4px 0 0">Yapay zekâ rakamları yanlış okuyabilir. Her satırı banka ekranınla karşılaştır, gerekirse düzelt. Yalnızca işaretli satırlar kaydedilir.</p>
+    ${IMP.note ? `<p class="hint" style="margin:4px 0 0">Gemini notu: ${esc(IMP.note)}</p>` : ''}
+    ${sumMsg}
+    ${rows.length ? items : '<div class="empty">Görüntüde okunacak satır bulunamadı.</div>'}
+    ${kind === 'alim' && rows.length ? `<label class="check" style="margin-top:12px"><input type="checkbox" id="imp-deduct"> Alım tutarlarını vadesiz nakitten düş <span class="muted">(bakiyeni zaten güncellediysen işaretleme)</span></label>` : ''}
+    ${kind === 'portfoy' && rows.length ? '<p class="hint" style="margin-top:10px">Kayıtlı bir varlığın adedi/maliyeti değişirse İşlem geçmişine "düzeltme" olarak yazılır. Ekrandaki güncel fiyat, kullanıcı girişi fiyatı olarak bugünün tarihiyle kaydedilir. Yeni varlıkta stopaj fon için %17,5, hisse için %0 varsayılır; farklıysa Düzenle\'den değiştir.</p>' : ''}
+    ${rows.length ? `<div class="row" style="margin-top:12px"><button class="btn pri" id="imp-save" ${n ? '' : 'disabled'}>Seçilenleri kaydet (${n})</button></div>` : ''}`;
+}
+// Yeni varlık: uygulamanın diğer "yeni varlık" yollarıyla aynı varsayılanlar (fon %17,5 / hisse %0 stopaj).
+function impNewAsset(x) {
+  const isFon = x.tur !== 'hisse';
+  return { id: uid(), code: x.kod || x.ad || 'YENİ', name: x.ad || x.kod || '', group: isFon ? 'Fon' : 'Hisse', type: isFon ? 'fon' : 'hisse', qty: 0, unitCost: null, taxRate: isFon ? 17.5 : 0, price: null, priceDate: null, note: 'Ekran görüntüsünden eklendi' };
+}
+function impField(el) {
+  const x = IMP.rows[+el.dataset.i], f = el.dataset.f; if (!x) return;
+  if (f === 'on') x.on = el.checked;
+  else if (['assetId', 'tur', 'durum', 'yon'].includes(f)) { x[f] = el.value; }
+  else if (f === 'tarih') x.tarih = impDate(el.value);
+  else x[f] = impNum(el.value);
+}
+function impSave() {
+  const kind = IMP.kind, d = iso(today0()), note = 'Ekran görüntüsünden aktarıldı (' + IMP.model + ')';
+  const sel = IMP.rows.filter(x => { const c = impCheck(x, kind); return !c.block && (x.on !== undefined ? x.on : !(c.dup || c.same)); });
+  if (!sel.length) return toast('İşaretli satır yok');
+  if (!confirm(`${sel.length} satır kaydedilsin mi? (Kaydetmeden önce otomatik güvenlik kopyası alınır.)`)) return;
+  safetyCopy('Görüntüden aktarma öncesi');
+  let nAdd = 0, nUpd = 0;
+  sel.forEach(x => {
+    const a = findBy(S.assets, x.assetId);
+    if (kind === 'portfoy') {
+      const px = ok(x.guncel_fiyat) ? x.guncel_fiyat : null;
+      if (a) { const ch = recordAdjust(a, x.adet, ok(x.birim_maliyet) ? x.birim_maliyet : num(a.unitCost), d, note); if (px != null) { a.price = px; a.priceDate = d; } if (ch || px != null) nUpd++; }
+      else { const na = impNewAsset(x); S.assets.push(na); recordAdjust(na, x.adet, ok(x.birim_maliyet) ? x.birim_maliyet : null, d, note); if (px != null) { na.price = px; na.priceDate = d; } nAdd++; }
+    } else if (kind === 'emir') {
+      const amt = ok(x.tutar) ? x.tutar : round2(x.adet * x.fiyat);
+      const st = { bekliyor: 'verildi', kismi: 'kismi', gerceklesti: 'gerceklesti', iptal: 'iptal' }[x.durum] || 'verildi';
+      S.orders.push({ id: uid(), date: x.tarih, dateEnd: '', code: x.kod || x.ad, name: x.ad || x.kod, amount: amt, status: st, fills: [],
+        note: (x.yon === 'satis' ? 'SATIŞ emri · ' : '') + note + (ok(x.adet) ? ` · ${fQ(x.adet)} adet` : '') + (ok(x.fiyat) ? ` · fiyat ${fN(x.fiyat, 6)} TL` : '') });
+      nAdd++;
+    } else {
+      const amount = ok(x.tutar) ? x.tutar : round2(x.adet * x.fiyat);
+      let asset = a;
+      if (!asset) { asset = impNewAsset(x); asset.price = ok(x.fiyat) ? x.fiyat : round2(amount / x.adet); asset.priceDate = x.tarih; S.assets.push(asset); }
+      applyBuy({ asset, qty: x.adet, price: ok(x.fiyat) ? x.fiyat : amount / x.adet, amount, fee: 0, date: x.tarih, note, deduct: !!($('#imp-deduct') || {}).checked });
+      nAdd++;
+    }
+  });
+  save();
+  const msg = kind === 'portfoy' ? `${nUpd} varlık güncellendi, ${nAdd} yeni varlık eklendi` : kind === 'emir' ? `${nAdd} emir eklendi` : `${nAdd} alım kaydedildi`;
+  impReset();
+  $('#imp-out').innerHTML = `<div class="callout ok">✅ ${msg}. Geri almak istersen: Rapor → Yedek & Ayarlar → güvenlik kopyaları.</div>`;
+  toast(msg);
+}
+function bindImport() {
+  $('#imp-file').addEventListener('change', e => impLoad(e.target.files[0]));
+  const c = $('#imp-canvas');
+  c.addEventListener('pointerdown', e => { if (!IMP.img) return; c.setPointerCapture(e.pointerId); IMP.drag = impPt(e); e.preventDefault(); });
+  c.addEventListener('pointermove', e => { if (IMP.drag) impDraw(impRect(IMP.drag, impPt(e))); });
+  const end = e => { if (!IMP.drag) return; const r = impRect(IMP.drag, impPt(e)); IMP.drag = null; if (r.w > 6 && r.h > 6) IMP.rects.push(r); impDraw(); };
+  c.addEventListener('pointerup', end); c.addEventListener('pointercancel', () => { IMP.drag = null; impDraw(); });
+  $('#imp-undo').onclick = () => { IMP.rects.pop(); if (IMP.img) impDraw(); };
+  $('#imp-reset').onclick = impReset;
+  $('#imp-read').onclick = impRead;
+  $('#imp-kind').addEventListener('change', () => { if (IMP.rows.length) { IMP.rows = []; $('#imp-out').innerHTML = '<p class="hint" style="margin-top:10px">Tür değişti; "Gemini ile oku" ile tekrar okut.</p>'; } });
+  const out = $('#imp-out');
+  out.addEventListener('change', e => { const el = e.target.closest('[data-f]'); if (!el) return; impField(el); impRender(); });
+  out.addEventListener('click', e => { if (e.target.closest('#imp-save')) impSave(); });
+}
+
+/* ---------- 0. Özet ----------
+   Yalnızca diğer sekmelerde zaten hesaplanan bilgileri kısaca gösterir; yeni veri üretmez. */
+const goBtn = (tab, label, sel) => `<button class="btn sm" data-go="${tab}"${sel ? ` data-go-el="${sel}"` : ''}>${label} →</button>`;
+function aiShort(text) {
+  const m = /BUGÜN NE OLDU\?\s*\n([\s\S]*?)(?=\n\s*(?:AÇIKLANAN VERİLER|PORTFÖYÜNE ETKİSİ|KAVRAM KÖŞESİ|KENDİNE SOR|UYARI)\b|$)/.exec(text || '');
+  let s = (m ? m[1] : (text || '')).trim().replace(/\s*\n+\s*/g, ' ');
+  if (s.length > 480) { const cut = s.slice(0, 480), i = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? ')); s = (i > 200 ? cut.slice(0, i + 1) : cut + '…'); }
+  return s;
+}
+function renderOzet() {
+  if (!$('#oz-pf')) return;
+  const t = today0(), d = iso(t);
+  $('#oz-lbl').textContent = fDL(t);
+
+  // 1) Portföy
+  const T = portfolioTotals(), pl = ok(T.value) ? T.value - T.cost : null;
+  $('#oz-pf').innerHTML = `<div class="card-h"><h2>Portföyün</h2>${anyFresh() ? '<span class="tag auto">Son kapanışa göre</span>' : tagNone('Güncel fiyat yok')}</div>
+    <div class="kpis">
+      <div class="kpi"><div class="l">Piyasa değeri</div><div class="v ${ok(T.value) ? '' : 'nodata'}">${fTL(T.value)}</div><div class="s">${T.missing.length ? 'Fiyatı olmayan: ' + esc(T.missing.join(', ')) : 'Maliyet: ' + fTL(T.cost)}</div></div>
+      <div class="kpi"><div class="l">Kâr / Zarar (brüt)</div><div class="v ${cls(pl)}">${ok(pl) ? fTL(pl) : ND}</div><div class="s">${ok(pl) && T.cost ? fPct(pl / T.cost * 100) + ' · stopaj öncesi' : 'Tüm fiyatlar gerekli'}</div></div>
+      <div class="kpi"><div class="l">Nakit (vadesiz)</div><div class="v">${fTL(num(S.cash))}</div><div class="s">${esc(txtUser(S.cashDate))}</div></div>
+      <div class="kpi"><div class="l">Fiyatların son çekimi</div><div class="v" style="font-size:15px">${MKT.generatedAt ? esc(MKT.generatedAtTR || fDT(MKT.generatedAt)) : ND}</div><div class="s">Fon: TEFAS · hisse/altın: gecikmeli</div></div>
+    </div>
+    <div class="acts" style="margin-top:10px">${goBtn('t-portfoy', 'Varlıklar ve ayrıntılar')}${goBtn('t-portfoy', '📷 Görüntüden aktar', '#imp-card')}</div>`;
+
+  // 2) Yapılacaklar (emirler, alım günü, hatırlatıcılar, görevler)
+  const b = bufferCalc(), n = b.n, out = [];
+  const ords = S.orders.filter(o => activeOrder(o) && o.date && dayDiff(t, new Date(o.date + 'T00:00')) <= 7)
+    .sort((x, y) => x.date.localeCompare(y.date));
+  ords.forEach(o => out.push(`<div class="item"><b>${esc(o.code)}</b> · ${fTL(remainingAmt(o))}<div class="meta">${fD(o.date)} · ${esc(STATUS[o.status] || o.status)}</div></div>`));
+  if (n.days <= 7 && b.needLow > 0) out.push(`<div class="callout warn">💸 Alım gününe ${n.days === 0 ? 'bugün' : n.days + ' gün'} var; vadesizde en az <b>${fTL(b.needLow)}</b> eksik (%5 tampon dahil).</div>`);
+  S.reminders.filter(r => { const x = nextOcc(r, t); return x && +x === +t; })
+    .forEach(r => out.push(`<div class="callout info">⏰ <b>${esc(r.time)} · ${esc(r.title)}</b></div>`));
+  S.tasks.filter(x => !x.done && x.due && x.due <= d)
+    .forEach(x => out.push(`<div class="callout bad">Görev: ${esc(x.text)} (${fD(x.due)})</div>`));
+  $('#oz-todo').innerHTML = `<div class="card-h"><h2>Yapılacaklar</h2><span class="tag saved">Sıradaki alım: ${n.days === 0 ? 'bugün' : n.days + ' gün sonra'}</span></div>
+    <p class="hint" style="margin:0 0 8px">${fDL(n.date)} · hedef tutar ${fTL(b.t.amount)}</p>
+    ${out.length ? out.join('') : '<p class="muted" style="margin:0">Önümüzdeki 7 günde bekleyen emir, bugün hatırlatıcı veya gecikmiş görev yok.</p>'}
+    <div class="acts" style="margin-top:10px">${goBtn('t-genel', 'Emirler')}${goBtn('t-takip', 'Hatırlatıcılar')}</div>`;
+
+  // 3) Yapay zekâ yorumu — yalnızca "Bugün ne oldu?" bölümü
+  const note = aiNoteFor(d) || (S.aiNotes || []).slice(-1)[0];
+  $('#oz-ai').innerHTML = `<div class="card-h"><h2>🤖 Bugünün kısa yorumu</h2>${note ? `<span class="tag auto">${fD(note.date)}</span>` : ''}</div>
+    ${aiBusy() ? '<p class="muted" style="margin:0">Hazırlanıyor…</p>'
+      : note ? `<p style="margin:0;line-height:1.6">${esc(aiShort(note.text))}</p>${note.date !== d ? `<p class="hint" style="margin:6px 0 0">Bugünün yorumu henüz yok; bu, ${fD(note.date)} tarihli son yorum.</p>` : ''}
+        <p class="hint" style="margin:6px 0 0">Yapay zekâ üretimi; hata içerebilir, yatırım tavsiyesi değildir.</p>`
+      : `<p class="muted" style="margin:0">Henüz yorum yok.${CFG.gemini.key ? '' : ' Gemini API anahtarı bu cihazda kayıtlı değil.'}</p>`}
+    <div class="acts" style="margin-top:10px">${goBtn('t-rapor', 'Tamamını oku', '#ai-card')}</div>`;
+
+  // 4) Yaklaşan resmî veri açıklamaları (21 gün içinde ilk 4)
+  const up = calRange(t, 21, 'upcoming').slice(0, 4);
+  $('#oz-cal').innerHTML = `<div class="card-h"><h2>Yaklaşan veri açıklamaları</h2><span class="tag saved">Resmî takvimler</span></div>
+    ${!CAL() ? `<p class="muted" style="margin:0">Takvim: ${ND}</p>` : up.length ? up.map(e => `<p style="margin:4px 0">• <b>${fD(e.date)}${e.time ? ' ' + esc(e.time) : ''}</b> ${FLAG(e.country)} ${esc(e.title)}${e.period ? ` <span class="muted">(${esc(e.period)})</span>` : ''}</p>`).join('')
+      : '<p class="muted" style="margin:0">Önümüzdeki 3 haftada takvimde olay yok.</p>'}
+    <div class="acts" style="margin-top:10px">${goBtn('t-takip', 'Takvim ve son değerler', '#cal-card')}</div>`;
 }
 
 /* ---------- 1. Genel ---------- */
@@ -2125,8 +2456,14 @@ async function pullRemote() {
 }
 async function pushRemote(dir = 'Buluta kaydedildi') {
   const env = await wrap(S);
-  await gh('/gists/' + encodeURIComponent(CFG.gistId), { method: 'PATCH', body: JSON.stringify({ files: { [GIST_FILE]: { content: JSON.stringify(env) } } }) });
+  await gh('/gists/' + encodeURIComponent(CFG.gistId), { method: 'PATCH', body: JSON.stringify({ files: { [GIST_FILE]: { content: JSON.stringify(env) }, [TICKER_FILE]: { content: JSON.stringify(tickerList()) } } }) });
   markSynced(dir, S.updatedAt);
+}
+// GitHub fiyat çekiminin hangi kodları çekeceği: yalnızca kod listesi (adet, maliyet, kişisel bilgi yok; şifrelenmez).
+const TICKER_FILE = 'finans23-tickers.json';
+function tickerList() {
+  const keys = [...new Set(S.assets.map(priceKeyOf).filter(Boolean))].sort();
+  return { format: 'finans23-tickers', v: 1, bist: keys.filter(k => k.startsWith('BIST:')).map(k => k.slice(5)), tefas: keys.filter(k => k.startsWith('TEFAS:')).map(k => k.slice(6)) };
 }
 function markSynced(dir, remoteAt) {
   Object.assign(CFG, { lastSync: new Date().toISOString(), lastSyncDir: dir, lastRemoteAt: remoteAt, dirty: false, lastError: '', conflict: null });
@@ -2459,6 +2796,8 @@ const setHdrH = () => document.documentElement.style.setProperty('--hdr-h', ($('
 
 function bind() {
   $('#nav').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); });
+  bindImport();
+  $('#t-ozet').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; const el = b.dataset.goEl && $(b.dataset.goEl); el ? reveal(el) : showTab(b.dataset.go); });
   $('#theme-btn').onclick = () => { CFG.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; saveCfg(); applyTheme(); $('#cfg-theme').value = CFG.theme; };
   $('#cfg-theme').onchange = e => { CFG.theme = e.target.value; saveCfg(); applyTheme(); };
   $('#sync-pill').onclick = () => syncReady() && !CFG.conflict && !needPass() ? runSync('smart') : reveal($('#sync-card'));
@@ -2719,7 +3058,7 @@ bind();
 fillInputs();
 renderAll();
 loadReport([...S.reports].sort((a, b) => b.date.localeCompare(a.date))[0] || null);
-showTab(sessionStorage.getItem('f23.tab') || 't-genel');
+showTab(sessionStorage.getItem('f23.tab') || 't-ozet');
 const syncP = CFG.autoSync && syncReady() ? runSync('smart', true).then(() => dailyBackup()) : Promise.resolve(dailyBackup());
 Promise.allSettled([syncP, loadMarket()]).then(() => aiAuto());   // yorum, eşitleme ve piyasa verisi geldikten sonra (diğer cihaz zaten oluşturduysa tekrar etmez)
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});

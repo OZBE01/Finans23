@@ -40,6 +40,28 @@ YAHOO_SRC = "Yahoo Finance (gecikmeli, resmî değil)"
 OZ_GRAM = 31.1034768
 
 
+# Uygulamanın Gist'e yazdığı kod listesi (finans23-tickers.json): yeni eklenen hisse/fonlar da çekilir.
+# Gist kimliği koda yazılmaz; GitHub Actions Secrets'taki F23_GIST_ID'den okunur. Tanımlı değilse yalnızca sabit liste çekilir.
+TICKER_FILE = "finans23-tickers.json"
+MAX_EXTRA = 30
+
+
+def extra_tickers():
+    gid = os.environ.get("F23_GIST_ID", "").strip()
+    if not gid:
+        return [], [], None
+    if not re.fullmatch(r"[0-9a-fA-F]{20,40}", gid):
+        return [], [], "F23_GIST_ID biçimi geçersiz"
+    g = json.loads(http(f"https://api.github.com/gists/{gid}", headers={"Accept": "application/vnd.github+json"}))
+    f = (g.get("files") or {}).get(TICKER_FILE)
+    if not f:
+        return [], [], f"Gist'te {TICKER_FILE} yok (uygulama bir kez eşitlenince oluşur)"
+    j = json.loads(http(f["raw_url"]) if f.get("truncated") else f["content"])
+    bist = [c for c in j.get("bist", []) if isinstance(c, str) and re.fullmatch(r"[A-Z0-9]{3,6}", c)][:MAX_EXTRA]
+    tefas = [c for c in j.get("tefas", []) if isinstance(c, str) and re.fullmatch(r"[A-Z0-9]{3}", c)][:MAX_EXTRA]
+    return bist, tefas, None
+
+
 def http(url, data=None, headers=None, timeout=30):
     h = {"User-Agent": UA, "Accept": "*/*"}
     h.update(headers or {})
@@ -112,7 +134,7 @@ def fetch_yahoo(symbol):
     if price is None or ts is None:
         raise RuntimeError("Yahoo fiyat/tarih yok")
     tz = timezone(timedelta(seconds=meta.get("gmtoffset", 10800)))
-    return float(price), datetime.fromtimestamp(ts, tz).date().isoformat(), meta.get("currency")
+    return float(price), datetime.fromtimestamp(ts, tz).date().isoformat(), meta.get("currency"), meta.get("longName") or meta.get("shortName")
 
 
 def main():
@@ -120,17 +142,29 @@ def main():
         with open(OUT, encoding="utf-8") as f:
             _old = json.load(f)
             prev, prev_cal = _old.get("items", {}), _old.get("calendar")
+            prev_tk = _old.get("tickers") or {}
     except (OSError, ValueError):
-        prev, prev_cal = {}, None
+        prev, prev_cal, prev_tk = {}, None, {}
 
     items, errors = {}, {}
+    funds, yahoo = list(TEFAS_FUNDS), dict(YAHOO)
+    try:
+        xb, xt, why = extra_tickers()
+        if why:
+            errors["HISSE_LISTESI"] = why
+    except Exception as e:  # noqa: BLE001  (ör. GitHub API sınırı) → önceki başarılı liste kullanılır
+        xb, xt = prev_tk.get("bist", []), prev_tk.get("tefas", [])
+        errors["HISSE_LISTESI"] = f"Kod listesi okunamadı ({type(e).__name__}); önceki liste kullanıldı"
+    funds += [c for c in xt if c not in funds]
+    for c in xb:
+        yahoo.setdefault(f"BIST:{c}", (f"{c}.IS", None))
 
     def keep_prev(key, err):
         errors[key] = str(err)[:200]
         if key in prev:
             items[key] = prev[key]
 
-    for n, code in enumerate(TEFAS_FUNDS):
+    for n, code in enumerate(funds):
         key = f"TEFAS:{code}"
         if n:
             time.sleep(2)  # istekleri art arda yığmamak için
@@ -145,10 +179,10 @@ def main():
         for k in ("TCMB:USD", "TCMB:EUR"):
             keep_prev(k, e)
 
-    for key, (sym, name) in YAHOO.items():
+    for key, (sym, name) in yahoo.items():
         try:
-            v, d, cur = fetch_yahoo(sym)
-            items[key] = {"value": v, "date": d, "source": YAHOO_SRC, "name": name, "currency": cur}
+            v, d, cur, long_name = fetch_yahoo(sym)
+            items[key] = {"value": v, "date": d, "source": YAHOO_SRC, "name": name or long_name or key[5:], "currency": cur}
         except Exception as e:  # noqa: BLE001
             keep_prev(key, e)
 
@@ -193,6 +227,7 @@ def main():
         "generatedAtTR": datetime.now(TR).strftime("%d.%m.%Y %H:%M"),
         "items": dict(sorted(items.items())),
         "errors": errors,
+        "tickers": {"bist": xb, "tefas": xt},
         "calendar": calendar,
     }
     with open(OUT, "w", encoding="utf-8") as f:
