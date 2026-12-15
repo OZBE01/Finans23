@@ -1,6 +1,6 @@
 // Finans23 Service Worker — çevrimdışı açılış için uygulama kabuğunu önbelleğe alır.
 // Strateji: önce ağ (her zaman en güncel sürüm), ağ yoksa önbellek.
-const CACHE = 'finans23-v14';
+const CACHE = 'finans23-v15';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -19,6 +19,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   // GitHub API ve dış kaynaklar asla önbelleğe alınmaz.
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  // Sorgu parametreli istekler (ör. prices.json?t=…) her seferinde farklı adres olur; önbelleğe yazılmaz, yoksa önbellek sınırsız büyür.
+  if (url.search) { e.respondWith(fetch(e.request).catch(() => caches.match(e.request, { ignoreSearch: true }))); return; }
   e.respondWith(
     fetch(e.request)
       .then(res => {

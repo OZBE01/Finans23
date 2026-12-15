@@ -1818,6 +1818,8 @@ function buyModal() {
     onSubmit: v => {
       const q = num(v.qty), p = num(v.price), fee = num(v.fee) || 0;
       if (!(q > 0) || !(p > 0) || !v.date) { toast('Tarih, adet ve fiyat gerekli'); return false; }
+      const cost = (num(v.amount) ?? round2(q * p)) + fee;
+      if (v.deduct && ok(num(S.cash)) && num(S.cash) - cost < 0 && !confirm('Bu alımdan sonra vadesiz bakiye ' + fTL(num(S.cash) - cost) + ' olur (eksi). Yine de kaydedilsin mi?')) return false;
       applyBuy({ asset: findBy(S.assets, v.asset), qty: q, price: p, amount: num(v.amount) ?? round2(q * p), fee, date: v.date, deduct: v.deduct, note: v.note });
       save(); fillInputs(); toast('Alış kaydedildi');
     }
@@ -1864,6 +1866,7 @@ function cashModal() {
     ],
     onSubmit: v => {
       const amt = num(v.amount); if (!ok(amt) || amt === 0 || !v.date) { toast('Tarih ve tutar gerekli'); return false; }
+      if (amt < 0 && ok(num(S.cash)) && num(S.cash) + amt < 0 && !confirm('Bu hareketten sonra vadesiz bakiye ' + fTL(num(S.cash) + amt) + ' olur (eksi). Doğru mu?')) return false;
       moveCash(amt, v.date); addTx({ type: 'nakit', date: v.date, amount: amt, cashDelta: amt, note: v.note });
       save(); fillInputs(); toast('Nakit hareketi kaydedildi');
     }
@@ -1932,6 +1935,7 @@ function planModal() {
     submit: 'Planı Ekle',
     onSubmit: v => {
       const base = num(v.base); if (!(base > 0) || !v.date) { toast('Tarih ve tutar gerekli'); return false; }
+      if (S.orders.some(o => o.date === v.date && o.status !== 'iptal') && !confirm(fD(v.date) + ' için zaten emir var. Yine de yeni plan eklensin mi? (çift emir olabilir)')) return false;
       const end = iso(addDays(pd(v.date), 1));
       const tech = S.budget.techFund === 'YAY'
         ? { code: 'YAY', name: 'Yabancı Teknoloji Fonu (YAY)' }
@@ -2124,9 +2128,10 @@ function assetModal(a) {
     ],
     onSubmit: v => {
       if (!v.code) { toast('Kod gerekli'); return false; }
+      if (S.assets.some(x => x.id !== a.id && x.code.trim().toUpperCase() === v.code.trim().toUpperCase())) { toast(v.code + ' zaten kayıtlı — mevcut varlığı düzenle'); return false; }
       const pk = v.priceKey.trim().toUpperCase().replace(/\s+/g, '');
       const rec = { ...a, ...v, qty: num(v.qty) || 0, unitCost: num(v.unitCost), taxRate: num(v.taxRate) ?? (v.type === 'hisse' ? 0 : 17.5), priceKey: pk || (isNew ? undefined : '') };
-      if (pk && !Object.keys(MKT.items || {}).includes(pk)) toast(pk + ' şu an prices.json\'da yok — script\'e eklenmesi gerekir', 4000);
+      if (pk && !Object.keys(MKT.items || {}).includes(pk)) toast(pk + ' için fiyat henüz yok — eşitlemeden sonraki ilk GitHub çekiminde gelir', 4000);
       if (isNew) {
         rec.id = uid(); rec.price = null; rec.priceDate = null; S.assets.push(rec);
         if (rec.qty > 0) addTx({ type: 'acilis', date: iso(today0()), assetId: rec.id, code: rec.code, qty: rec.qty, price: rec.unitCost, amount: ok(rec.unitCost) ? round2(rec.qty * rec.unitCost) : null, fee: 0, note: 'Elle eklenen pozisyon — öncesine ait işlem geçmişi yok.' });
