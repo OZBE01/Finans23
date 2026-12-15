@@ -275,12 +275,13 @@ nav.bottom button.active{color:var(--ac)}
 
   <div class="card" id="imp-card" data-sub="aktar" data-sub-label="📷 Görüntüden aktar">
     <div class="card-h"><h2>📷 Ekran Görüntüsünden Aktar</h2><span class="tag gray">Gemini · onayınla kaydedilir</span></div>
-    <p class="hint">Banka/aracı kurum uygulamandaki ekranın görüntüsünü seç. Gemini tabloyu okur, sen her satırı kontrol edip düzeltirsin; yalnızca işaretlediğin satırlar kaydedilir.</p>
+    <p class="hint">Portföy, emir, alım ya da vadesiz hesap bakiyesi ekranının görüntüsünü seç. Gemini tabloyu okur, sen her satırı kontrol edip düzeltirsin; yalnızca işaretlediğin satırlar kaydedilir.</p>
     <div class="f2">
       <label>Ekrandaki ne?<select id="imp-kind">
         <option value="portfoy">Portföy (eldeki varlıklar)</option>
         <option value="emir">Emirler (verilen / bekleyen)</option>
-        <option value="alim">Gerçekleşen alımlar</option></select></label>
+        <option value="alim">Gerçekleşen alımlar</option>
+        <option value="nakit">Vadesiz hesap bakiyesi</option></select></label>
       <label>Görüntü<input type="file" id="imp-file" accept="image/*"></label>
     </div>
     <div id="imp-edit" hidden>
@@ -1300,9 +1301,10 @@ const IMP_MAX = 1600;
 const IMP_FIELDS = {
   portfoy: 'kod, ad, tur ("fon" | "hisse" | "diger"), adet, birim_maliyet (ortalama alış maliyeti, TL), guncel_fiyat (TL), tutar (bu satırın güncel toplam değeri, TL)',
   emir: 'kod, ad, tur ("fon" | "hisse" | "diger"), yon ("alis" | "satis"), tarih (YYYY-AA-GG), adet, fiyat (TL), tutar (TL), durum ("bekliyor" | "gerceklesti" | "kismi" | "iptal")',
-  alim: 'kod, ad, tur ("fon" | "hisse" | "diger"), yon ("alis" | "satis"), tarih (YYYY-AA-GG), adet, fiyat (TL), tutar (TL)'
+  alim: 'kod, ad, tur ("fon" | "hisse" | "diger"), yon ("alis" | "satis"), tarih (YYYY-AA-GG), adet, fiyat (TL), tutar (TL)',
+  nakit: 'ad (hesabın ekrandaki adı, ör. "Vadesiz TL Hesap"; hesap numarası YAZMA), hesap_turu ("vadesiz" | "vadeli" | "diger"), para_birimi ("TL" | "USD" | "EUR" | "diger"), bakiye (hesaptaki gerçek bakiye)'
 };
-const IMP_WHAT = { portfoy: 'eldeki varlıkları (portföy listesi)', emir: 'verilmiş/bekleyen emirleri', alim: 'gerçekleşmiş alım/satım işlemlerini' };
+const IMP_WHAT = { portfoy: 'eldeki varlıkları (portföy listesi)', emir: 'verilmiş/bekleyen emirleri', alim: 'gerçekleşmiş alım/satım işlemlerini', nakit: 'hesap bakiyelerini (her hesap bir satır)' };
 function impPrompt(kind) {
   return `Bu, Türkiye'deki bir banka veya aracı kurum uygulamasının ekran görüntüsü. Görüntüdeki ${IMP_WHAT[kind]} oku.
 Yalnızca şu JSON nesnesini döndür, başka metin yazma:
@@ -1314,7 +1316,8 @@ KURALLAR:
 - Tarihte yıl görünmüyorsa tarih için null yaz.
 - "ekran_toplami": ekranda toplam portföy değeri / toplam tutar yazıyorsa o sayı, yoksa null.
 - Kişi adı, IBAN, hesap/müşteri numarası, telefon gibi kişisel bilgileri ASLA yazma; karartılmış alanları okumaya çalışma.
-- Liste boşsa "satirlar": [] döndür.`;
+- Liste boşsa "satirlar": [] döndür.${kind === 'nakit' ? `
+- "bakiye": hesaptaki gerçek para. "Kullanılabilir bakiye" kredili mevduat (KMH/ek hesap) limitini içeriyorsa onu DEĞİL, gerçek bakiyeyi yaz; ikisini ayırt edemiyorsan "not" alanında belirt.` : ''}`;
 }
 const normCode = s => String(s || '').toLocaleUpperCase('tr-TR').replace(/[^A-Z0-9ÇĞİÖŞÜ]/g, '');
 function impMatch(r) {
@@ -1393,11 +1396,13 @@ async function impRead() {
       const x = {
         kod: impStr(r.kod).toLocaleUpperCase('tr-TR'), ad: impStr(r.ad), tur: ['fon', 'hisse'].includes(r.tur) ? r.tur : 'fon',
         yon: r.yon === 'satis' ? 'satis' : 'alis', tarih: impDate(r.tarih), durum: ['bekliyor', 'gerceklesti', 'kismi', 'iptal'].includes(r.durum) ? r.durum : 'bekliyor',
+        hesap_turu: ['vadesiz', 'vadeli'].includes(r.hesap_turu) ? r.hesap_turu : 'diger', para_birimi: ['TL', 'TRY'].includes(r.para_birimi) ? 'TL' : (r.para_birimi ? impStr(r.para_birimi) : 'TL'), bakiye: impNum(r.bakiye),
         adet: impNum(r.adet), birim_maliyet: impNum(r.birim_maliyet), guncel_fiyat: impNum(r.guncel_fiyat), fiyat: impNum(r.fiyat), tutar: impNum(r.tutar)
       };
-      const a = impMatch(x); x.assetId = a ? a.id : (kind === 'emir' ? '' : '__new');
+      const a = kind === 'nakit' ? null : impMatch(x); x.assetId = a ? a.id : (kind === 'emir' || kind === 'nakit' ? '' : '__new');
       return x;
     });
+    if (kind === 'nakit') { const v = IMP.rows.findIndex(x => x.hesap_turu === 'vadesiz' && x.para_birimi === 'TL' && ok(x.bakiye)); IMP.rows.forEach((x, i) => { x.on = i === v; }); }
     impRender();
   } catch (e) {
     $('#imp-out').innerHTML = `<div class="callout bad">Okunamadı: ${esc(redactKey(e.message))}</div>`;
@@ -1420,6 +1425,10 @@ function impCheck(x, kind) {
     else if (!ok(x.tutar) && !(ok(x.adet) && ok(x.fiyat))) block = 'Tutar yok — elle gir';
     const amt = ok(x.tutar) ? x.tutar : (ok(x.adet) && ok(x.fiyat) ? round2(x.adet * x.fiyat) : null);
     dup = S.orders.some(o => o.date === x.tarih && Math.abs((num(o.amount) || 0) - (amt || 0)) < 0.01 && String(o.code).split(/[\/(),\s]+/).some(t => normCode(t) === normCode(x.kod)));
+  } else if (kind === 'nakit') {
+    if (x.para_birimi !== 'TL') block = 'Yalnızca TL hesaplar vadesiz bakiyeye yazılır';
+    else if (!ok(x.bakiye)) block = 'Bakiye okunamadı — elle gir';
+    if (x.hesap_turu !== 'vadesiz' && !block) w.push('Bu hesap vadesiz görünmüyor; vadesiz bakiyene eklenmesini istediğinden emin ol');
   } else {
     if (x.yon === 'satis') block = 'Satışlar buradan kaydedilmez; İşlem geçmişi → Satış ile gir';
     else if (!a && x.assetId !== '__new') block = 'Varlık seç';
@@ -1438,12 +1447,14 @@ function impRender() {
     const c = impCheck(x, kind), a = findBy(S.assets, x.assetId);
     const on = x.on !== undefined ? x.on : !(c.block || c.dup || c.same);
     const tag = c.block ? `<span class="tag nodata">${esc(c.block)}</span>` : c.same ? '<span class="tag gray">Değişiklik yok</span>' : c.dup ? '<span class="tag warn">Zaten kayıtlı olabilir</span>'
+      : kind === 'nakit' ? (on ? '<span class="tag saved">Vadesiz bakiyeye yazılacak</span>' : '<span class="tag gray">Dahil değil</span>')
       : kind === 'portfoy' ? (a ? `<span class="tag saved">Güncellenecek: ${esc(a.code)}</span>` : '<span class="tag warn">Yeni varlık</span>') : '<span class="tag saved">Eklenecek</span>';
     let f = '';
     if (kind === 'portfoy') f = `<div class="f2"><label>Varlık<select data-i="${i}" data-f="assetId">${opts(x.assetId, true)}</select></label>
         ${x.assetId === '__new' ? `<label>Tür<select data-i="${i}" data-f="tur"><option value="fon"${x.tur === 'fon' ? ' selected' : ''}>Fon</option><option value="hisse"${x.tur === 'hisse' ? ' selected' : ''}>Hisse</option></select></label>` : '<span></span>'}
         ${inp(i, 'adet', x.adet, 'Adet / pay')}${inp(i, 'birim_maliyet', x.birim_maliyet, 'Birim maliyet (TL)')}${inp(i, 'guncel_fiyat', x.guncel_fiyat, 'Güncel fiyat (ekrandan)')}</div>
         ${a ? `<p class="meta" style="margin:6px 0 0">Şu an kayıtlı: ${fQ(num(a.qty))} adet · birim maliyet ${ok(num(a.unitCost)) ? fN(num(a.unitCost), a.type === 'fon' ? 6 : 2) + ' TL' : ND}</p>` : ''}`;
+    else if (kind === 'nakit') f = `<div class="f2">${inp(i, 'bakiye', x.bakiye, 'Bakiye (' + esc(x.para_birimi) + ')')}<label>Hesap türü<input value="${esc({ vadesiz: 'Vadesiz', vadeli: 'Vadeli' }[x.hesap_turu] || 'Diğer')}" disabled></label></div>`;
     else if (kind === 'emir') f = `<div class="f2">${inp(i, 'tarih', x.tarih, 'Tarih', 'date')}${inp(i, 'tutar', x.tutar, 'Tutar (TL)')}
         <label>Durum<select data-i="${i}" data-f="durum">${[['bekliyor', 'Verildi / bekliyor'], ['kismi', 'Kısmen gerçekleşti'], ['gerceklesti', 'Gerçekleşti'], ['iptal', 'İptal']].map(([v, l]) => `<option value="${v}"${x.durum === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
         <label>Yön<select data-i="${i}" data-f="yon"><option value="alis"${x.yon === 'alis' ? ' selected' : ''}>Alış</option><option value="satis"${x.yon === 'satis' ? ' selected' : ''}>Satış</option></select></label></div>`;
@@ -1453,7 +1464,7 @@ function impRender() {
         ${x.yon === 'satis' ? '<p class="meta" style="margin:6px 0 0">Ekranda satış olarak görünüyor.</p>' : ''}`;
     return `<div class="item" style="margin-top:10px">
       <div class="item-h" style="align-items:flex-start"><label class="check" style="display:flex;gap:10px;align-items:flex-start;color:var(--tx)"><input type="checkbox" data-i="${i}" data-f="on" ${on && !c.block ? 'checked' : ''} ${c.block ? 'disabled' : ''}>
-        <span><b>${esc(x.kod || '(kod yok)')}</b><span class="meta" style="display:block">${esc(x.ad)}${ok(x.tutar) ? ' · ekranda ' + fTL(x.tutar) : ''}</span></span></label></div>
+        <span><b>${esc(kind === 'nakit' ? (x.ad || 'Hesap') : (x.kod || '(kod yok)'))}</b><span class="meta" style="display:block">${esc(kind === 'nakit' ? '' : x.ad)}${ok(x.tutar) ? ' · ekranda ' + fTL(x.tutar) : ''}</span></span></label></div>
       <div style="margin-top:6px">${tag}</div>
       <div style="margin-top:8px">${f}</div>
       ${c.w.map(m => `<div class="callout warn">⚠️ ${esc(m)}</div>`).join('')}
@@ -1472,6 +1483,7 @@ function impRender() {
     ${sumMsg}
     ${rows.length ? items : '<div class="empty">Görüntüde okunacak satır bulunamadı.</div>'}
     ${kind === 'alim' && rows.length ? `<label class="check" style="margin-top:12px"><input type="checkbox" id="imp-deduct"> Alım tutarlarını vadesiz nakitten düş <span class="muted">(bakiyeni zaten güncellediysen işaretleme)</span></label>` : ''}
+    ${kind === 'nakit' && rows.length ? `<div class="callout info">Kayıtlı vadesiz bakiye: <b>${fTL(num(S.cash))}</b> (${esc(txtUser(S.cashDate))}) → işaretli satırların toplamı: <b>${fTL(rows.filter(x => x.on && !impCheck(x, kind).block).reduce((t, x) => t + x.bakiye, 0))}</b>. Kaydedince bakiye bu tutara eşitlenir ve İşlem geçmişine yazılır.</div>` : ''}
     ${kind === 'portfoy' && rows.length ? '<p class="hint" style="margin-top:10px">Kayıtlı bir varlığın adedi/maliyeti değişirse İşlem geçmişine "düzeltme" olarak yazılır. Ekrandaki güncel fiyat, kullanıcı girişi fiyatı olarak bugünün tarihiyle kaydedilir. Yeni varlıkta stopaj fon için %17,5, hisse için %0 varsayılır; farklıysa Düzenle\'den değiştir.</p>' : ''}
     ${rows.length ? `<div class="row" style="margin-top:12px"><button class="btn pri" id="imp-save" ${n ? '' : 'disabled'}>Seçilenleri kaydet (${n})</button></div>` : ''}`;
 }
@@ -1494,6 +1506,13 @@ function impSave() {
   if (!confirm(`${sel.length} satır kaydedilsin mi? (Kaydetmeden önce otomatik güvenlik kopyası alınır.)`)) return;
   safetyCopy('Görüntüden aktarma öncesi');
   let nAdd = 0, nUpd = 0;
+  if (kind === 'nakit') {
+    const v = round2(sel.reduce((t, x) => t + x.bakiye, 0)), before = num(S.cash) || 0;
+    setCashBalance(v, note);
+    save(); fillInputs(); impReset();
+    const msg = round2(before) === v ? 'Vadesiz bakiye zaten ' + fTL(v) + ' — değişiklik yok' : `Vadesiz bakiye ${fTL(before)} → ${fTL(v)} olarak güncellendi`;
+    $('#imp-out').innerHTML = `<div class="callout ok">✅ ${msg}.</div>`; return toast(msg);
+  }
   sel.forEach(x => {
     const a = findBy(S.assets, x.assetId);
     if (kind === 'portfoy') {
@@ -1514,7 +1533,7 @@ function impSave() {
       nAdd++;
     }
   });
-  save();
+  save(); fillInputs();
   const msg = kind === 'portfoy' ? `${nUpd} varlık güncellendi, ${nAdd} yeni varlık eklendi` : kind === 'emir' ? `${nAdd} emir eklendi` : `${nAdd} alım kaydedildi`;
   impReset();
   $('#imp-out').innerHTML = `<div class="callout ok">✅ ${msg}. Geri almak istersen: Rapor → Yedek & Ayarlar → güvenlik kopyaları.</div>`;
@@ -2447,6 +2466,7 @@ async function readGistFile(g, name) {
 }
 async function pullRemote() {
   const g = await gh('/gists/' + encodeURIComponent(CFG.gistId));
+  TK_LAST = ((g.files || {})[TICKER_FILE] || {}).content || '';
   const raw = await readGistFile(g, GIST_FILE);
   if (!raw) return null;
   const u = await unwrap(raw);
@@ -2457,10 +2477,19 @@ async function pullRemote() {
 async function pushRemote(dir = 'Buluta kaydedildi') {
   const env = await wrap(S);
   await gh('/gists/' + encodeURIComponent(CFG.gistId), { method: 'PATCH', body: JSON.stringify({ files: { [GIST_FILE]: { content: JSON.stringify(env) }, [TICKER_FILE]: { content: JSON.stringify(tickerList()) } } }) });
+  TK_LAST = JSON.stringify(tickerList());
   markSynced(dir, S.updatedAt);
 }
 // GitHub fiyat çekiminin hangi kodları çekeceği: yalnızca kod listesi (adet, maliyet, kişisel bilgi yok; şifrelenmez).
 const TICKER_FILE = 'finans23-tickers.json';
+let TK_LAST = null;   // Gist'te en son görülen/yazılan kod listesi
+// Veri değişmese de (eşitleme "Güncel" olsa da) kod listesi Gist'te eksik ya da eskiyse yalnızca o dosya yazılır.
+async function syncTickers() {
+  const cur = JSON.stringify(tickerList());
+  if (TK_LAST === cur) return;
+  await gh('/gists/' + encodeURIComponent(CFG.gistId), { method: 'PATCH', body: JSON.stringify({ files: { [TICKER_FILE]: { content: cur } } }) });
+  TK_LAST = cur;
+}
 function tickerList() {
   const keys = [...new Set(S.assets.map(priceKeyOf).filter(Boolean))].sort();
   return { format: 'finans23-tickers', v: 1, bist: keys.filter(k => k.startsWith('BIST:')).map(k => k.slice(5)), tefas: keys.filter(k => k.startsWith('TEFAS:')).map(k => k.slice(6)) };
@@ -2570,6 +2599,7 @@ async function runSync(mode = 'smart', quiet = false) {
       else conflict = true;                                               // iki taraf da değişti
       if (!quiet && !conflict) toast('Eşitlendi ✓');
     }
+    if (!conflict && TK_LAST !== null) await syncTickers().catch(() => {});   // kod listesi hatası eşitlemeyi bozmasın
     if (conflict) {
       PENDING_REMOTE = remote; CFG.conflict = { remoteAt: remote.updatedAt, at: new Date().toISOString() }; CFG.lastError = ''; saveCfg();
     }

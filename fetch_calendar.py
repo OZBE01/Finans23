@@ -267,7 +267,10 @@ def fed_decision():
         raise RuntimeError("Fed: hedef aralık cümlesi okunamadı")
     lo, hi = _frac(m.group(2)), _frac(m.group(3))
     act = {"maintain": "sabit bıraktı", "lower": "indirdi", "raise": "artırdı"}.get(m.group(1).lower(), m.group(1))
-    d = datetime.strptime(it[1].strip()[5:16], "%d %b %Y").date().isoformat()
+    pm = re.search(r"(\d{1,2}) (\w{3}) (\d{4})", it[1])   # "Wed, 9 Dec 2026 …" — gün tek haneli olabilir
+    if not pm:
+        raise RuntimeError("Fed: açıklama tarihi okunamadı")
+    d = datetime.strptime(" ".join(pm.groups()), "%d %b %Y").date().isoformat()
     return {"US_FED_RANGE": {"value": hi, "low": lo, "high": hi, "unit": "%", "date": d, "action": act,
                              "period": f"{d[8:10]}.{d[5:7]}.{d[:4]} kararı", "name": "Fed politika faizi (hedef aralık)", "source": "Fed FOMC açıklaması"}}
 
