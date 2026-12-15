@@ -1,12 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1d4ed8"/>
-      <stop offset="1" stop-color="#0f172a"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="112" fill="url(#g)"/>
-  <text x="256" y="230" text-anchor="middle" font-family="Segoe UI, -apple-system, Helvetica, Arial, sans-serif" font-size="150" font-weight="800" fill="#ffffff">F23</text>
-  <polyline points="112,380 205,305 282,338 400,236" fill="none" stroke="#22c55e" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="400" cy="236" r="22" fill="#22c55e"/>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d4ed8"/><stop offset="1" stop-color="#0b1f3a"/></linearGradient>
+<linearGradient id="coin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#b45309"/></linearGradient>
+<linearGradient id="coinTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset="1" stop-color="#fbbf24"/></linearGradient>
+<linearGradient id="bark" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a2b"/><stop offset=".45" stop-color="#c98b4a"/><stop offset="1" stop-color="#7a4b22"/></linearGradient>
+<linearGradient id="leaf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#16a34a"/><stop offset="1" stop-color="#86efac"/></linearGradient>
+<linearGradient id="fruit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset=".55" stop-color="#f59e0b"/><stop offset="1" stop-color="#b45309"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<!-- para yığını -->
+<ellipse cx="206" cy="436" rx="120" ry="26" fill="url(#coin)"/><rect x="86" y="404" width="240" height="32" fill="url(#coin)"/><ellipse cx="206" cy="404" rx="120" ry="26" fill="url(#coinTop)"/>
+<!-- kütük gövde (F'nin dik çizgisi) -->
+<path d="M138 406 C160 394 170 378 170 352 C172 290 166 230 172 160 C174 128 176 104 180 88 L242 88 C244 110 244 132 244 162 C246 232 246 292 250 352 C252 378 262 394 284 406 C258 400 234 396 211 396 C188 396 164 400 138 406Z" fill="url(#bark)" stroke="#3b2410" stroke-width="6" stroke-linejoin="round"/>
+<ellipse cx="211" cy="90" rx="31" ry="10" fill="#d6a76a" stroke="#3b2410" stroke-width="5"/><ellipse cx="211" cy="90" rx="16" ry="5" fill="none" stroke="#8a5a2b" stroke-width="3"/>
+<path d="M190 378 C186 320 194 270 188 210 C186 180 190 150 188 120" stroke="#3b2410" stroke-width="6" fill="none" stroke-linecap="round" opacity=".6"/>
+<path d="M230 360 C234 310 226 260 232 200" stroke="#3b2410" stroke-width="6" fill="none" stroke-linecap="round" opacity=".55"/>
+<ellipse cx="212" cy="300" rx="11" ry="16" fill="#3b2410" opacity=".7"/>
+<!-- yapraklar (F'nin kolları) -->
+<path d="M236 130 C290 56 392 50 456 86 C404 160 300 176 236 130Z" fill="url(#leaf)"/>
+<path d="M250 118 C320 100 380 92 436 90" stroke="#15803d" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>
+<path d="M240 254 C284 198 362 194 412 222 C370 276 296 286 240 254Z" fill="url(#leaf)"/>
+<path d="M256 246 C306 228 350 222 396 222" stroke="#15803d" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>
+<!-- altın meyve -->
+<path d="M392 226 C392 250 388 268 384 280" stroke="#15803d" stroke-width="6" fill="none" stroke-linecap="round"/>
+<circle cx="380" cy="356" r="76" fill="url(#fruit)"/><circle cx="380" cy="356" r="62" fill="none" stroke="#fff7d6" stroke-width="5" opacity=".5"/>
+<path d="M384 282 C398 266 416 262 430 266 C422 280 404 288 384 282Z" fill="url(#leaf)"/>
+<!-- 23 = ÖB: 2'nin üstü Ö, 3'e sarılan filiz B -->
+<g transform="translate(318 312) scale(.62)">
+<g fill="none" stroke="#7c2d12" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><circle cx="45" cy="50" r="30"/><path d="M68 70 L14 128 H88"/></g>
+<circle cx="32" cy="-2" r="10" fill="#7c2d12"/><circle cx="58" cy="-2" r="10" fill="#7c2d12"/>
+<path d="M126 128 C112 104 132 90 120 70 C110 52 130 34 124 12" fill="none" stroke="#15803d" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M124 14 C112 -4 94 -10 80 -6 C88 10 106 18 124 14Z" fill="#16a34a"/>
+<path d="M124 12 H150 A28 28 0 0 1 150 68 H136 M136 68 H154 A30 30 0 0 1 154 128 H124" fill="none" stroke="#7c2d12" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
 </svg>

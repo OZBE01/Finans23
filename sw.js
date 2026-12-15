@@ -1,7 +1,7 @@
 // Finans23 Service Worker — çevrimdışı açılış için uygulama kabuğunu önbelleğe alır.
 // Strateji: önce ağ (her zaman en güncel sürüm), ağ yoksa önbellek.
-const CACHE = 'finans23-v16';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
+const CACHE = 'finans23-v18';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -21,8 +21,9 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
   // Sorgu parametreli istekler (ör. prices.json?t=…) her seferinde farklı adres olur; önbelleğe yazılmaz, yoksa önbellek sınırsız büyür.
   if (url.search) { e.respondWith(fetch(e.request).catch(() => caches.match(e.request, { ignoreSearch: true }))); return; }
+  // cache:'no-cache' → tarayıcının 10 dakikalık HTTP önbelleğini atla; GitHub'a yüklenen yeni sürüm ilk açılışta gelsin.
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-cache' })
       .then(res => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(e.request, copy));

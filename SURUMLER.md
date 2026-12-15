@@ -4,8 +4,16 @@ Numaralandırma kuralı:
 - **Büyük güncelleme** (yeni özellik, yeni sekme, çalışma şekli değişikliği) → yeni ana sürüm: Sürüm 2, Sürüm 3…
 - **Küçük düzeltme** (hata düzeltme, yazı değişikliği) → ara numara: 1.1, 1.2…
 
-Uygulamadaki sürüm, ekranın en üstünde "Finans23" yazısının altında ve
+Uygulamadaki sürüm, ekranın en üstünde "Finans23" yazısının yanında ve
 **Rapor → Yedek & Ayarlar → Uygulama sürümü** kartında görünür.
+
+---
+
+## Sürüm 1.1 · 15.12.2026
+
+- **Yeni simge:** Kütükten büyüyen bir F (yapraklar F'nin kolları), para yığınından filizleniyor; daldan sarkan altın meyvenin üzerinde "23" yazıyor — 2'nin üstü Ö, 3'e sarılan filiz B gibi okunuyor.
+- Sürüm etiketi başlığın yanına taşındı (telefonda kesilmiyordu).
+- GitHub'a yüklenen yeni sürüm artık 10 dakika beklemeden ilk açılışta geliyor.
 
 ---
 
