@@ -1,80 +1,86 @@
 {
  "app": "Finans23",
- "generatedAt": "2026-12-15T11:57:48+00:00",
- "generatedAtTR": "15.12.2026 14:57",
+ "generatedAt": "2026-12-15T17:14:18+00:00",
+ "generatedAtTR": "15.12.2026 20:14",
  "items": {
   "BIST:ASELS": {
-   "value": 346.0,
+   "value": 349.0,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Aselsan",
    "currency": "TRY"
   },
   "BIST:BIMAS": {
-   "value": 394.0,
+   "value": 395.75,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BİM Birleşik Mağazalar",
    "currency": "TRY"
   },
   "BIST:GLDTR": {
-   "value": 513.0,
+   "value": 513.5,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "GLDTR",
    "currency": "TRY"
   },
   "BIST:KCHOL": {
-   "value": 181.7,
+   "value": 181.0,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Koç Holding",
    "currency": "TRY"
   },
   "BIST:PGSUS": {
-   "value": 163.1,
+   "value": 165.4,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Pegasus",
    "currency": "TRY"
   },
   "BIST:THYAO": {
-   "value": 337.25,
+   "value": 337.5,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Türk Hava Yolları",
    "currency": "TRY"
   },
   "BIST:XU050": {
-   "value": 10316.14,
+   "value": 10275.26,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BIST 50 endeksi",
    "currency": "TRY"
   },
   "BIST:XU100": {
-   "value": 10945.73,
+   "value": 10896.56,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BIST 100 endeksi",
    "currency": "TRY"
   },
+  "CALC:GRAM_GOLD": {
+   "value": 6139.58,
+   "date": "2026-12-15",
+   "source": "Hesaplanmış: ons (COMEX vadeli) × USD/TRY ÷ 31,1035 — banka/kuyumcu fiyatından farklıdır",
+   "name": "Gram altın (TL, yaklaşık)"
+  },
   "GLOBAL:GOLD_OZ": {
-   "value": 3719.0,
+   "value": 3725.7,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Ons altın (COMEX vadeli, USD)",
    "currency": "USD"
   },
   "TCMB:EUR": {
-   "value": 55.1522,
-   "date": "2026-12-14",
+   "value": 55.029,
+   "date": "2026-12-15",
    "source": "TCMB gösterge döviz satış kuru",
    "name": "EUR/TRY"
   },
   "TCMB:USD": {
-   "value": 51.2305,
-   "date": "2026-12-14",
+   "value": 51.2554,
+   "date": "2026-12-15",
    "source": "TCMB gösterge döviz satış kuru",
    "name": "USD/TRY"
   },
@@ -103,9 +109,7 @@
    "name": "YAPI KREDİ PORTFÖY PARA PİYASASI FONU"
   }
  },
- "errors": {
-  "CALC:GRAM_GOLD": "Ons ve USD/TRY aynı güne ait değil; hesaplanmadı"
- },
+ "errors": {},
  "tickers": {
   "bist": [
    "BIMAS",
@@ -117,7 +121,7 @@
   ]
  },
  "calendar": {
-  "generatedAt": "2026-12-15T11:57:48+00:00",
+  "generatedAt": "2026-12-15T17:14:18+00:00",
   "events": [
    {
     "date": "2026-12-09",
@@ -341,11 +345,12 @@
    "TR_POLICY_RATE": {
     "value": 36.0,
     "unit": "%",
-    "date": "2026-10-23",
-    "prev": 37.0,
-    "period": "23.10.2026 tarihinden itibaren",
+    "date": "2026-12-10",
+    "prev": 36.0,
+    "action": "sabit bıraktı",
+    "period": "10.12.2026 kararı",
     "name": "TCMB politika faizi (1 hafta repo)",
-    "source": "TCMB faiz oranları tablosu"
+    "source": "TCMB faiz kararı basın duyurusu (2026-53)"
    },
    "US_FED_RANGE": {
     "value": 4.25,
@@ -366,6 +371,7 @@
    "Fed": "ok",
    "BLS": "ok",
    "TCMB-veri": "ok",
+   "TCMB-karar": "ok",
    "Fed-karar": "ok"
   },
   "missing": [
