@@ -1,66 +1,66 @@
 {
  "app": "Finans23",
- "generatedAt": "2026-12-15T11:44:48+00:00",
- "generatedAtTR": "15.12.2026 14:44",
+ "generatedAt": "2026-12-15T11:57:48+00:00",
+ "generatedAtTR": "15.12.2026 14:57",
  "items": {
   "BIST:ASELS": {
-   "value": 343.75,
+   "value": 346.0,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Aselsan",
    "currency": "TRY"
   },
   "BIST:BIMAS": {
-   "value": 395.25,
+   "value": 394.0,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BİM Birleşik Mağazalar",
    "currency": "TRY"
   },
   "BIST:GLDTR": {
-   "value": 512.75,
+   "value": 513.0,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "GLDTR",
    "currency": "TRY"
   },
   "BIST:KCHOL": {
-   "value": 181.6,
+   "value": 181.7,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Koç Holding",
    "currency": "TRY"
   },
   "BIST:PGSUS": {
-   "value": 162.8,
+   "value": 163.1,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Pegasus",
    "currency": "TRY"
   },
   "BIST:THYAO": {
-   "value": 337.5,
+   "value": 337.25,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Türk Hava Yolları",
    "currency": "TRY"
   },
   "BIST:XU050": {
-   "value": 10296.9,
+   "value": 10316.14,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BIST 50 endeksi",
    "currency": "TRY"
   },
   "BIST:XU100": {
-   "value": 10924.14,
+   "value": 10945.73,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BIST 100 endeksi",
    "currency": "TRY"
   },
   "GLOBAL:GOLD_OZ": {
-   "value": 3716.4,
+   "value": 3719.0,
    "date": "2026-12-15",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Ons altın (COMEX vadeli, USD)",
@@ -104,16 +104,20 @@
   }
  },
  "errors": {
-  "HISSE_LISTESI": "Gist'te finans23-tickers.json yok (uygulama bir kez eşitlenince oluşur)",
-  "CALC:GRAM_GOLD": "Ons ve USD/TRY aynı güne ait değil; hesaplanmadı",
-  "TAKVIM:Fed-karar": "hata: ValueError: unconverted data remains:  "
+  "CALC:GRAM_GOLD": "Ons ve USD/TRY aynı güne ait değil; hesaplanmadı"
  },
  "tickers": {
-  "bist": [],
-  "tefas": []
+  "bist": [
+   "BIMAS",
+   "KCHOL"
+  ],
+  "tefas": [
+   "YKT",
+   "YLB"
+  ]
  },
  "calendar": {
-  "generatedAt": "2026-12-15T11:44:48+00:00",
+  "generatedAt": "2026-12-15T11:57:48+00:00",
   "events": [
    {
     "date": "2026-12-09",
@@ -344,13 +348,13 @@
     "source": "TCMB faiz oranları tablosu"
    },
    "US_FED_RANGE": {
-    "value": 4,
-    "low": 3.75,
-    "high": 4,
+    "value": 4.25,
+    "low": 4,
+    "high": 4.25,
     "unit": "%",
-    "date": "2026-10-28",
-    "action": "sabit bıraktı",
-    "period": "28.10.2026 kararı",
+    "date": "2026-12-09",
+    "action": "artırdı",
+    "period": "09.12.2026 kararı",
     "name": "Fed politika faizi (hedef aralık)",
     "source": "Fed FOMC açıklaması"
    }
@@ -362,7 +366,7 @@
    "Fed": "ok",
    "BLS": "ok",
    "TCMB-veri": "ok",
-   "Fed-karar": "hata: ValueError: unconverted data remains:  "
+   "Fed-karar": "ok"
   },
   "missing": [
    "BLS açıklama tarihleri (ABD TÜFE, istihdam)",
