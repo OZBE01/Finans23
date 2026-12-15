@@ -892,7 +892,9 @@ function priceKeyOf(a) {
 function effPrice(a) {
   const auto = mkt(priceKeyOf(a));
   const u = ok(num(a.price)) ? { value: num(a.price), date: a.priceDate || '', src: 'user' } : null;
-  if (u && (!auto || (u.date || '') >= auto.date)) return u;
+  // Ekran görüntüsünden gelen fiyat (priceAt'li) aynı günün daha sonra çekilen otomatik kapanışına yer bırakır.
+  const later = u && auto && a.priceAt && auto.date >= (u.date || '') && (MKT.generatedAt || '') > a.priceAt;
+  if (u && !later && (!auto || (u.date || '') >= auto.date)) return u;
   if (auto) return { value: auto.value, date: auto.date, src: 'auto', it: auto };
   return null;
 }
@@ -1561,8 +1563,8 @@ function impSave() {
     const a = findBy(S.assets, x.assetId);
     if (kind === 'portfoy') {
       const px = ok(x.guncel_fiyat) ? x.guncel_fiyat : null;
-      if (a) { const ch = recordAdjust(a, x.adet, ok(x.birim_maliyet) ? x.birim_maliyet : num(a.unitCost), d, note); if (px != null) { a.price = px; a.priceDate = d; } if (ch || px != null) nUpd++; }
-      else { const na = impNewAsset(x); S.assets.push(na); recordAdjust(na, x.adet, ok(x.birim_maliyet) ? x.birim_maliyet : null, d, note); if (px != null) { na.price = px; na.priceDate = d; } nAdd++; }
+      if (a) { const ch = recordAdjust(a, x.adet, ok(x.birim_maliyet) ? x.birim_maliyet : num(a.unitCost), d, note); if (px != null) { a.price = px; a.priceDate = d; a.priceAt = new Date().toISOString(); } if (ch || px != null) nUpd++; }
+      else { const na = impNewAsset(x); S.assets.push(na); recordAdjust(na, x.adet, ok(x.birim_maliyet) ? x.birim_maliyet : null, d, note); if (px != null) { na.price = px; na.priceDate = d; na.priceAt = new Date().toISOString(); } nAdd++; }
     } else if (kind === 'emir') {
       const amt = ok(x.tutar) ? x.tutar : round2(x.adet * x.fiyat);
       const st = { bekliyor: 'verildi', kismi: 'kismi', gerceklesti: 'gerceklesti', iptal: 'iptal' }[x.durum] || 'verildi';
@@ -1572,7 +1574,7 @@ function impSave() {
     } else {
       const amount = ok(x.tutar) ? x.tutar : round2(x.adet * x.fiyat);
       let asset = a;
-      if (!asset) { asset = impNewAsset(x); asset.price = ok(x.fiyat) ? x.fiyat : round2(amount / x.adet); asset.priceDate = x.tarih; S.assets.push(asset); }
+      if (!asset) { asset = impNewAsset(x); asset.price = ok(x.fiyat) ? x.fiyat : round2(amount / x.adet); asset.priceDate = x.tarih; asset.priceAt = new Date().toISOString(); S.assets.push(asset); }
       applyBuy({ asset, qty: x.adet, price: ok(x.fiyat) ? x.fiyat : amount / x.adet, amount, fee: 0, date: x.tarih, note, deduct: !!($('#imp-deduct') || {}).checked });
       nAdd++;
     }
@@ -2911,13 +2913,13 @@ function bind() {
     if (!ok(v)) { toast('Bir değer gir'); return; }
     if (id === '__cash') setCashBalance(v, 'Hızlı güncelleme');
     else if (id === '__ylb') S.ylbTL = v;
-    else { const a = findBy(S.assets, id); a.price = v; a.priceDate = iso(today0()); if (ok(q)) recordAdjust(a, q, num(a.unitCost), iso(today0()), 'Hızlı güncelleme (adet)'); }
+    else { const a = findBy(S.assets, id); a.price = v; a.priceDate = iso(today0()); delete a.priceAt; if (ok(q)) recordAdjust(a, q, num(a.unitCost), iso(today0()), 'Hızlı güncelleme (adet)'); }
     $('#qu-val').value = ''; $('#qu-qty').value = '';
     save(); fillInputs(); toast('Güncellendi ✓');
   };
   $('#qu-clear').onclick = () => {
     const id = $('#qu-asset').value; if (id.startsWith('__')) return;
-    const a = findBy(S.assets, id); a.price = null; a.priceDate = null; save(); toast(a.code + ': fiyat "Veri yok"');
+    const a = findBy(S.assets, id); a.price = null; a.priceDate = null; delete a.priceAt; save(); toast(a.code + ': fiyat "Veri yok"');
   };
   $('#btn-add-asset').onclick = () => assetModal();
   $('#pf-sum').addEventListener('click', e => { if (e.target.id === 'mkt-refresh') loadMarket(true); });
