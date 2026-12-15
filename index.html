@@ -199,7 +199,7 @@ nav.bottom button.active{color:var(--ac)}
 <header class="top">
   <div class="brand">
     <img src="icon.svg" alt="">
-    <div><h1>Finans23</h1><small>Kişisel Yatırım &amp; Analiz Merkezi</small></div>
+    <div><h1>Finans23</h1><small>Kişisel Yatırım &amp; Analiz Merkezi · <span id="app-ver"></span></small></div>
   </div>
   <div class="top-act">
     <button class="pill" id="sync-pill" title="Şimdi senkronize et"><span class="dot" id="sync-dot"></span><span id="sync-txt">Yerel</span></button>
@@ -475,6 +475,11 @@ nav.bottom button.active{color:var(--ac)}
   </div>
 
   <div class="grid g2" data-sub="yedek" data-sub-label="Yedek &amp; Ayarlar">
+    <div class="card" id="ver-card">
+      <h2>ℹ️ Uygulama sürümü</h2>
+      <div class="out" id="ver-info"></div>
+      <p class="hint">Büyük güncellemeler yeni ana sürüm olur (Sürüm 2, Sürüm 3…); küçük düzeltmeler ara numara alır (1.1, 1.2…). Her sürümde ne değiştiği depodaki <code>SURUMLER.md</code> dosyasında yazar.</p>
+    </div>
     <div class="card">
       <h2>💾 Yedekleme (JSON)</h2>
       <p class="hint">Veriler her değişiklikte bu cihazın <b>LocalStorage</b>'ına kaydedilir ve internetsiz çalışır. LocalStorage yalnızca bu cihaz ve bu tarayıcıya aittir; Safari verileri temizlenirse veya uygulama ana ekrandan silinirse kaybolabilir. Düzenli JSON yedeği al.</p>
@@ -491,7 +496,7 @@ nav.bottom button.active{color:var(--ac)}
       <h2>Görünüm &amp; Veri</h2>
       <label>Tema<select id="cfg-theme"><option value="auto">Sistem</option><option value="dark">Koyu</option><option value="light">Açık</option></select></label>
       <div class="row" style="margin-top:12px"><button class="btn bad" id="reset-all">Kayıtlı verilere sıfırla</button></div>
-      <p class="hint" style="margin-top:10px">Finans23 · sürüm 2.0 · veri şeması 2 · Yatırım tavsiyesi değildir; kişisel takip ve öğrenme aracıdır. Uygulama arka planda bildirim veya zamanlayıcı çalıştırmaz; hatırlatıcılar için Takip sekmesindeki takvim (.ics) dosyalarını kullan.</p>
+      <p class="hint" style="margin-top:10px">Finans23 · <span class="app-ver2"></span> ·Yatırım tavsiyesi değildir; kişisel takip ve öğrenme aracıdır. Uygulama arka planda bildirim veya zamanlayıcı çalıştırmaz; hatırlatıcılar için Takip sekmesindeki takvim (.ics) dosyalarını kullan.</p>
     </div>
   </div>
 </section>
@@ -696,6 +701,10 @@ function noteOfDay(d = today0()) {
    hisse oranlarında tarih/kaynak, alım günü kontrol listeleri, rapor anlık görüntüleri.
    Geçiş hiçbir kaydı silmez; v1 verinin ham kopyası LS_DATA + '.pre-v2' anahtarında saklanır. */
 const SCHEMA = 2;
+// Uygulama sürümü: büyük güncellemede ana numara artar (Sürüm 2, 3…), küçük düzeltmede ikinci numara (1.1, 1.2…).
+// Her değişiklikte sürüm notunu SURUMLER.md dosyasına da yaz.
+const APP_VERSION = '1.0', APP_VERSION_DATE = '2026-12-15';
+const verLabel = () => 'Sürüm ' + (APP_VERSION.endsWith('.0') ? APP_VERSION.slice(0, -2) : APP_VERSION);
 function merge(base, src) {
   const out = { ...base };
   for (const k in src) if (src[k] !== undefined) out[k] = src[k];
@@ -1298,8 +1307,13 @@ function renderAI() {
 /* =========================================================
    RENDER
    ========================================================= */
+function renderVersion() {
+  $('#app-ver').textContent = verLabel(); $$('.app-ver2').forEach(e => e.textContent = verLabel());
+  $('#ver-info').innerHTML = `<div style="font-size:20px;font-weight:800">Finans23 · ${esc(verLabel())}</div>`
+    + `<div class="muted" style="font-size:13px">Sürüm kodu ${esc(APP_VERSION)} · yayın tarihi ${fD(APP_VERSION_DATE)}</div>`;
+}
 function renderAll() {
-  renderOzet(); renderGenel(); renderPortfoy(); renderButce(); renderTakip(); renderRaporList(); renderSyncUI(); renderTakvim(); renderAI();
+  renderVersion(); renderOzet(); renderGenel(); renderPortfoy(); renderButce(); renderTakip(); renderRaporList(); renderSyncUI(); renderTakvim(); renderAI();
 }
 
 /* ---------- Ekran görüntüsünden aktarma ----------
@@ -2766,7 +2780,7 @@ function renderSyncUI() {
 
 /* ---- JSON yedek: dışa/içe aktarma (doğrulamalı) ---- */
 function exportBackup(data = S, name) {
-  const payload = { app: 'Finans23', format: 'finans23-backup', schema: data.schema || SCHEMA, exportedAt: new Date().toISOString(), dataUpdatedAt: data.updatedAt, data };
+  const payload = { app: 'Finans23', appVersion: APP_VERSION, format: 'finans23-backup', schema: data.schema || SCHEMA, exportedAt: new Date().toISOString(), dataUpdatedAt: data.updatedAt, data };
   downloadFile(name || `finans23-yedek-${iso(today0())}.json`, JSON.stringify(payload, null, 2), 'application/json');
 }
 const SECTIONS = [['assets', 'Varlıklar'], ['orders', 'Emirler'], ['transactions', 'İşlem geçmişi'], ['reports', 'Raporlar'], ['tasks', 'Görevler'], ['reminders', 'Hatırlatıcılar'], ['rules', 'Strateji kartları'], ['incomes', 'Gelir geçmişi']];
