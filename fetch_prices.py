@@ -94,6 +94,7 @@ def fetch_tefas(code):
             "Origin": "https://www.tefas.gov.tr",
             "Referer": f"https://www.tefas.gov.tr/tr/fon-detayli-analiz/{code}",
         },
+        timeout=20,
     )
     try:
         j = json.loads(raw)
@@ -164,14 +165,19 @@ def main():
         if key in prev:
             items[key] = prev[key]
 
+    # TEFAS bazen GitHub sunucularına hiç yanıt vermiyor (zaman aşımı). Uzun bekleyip 10 dakikalık
+    # iş sınırına takılmamak için: ilk fon tamamen düşerse kalanlar tek denemeyle geçilir; düşenler
+    # diğer kaynaklar çekildikten sonra (birkaç dakika geçmiş olur) bir tur daha denenir.
+    tefas_down = False
     for n, code in enumerate(funds):
         key = f"TEFAS:{code}"
         if n:
             time.sleep(2)  # istekleri art arda yığmamak için
         try:
-            items[key] = with_retry(fetch_tefas, code)
+            items[key] = with_retry(fetch_tefas, code, tries=1 if tefas_down else 3, waits=(5, 15))
         except Exception as e:  # noqa: BLE001
             keep_prev(key, e)
+            tefas_down = tefas_down or "timed out" in str(e) or isinstance(e, TimeoutError)
 
     try:
         items.update(with_retry(fetch_tcmb, tries=2))
@@ -186,6 +192,20 @@ def main():
         except Exception as e:  # noqa: BLE001
             keep_prev(key, e)
 
+    # TEFAS ikinci tur: ilk turda düşen fonlar bir kez daha denenir.
+    retry = [c for c in funds if f"TEFAS:{c}" in errors]
+    if retry:
+        time.sleep(20)
+        still_down = False
+        for code in retry:
+            key = f"TEFAS:{code}"
+            try:
+                items[key] = with_retry(fetch_tefas, code, tries=1 if still_down else 2, waits=(10,))
+                errors.pop(key, None)
+            except Exception as e:  # noqa: BLE001
+                errors[key] = str(e)[:200]
+                still_down = still_down or "timed out" in str(e) or isinstance(e, TimeoutError)
+
     # Gram altın: yalnızca iki girdi de AYNI gün içinse hesaplanır, yoksa yazılmaz.
     oz, usd = items.get("GLOBAL:GOLD_OZ"), items.get("TCMB:USD")
     if oz and usd and oz["date"] == usd["date"]:
@@ -195,8 +215,8 @@ def main():
             "source": "Hesaplanmış: ons (COMEX vadeli) × USD/TRY ÷ 31,1035 — banka/kuyumcu fiyatından farklıdır",
             "name": "Gram altın (TL, yaklaşık)",
         }
-    else:
-        errors["CALC:GRAM_GOLD"] = "Ons ve USD/TRY aynı güne ait değil; hesaplanmadı"
+    else:   # yeni değer hesaplanamazsa önceki hesaplanmış değer kendi tarihiyle korunur (sabah çekimleri)
+        keep_prev("CALC:GRAM_GOLD", "Ons ve USD/TRY aynı güne ait değil; yeni değer hesaplanmadı")
 
     # Resmî ekonomik takvim (TÜİK, TCMB, BEA, Fed, BLS). Bir kaynak başarısızsa o kaynağın
     # önceki çekimdeki, tarihi henüz geçmemiş olayları korunur (uydurma olay eklenmez).
