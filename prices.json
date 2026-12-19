@@ -1,7 +1,7 @@
 {
  "app": "Finans23",
- "generatedAt": "2026-12-18T16:27:06+00:00",
- "generatedAtTR": "18.12.2026 19:27",
+ "generatedAt": "2026-12-19T07:21:42+00:00",
+ "generatedAtTR": "19.12.2026 10:21",
  "items": {
   "BIST:ASELS": {
    "value": 354.25,
@@ -60,13 +60,13 @@
    "currency": "TRY"
   },
   "CALC:GRAM_GOLD": {
-   "value": 6044.68,
+   "value": 6068.93,
    "date": "2026-12-18",
    "source": "Hesaplanmış: ons (COMEX vadeli) × USD/TRY ÷ 31,1035 — banka/kuyumcu fiyatından farklıdır",
    "name": "Gram altın (TL, yaklaşık)"
   },
   "GLOBAL:GOLD_OZ": {
-   "value": 3663.2,
+   "value": 3677.9,
    "date": "2026-12-18",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Ons altın (COMEX vadeli, USD)",
@@ -121,7 +121,7 @@
   ]
  },
  "calendar": {
-  "generatedAt": "2026-12-18T16:27:06+00:00",
+  "generatedAt": "2026-12-19T07:21:42+00:00",
   "events": [
    {
     "date": "2026-12-09",
