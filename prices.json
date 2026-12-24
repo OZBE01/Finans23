@@ -1,86 +1,86 @@
 {
  "app": "Finans23",
- "generatedAt": "2026-12-24T07:40:45+00:00",
- "generatedAtTR": "24.12.2026 10:40",
+ "generatedAt": "2026-12-24T16:37:19+00:00",
+ "generatedAtTR": "24.12.2026 19:37",
  "items": {
   "BIST:ASELS": {
-   "value": 362.0,
+   "value": 365.25,
    "date": "2026-12-24",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Aselsan",
    "currency": "TRY"
   },
   "BIST:BIMAS": {
-   "value": 393.25,
+   "value": 394.75,
    "date": "2026-12-24",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BİM Birleşik Mağazalar",
    "currency": "TRY"
   },
   "BIST:GLDTR": {
-   "value": 504.75,
+   "value": 505.75,
    "date": "2026-12-24",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "GLDTR",
    "currency": "TRY"
   },
   "BIST:KCHOL": {
-   "value": 181.7,
+   "value": 180.8,
    "date": "2026-12-24",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Koç Holding",
    "currency": "TRY"
   },
   "BIST:PGSUS": {
-   "value": 169.2,
+   "value": 165.2,
    "date": "2026-12-24",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Pegasus",
    "currency": "TRY"
   },
   "BIST:THYAO": {
-   "value": 343.75,
+   "value": 340.25,
    "date": "2026-12-24",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Türk Hava Yolları",
    "currency": "TRY"
   },
   "BIST:XU050": {
-   "value": 10490.85,
+   "value": 10492.71,
    "date": "2026-12-24",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BIST 50 endeksi",
    "currency": "TRY"
   },
   "BIST:XU100": {
-   "value": 11090.24,
+   "value": 11094.44,
    "date": "2026-12-24",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BIST 100 endeksi",
    "currency": "TRY"
   },
   "CALC:GRAM_GOLD": {
-   "value": 5961.45,
-   "date": "2026-12-23",
+   "value": 6041.73,
+   "date": "2026-12-24",
    "source": "Hesaplanmış: ons (COMEX vadeli) × USD/TRY ÷ 31,1035 — banka/kuyumcu fiyatından farklıdır",
    "name": "Gram altın (TL, yaklaşık)"
   },
   "GLOBAL:GOLD_OZ": {
-   "value": 3666.5,
+   "value": 3648.4,
    "date": "2026-12-24",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Ons altın (COMEX vadeli, USD)",
    "currency": "USD"
   },
   "TCMB:EUR": {
-   "value": 55.0096,
-   "date": "2026-12-23",
+   "value": 55.0325,
+   "date": "2026-12-24",
    "source": "TCMB gösterge döviz satış kuru",
    "name": "EUR/TRY"
   },
   "TCMB:USD": {
-   "value": 51.4918,
-   "date": "2026-12-23",
+   "value": 51.5072,
+   "date": "2026-12-24",
    "source": "TCMB gösterge döviz satış kuru",
    "name": "USD/TRY"
   },
@@ -109,15 +109,7 @@
    "name": "YAPI KREDİ PORTFÖY PARA PİYASASI FONU"
   }
  },
- "errors": {
-  "HISSE_LISTESI": "Kod listesi okunamadı (HTTPError); önceki liste kullanıldı",
-  "TCMB:USD": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1081)>",
-  "TCMB:EUR": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1081)>",
-  "CALC:GRAM_GOLD": "Ons ve USD/TRY aynı güne ait değil; yeni değer hesaplanmadı",
-  "TAKVIM:TCMB": "hata: URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.",
-  "TAKVIM:TCMB-veri": "hata: URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.",
-  "TAKVIM:TCMB-karar": "hata: URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl."
- },
+ "errors": {},
  "tickers": {
   "bist": [
    "BIMAS",
@@ -129,7 +121,7 @@
   ]
  },
  "calendar": {
-  "generatedAt": "2026-12-24T07:40:45+00:00",
+  "generatedAt": "2026-12-24T16:37:19+00:00",
   "events": [
    {
     "date": "2026-12-23",
@@ -286,17 +278,6 @@
     "name": "ABD işsizlik oranı",
     "source": "BLS"
    },
-   "US_FED_RANGE": {
-    "value": 4.25,
-    "low": 4,
-    "high": 4.25,
-    "unit": "%",
-    "date": "2026-12-09",
-    "action": "artırdı",
-    "period": "09.12.2026 kararı",
-    "name": "Fed politika faizi (hedef aralık)",
-    "source": "Fed FOMC açıklaması"
-   },
    "TR_CPI_YOY": {
     "value": 30.08,
     "unit": "%",
@@ -334,16 +315,27 @@
     "period": "10.12.2026 kararı",
     "name": "TCMB politika faizi (1 hafta repo)",
     "source": "TCMB faiz kararı basın duyurusu (2026-53)"
+   },
+   "US_FED_RANGE": {
+    "value": 4.25,
+    "low": 4,
+    "high": 4.25,
+    "unit": "%",
+    "date": "2026-12-09",
+    "action": "artırdı",
+    "period": "09.12.2026 kararı",
+    "name": "Fed politika faizi (hedef aralık)",
+    "source": "Fed FOMC açıklaması"
    }
   },
   "sources": {
    "TÜİK": "ok",
-   "TCMB": "hata: URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.",
+   "TCMB": "ok",
    "BEA": "ok",
    "Fed": "ok",
    "BLS": "ok",
-   "TCMB-veri": "hata: URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.",
-   "TCMB-karar": "hata: URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.",
+   "TCMB-veri": "ok",
+   "TCMB-karar": "ok",
    "Fed-karar": "ok"
   },
   "missing": [
