@@ -1,72 +1,72 @@
 {
  "app": "Finans23",
- "generatedAt": "2026-12-24T16:37:19+00:00",
- "generatedAtTR": "24.12.2026 19:37",
+ "generatedAt": "2026-12-25T07:39:36+00:00",
+ "generatedAtTR": "25.12.2026 10:39",
  "items": {
   "BIST:ASELS": {
-   "value": 365.25,
-   "date": "2026-12-24",
+   "value": 364.0,
+   "date": "2026-12-25",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Aselsan",
    "currency": "TRY"
   },
   "BIST:BIMAS": {
-   "value": 394.75,
-   "date": "2026-12-24",
+   "value": 394.25,
+   "date": "2026-12-25",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BİM Birleşik Mağazalar",
    "currency": "TRY"
   },
   "BIST:GLDTR": {
-   "value": 505.75,
-   "date": "2026-12-24",
+   "value": 504.75,
+   "date": "2026-12-25",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "GLDTR",
    "currency": "TRY"
   },
   "BIST:KCHOL": {
-   "value": 180.8,
-   "date": "2026-12-24",
+   "value": 180.6,
+   "date": "2026-12-25",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Koç Holding",
    "currency": "TRY"
   },
   "BIST:PGSUS": {
-   "value": 165.2,
-   "date": "2026-12-24",
+   "value": 165.5,
+   "date": "2026-12-25",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Pegasus",
    "currency": "TRY"
   },
   "BIST:THYAO": {
-   "value": 340.25,
-   "date": "2026-12-24",
+   "value": 338.75,
+   "date": "2026-12-25",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Türk Hava Yolları",
    "currency": "TRY"
   },
   "BIST:XU050": {
-   "value": 10492.71,
-   "date": "2026-12-24",
+   "value": 10493.31,
+   "date": "2026-12-25",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BIST 50 endeksi",
    "currency": "TRY"
   },
   "BIST:XU100": {
-   "value": 11094.44,
-   "date": "2026-12-24",
+   "value": 11102.14,
+   "date": "2026-12-25",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BIST 100 endeksi",
    "currency": "TRY"
   },
   "CALC:GRAM_GOLD": {
-   "value": 6041.73,
+   "value": 6038.92,
    "date": "2026-12-24",
    "source": "Hesaplanmış: ons (COMEX vadeli) × USD/TRY ÷ 31,1035 — banka/kuyumcu fiyatından farklıdır",
    "name": "Gram altın (TL, yaklaşık)"
   },
   "GLOBAL:GOLD_OZ": {
-   "value": 3648.4,
+   "value": 3646.7,
    "date": "2026-12-24",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Ons altın (COMEX vadeli, USD)",
@@ -85,26 +85,26 @@
    "name": "USD/TRY"
   },
   "TEFAS:AFT": {
-   "value": 0.8453,
-   "date": "2026-12-24",
+   "value": 0.863268,
+   "date": "2026-12-25",
    "source": "TEFAS",
    "name": "AK PORTFÖY YENİ TEKNOLOJİLER YABANCI HİSSE SENEDİ FONU"
   },
   "TEFAS:YAY": {
-   "value": 1638.1717,
-   "date": "2026-12-24",
+   "value": 1678.011173,
+   "date": "2026-12-25",
    "source": "TEFAS",
    "name": "YAPI KREDİ PORTFÖY YABANCI TEKNOLOJİ SEKTÖRÜ HİSSE SENEDİ FONU"
   },
   "TEFAS:YKT": {
-   "value": 0.785246,
-   "date": "2026-12-24",
+   "value": 0.794065,
+   "date": "2026-12-25",
    "source": "TEFAS",
    "name": "YAPI KREDİ PORTFÖY ALTIN FONU"
   },
   "TEFAS:YLB": {
-   "value": 2.051166,
-   "date": "2026-12-24",
+   "value": 2.053296,
+   "date": "2026-12-25",
    "source": "TEFAS",
    "name": "YAPI KREDİ PORTFÖY PARA PİYASASI FONU"
   }
@@ -121,7 +121,7 @@
   ]
  },
  "calendar": {
-  "generatedAt": "2026-12-24T16:37:19+00:00",
+  "generatedAt": "2026-12-25T07:39:36+00:00",
   "events": [
    {
     "date": "2026-12-23",
