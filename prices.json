@@ -1,7 +1,7 @@
 {
  "app": "Finans23",
- "generatedAt": "2026-12-25T16:33:34+00:00",
- "generatedAtTR": "25.12.2026 19:33",
+ "generatedAt": "2026-12-26T07:29:18+00:00",
+ "generatedAtTR": "26.12.2026 10:29",
  "items": {
   "BIST:ASELS": {
    "value": 364.25,
@@ -123,7 +123,7 @@
   ]
  },
  "calendar": {
-  "generatedAt": "2026-12-25T16:33:34+00:00",
+  "generatedAt": "2026-12-26T07:29:18+00:00",
   "events": [
    {
     "date": "2026-12-23",
