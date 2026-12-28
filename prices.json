@@ -1,117 +1,115 @@
 {
  "app": "Finans23",
- "generatedAt": "2026-12-26T07:29:18+00:00",
- "generatedAtTR": "26.12.2026 10:29",
+ "generatedAt": "2026-12-28T16:40:34+00:00",
+ "generatedAtTR": "28.12.2026 19:40",
  "items": {
   "BIST:ASELS": {
-   "value": 364.25,
-   "date": "2026-12-25",
+   "value": 365.0,
+   "date": "2026-12-28",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Aselsan",
    "currency": "TRY"
   },
   "BIST:BIMAS": {
-   "value": 393.0,
-   "date": "2026-12-25",
+   "value": 389.0,
+   "date": "2026-12-28",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BİM Birleşik Mağazalar",
    "currency": "TRY"
   },
   "BIST:GLDTR": {
-   "value": 503.0,
-   "date": "2026-12-25",
+   "value": 496.5,
+   "date": "2026-12-28",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "GLDTR",
    "currency": "TRY"
   },
   "BIST:KCHOL": {
-   "value": 179.8,
-   "date": "2026-12-25",
+   "value": 177.5,
+   "date": "2026-12-28",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Koç Holding",
    "currency": "TRY"
   },
   "BIST:PGSUS": {
-   "value": 164.0,
-   "date": "2026-12-25",
+   "value": 162.5,
+   "date": "2026-12-28",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Pegasus",
    "currency": "TRY"
   },
   "BIST:THYAO": {
-   "value": 337.25,
-   "date": "2026-12-25",
+   "value": 333.5,
+   "date": "2026-12-28",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Türk Hava Yolları",
    "currency": "TRY"
   },
   "BIST:XU050": {
-   "value": 10461.51,
-   "date": "2026-12-25",
+   "value": 10430.24,
+   "date": "2026-12-28",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BIST 50 endeksi",
    "currency": "TRY"
   },
   "BIST:XU100": {
-   "value": 11073.51,
-   "date": "2026-12-25",
+   "value": 11043.34,
+   "date": "2026-12-28",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BIST 100 endeksi",
    "currency": "TRY"
   },
   "CALC:GRAM_GOLD": {
-   "value": 6038.92,
-   "date": "2026-12-24",
+   "value": 5980.98,
+   "date": "2026-12-28",
    "source": "Hesaplanmış: ons (COMEX vadeli) × USD/TRY ÷ 31,1035 — banka/kuyumcu fiyatından farklıdır",
    "name": "Gram altın (TL, yaklaşık)"
   },
   "GLOBAL:GOLD_OZ": {
-   "value": 3646.7,
-   "date": "2026-12-24",
+   "value": 3601.7,
+   "date": "2026-12-28",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Ons altın (COMEX vadeli, USD)",
    "currency": "USD"
   },
   "TCMB:EUR": {
-   "value": 55.1722,
-   "date": "2026-12-25",
+   "value": 55.1721,
+   "date": "2026-12-28",
    "source": "TCMB gösterge döviz satış kuru",
    "name": "EUR/TRY"
   },
   "TCMB:USD": {
-   "value": 51.5492,
-   "date": "2026-12-25",
+   "value": 51.6504,
+   "date": "2026-12-28",
    "source": "TCMB gösterge döviz satış kuru",
    "name": "USD/TRY"
   },
   "TEFAS:AFT": {
-   "value": 0.863268,
-   "date": "2026-12-25",
+   "value": 0.863802,
+   "date": "2026-12-28",
    "source": "TEFAS",
    "name": "AK PORTFÖY YENİ TEKNOLOJİLER YABANCI HİSSE SENEDİ FONU"
   },
   "TEFAS:YAY": {
-   "value": 1678.011173,
-   "date": "2026-12-25",
+   "value": 1678.956262,
+   "date": "2026-12-28",
    "source": "TEFAS",
    "name": "YAPI KREDİ PORTFÖY YABANCI TEKNOLOJİ SEKTÖRÜ HİSSE SENEDİ FONU"
   },
   "TEFAS:YKT": {
-   "value": 0.794065,
-   "date": "2026-12-25",
+   "value": 0.791805,
+   "date": "2026-12-28",
    "source": "TEFAS",
    "name": "YAPI KREDİ PORTFÖY ALTIN FONU"
   },
   "TEFAS:YLB": {
-   "value": 2.053296,
-   "date": "2026-12-25",
+   "value": 2.059467,
+   "date": "2026-12-28",
    "source": "TEFAS",
    "name": "YAPI KREDİ PORTFÖY PARA PİYASASI FONU"
   }
  },
- "errors": {
-  "CALC:GRAM_GOLD": "Ons ve USD/TRY aynı güne ait değil; yeni değer hesaplanmadı"
- },
+ "errors": {},
  "tickers": {
   "bist": [
    "BIMAS",
@@ -123,7 +121,7 @@
   ]
  },
  "calendar": {
-  "generatedAt": "2026-12-26T07:29:18+00:00",
+  "generatedAt": "2026-12-28T16:40:34+00:00",
   "events": [
    {
     "date": "2026-12-23",
