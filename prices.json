@@ -1,17 +1,17 @@
 {
  "app": "Finans23",
- "generatedAt": "2026-12-29T15:17:36+00:00",
- "generatedAtTR": "29.12.2026 18:17",
+ "generatedAt": "2026-12-29T21:59:48+00:00",
+ "generatedAtTR": "30.12.2026 00:59",
  "items": {
   "BIST:ASELS": {
-   "value": 396.0,
+   "value": 397.5,
    "date": "2026-12-29",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Aselsan",
    "currency": "TRY"
   },
   "BIST:BIMAS": {
-   "value": 408.75,
+   "value": 409.0,
    "date": "2026-12-29",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BİM Birleşik Mağazalar",
@@ -25,48 +25,48 @@
    "currency": "TRY"
   },
   "BIST:KCHOL": {
-   "value": 184.3,
+   "value": 184.8,
    "date": "2026-12-29",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Koç Holding",
    "currency": "TRY"
   },
   "BIST:PGSUS": {
-   "value": 167.8,
+   "value": 168.2,
    "date": "2026-12-29",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Pegasus",
    "currency": "TRY"
   },
   "BIST:THYAO": {
-   "value": 337.0,
+   "value": 336.0,
    "date": "2026-12-29",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Türk Hava Yolları",
    "currency": "TRY"
   },
   "BIST:XU050": {
-   "value": 10840.16,
+   "value": 10851.22,
    "date": "2026-12-29",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BIST 50 endeksi",
    "currency": "TRY"
   },
   "BIST:XU100": {
-   "value": 11461.89,
+   "value": 11475.92,
    "date": "2026-12-29",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "BIST 100 endeksi",
    "currency": "TRY"
   },
   "CALC:GRAM_GOLD": {
-   "value": 5961.69,
+   "value": 5906.03,
    "date": "2026-12-29",
    "source": "Hesaplanmış: ons (COMEX vadeli) × USD/TRY ÷ 31,1035 — banka/kuyumcu fiyatından farklıdır",
    "name": "Gram altın (TL, yaklaşık)"
   },
   "GLOBAL:GOLD_OZ": {
-   "value": 3588.3,
+   "value": 3554.8,
    "date": "2026-12-29",
    "source": "Yahoo Finance (gecikmeli, resmî değil)",
    "name": "Ons altın (COMEX vadeli, USD)",
@@ -121,7 +121,7 @@
   ]
  },
  "calendar": {
-  "generatedAt": "2026-12-29T15:17:36+00:00",
+  "generatedAt": "2026-12-29T21:59:48+00:00",
   "events": [
    {
     "date": "2026-12-23",
