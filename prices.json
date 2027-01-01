@@ -1,7 +1,7 @@
 {
  "app": "Finans23",
- "generatedAt": "2027-01-01T15:13:19+00:00",
- "generatedAtTR": "01.01.2027 18:13",
+ "generatedAt": "2027-01-01T21:56:20+00:00",
+ "generatedAtTR": "02.01.2027 00:56",
  "items": {
   "BIST:ASELS": {
    "value": 406.75,
@@ -121,7 +121,7 @@
   ]
  },
  "calendar": {
-  "generatedAt": "2027-01-01T15:13:19+00:00",
+  "generatedAt": "2027-01-01T21:56:20+00:00",
   "events": [
    {
     "date": "2026-12-23",
@@ -395,6 +395,18 @@
     "title": "Fed faiz kararı (FOMC) + ekonomik projeksiyonlar",
     "source": "Fed",
     "country": "US",
+    "period": null,
+    "link": null,
+    "status": "upcoming"
+   },
+   {
+    "date": "2027-03-18",
+    "time": null,
+    "utc": null,
+    "kind": "ppk",
+    "title": "TCMB faiz kararı (PPK)",
+    "source": "TCMB",
+    "country": "TR",
     "period": null,
     "link": null,
     "status": "upcoming"
