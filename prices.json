@@ -1,7 +1,7 @@
 {
  "app": "Finans23",
- "generatedAt": "2027-01-01T21:56:20+00:00",
- "generatedAtTR": "02.01.2027 00:56",
+ "generatedAt": "2027-01-02T14:01:50+00:00",
+ "generatedAtTR": "02.01.2027 17:01",
  "items": {
   "BIST:ASELS": {
    "value": 406.75,
@@ -109,7 +109,12 @@
    "name": "YAPI KREDİ PORTFÖY PARA PİYASASI FONU"
   }
  },
- "errors": {},
+ "errors": {
+  "TEFAS:YKT": "<urlopen error timed out>",
+  "TEFAS:YLB": "<urlopen error timed out>",
+  "TEFAS:AFT": "<urlopen error timed out>",
+  "TEFAS:YAY": "<urlopen error timed out>"
+ },
  "tickers": {
   "bist": [
    "BIMAS",
@@ -121,7 +126,7 @@
   ]
  },
  "calendar": {
-  "generatedAt": "2027-01-01T21:56:20+00:00",
+  "generatedAt": "2027-01-02T14:01:50+00:00",
   "events": [
    {
     "date": "2026-12-23",
